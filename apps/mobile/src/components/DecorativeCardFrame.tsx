@@ -316,21 +316,29 @@ export function DecorativeCardFrame({
       style={[
         styles.outer,
         {
-          backgroundColor: activeSide === 'cover' ? palette.coverBg : palette.outerBg,
+          backgroundColor: showRawTemplatePhoto
+            ? palette.innerBg
+            : activeSide === 'cover'
+            ? palette.coverBg
+            : palette.outerBg,
           borderColor: palette.border,
           ...(width ? { width } : {}),
           ...(height ? { height } : {}),
-          padding: showRawTemplatePhoto ? 0 : isMini ? 4 : 10,
+          padding: showRawTemplatePhoto ? 4 : isMini ? 4 : 10,
           borderRadius: isMini ? 10 : 14,
         },
       ]}
     >
-      {/* Template photo background when templateId is provided */}
+      {/* Template photo: full-view contain in template gallery, cover background when overlaid */}
       {templateImg && !isMini && (
         <Image
           source={templateImg}
-          style={StyleSheet.absoluteFillObject}
-          resizeMode="cover"
+          style={
+            showRawTemplatePhoto
+              ? { width: '100%', height: '100%', borderRadius: 10 }
+              : StyleSheet.absoluteFillObject
+          }
+          resizeMode={showRawTemplatePhoto ? 'contain' : 'cover'}
         />
       )}
 
