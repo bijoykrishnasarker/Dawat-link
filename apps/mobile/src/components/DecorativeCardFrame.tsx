@@ -1,5 +1,25 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  type ImageSourcePropType,
+} from 'react-native';
+
+export const TEMPLATE_IMAGES: Record<string, ImageSourcePropType> = {
+  'tpl-01': require('../../assets/templates/tpl-01-emerald-floral.jpg'),
+  'tpl-02': require('../../assets/templates/tpl-02-frosted-blush.jpg'),
+  'tpl-03': require('../../assets/templates/tpl-03-indigo-arabesque.jpg'),
+  'tpl-04': require('../../assets/templates/tpl-04-palace-botanical.jpg'),
+  'tpl-05': require('../../assets/templates/tpl-05-midnight-gold.jpg'),
+  'tpl-06': require('../../assets/templates/tpl-06-powder-blue.jpg'),
+  'tpl-07': require('../../assets/templates/tpl-07-meadow-wreath.jpg'),
+  'tpl-08': require('../../assets/templates/tpl-08-sage-roses.jpg'),
+  'tpl-09': require('../../assets/templates/tpl-09-pastel-arch.jpg'),
+  'tpl-10': require('../../assets/templates/tpl-10-olive-envelope.jpg'),
+};
 
 export type FrameVariant =
   | 'emerald'
@@ -26,6 +46,7 @@ export interface CardPreviewData {
 
 interface Props {
   variant: FrameVariant;
+  templateId?: string;
   width?: number;
   height?: number;
   badge?: string;
@@ -235,6 +256,7 @@ function splitCoupleNames(coupleText: string): { first: string; second: string |
 
 export function DecorativeCardFrame({
   variant,
+  templateId,
   width,
   height,
   badge,
@@ -247,10 +269,13 @@ export function DecorativeCardFrame({
   const activeSide = allowFlip ? flippedSide : cardSide;
 
   const palette = FRAME_STYLES[variant];
+  const templateImg = templateId ? TEMPLATE_IMAGES[templateId] : undefined;
   const isMini = (width ?? 200) < 90;
   const isCompact = !isMini && (height ?? 240) <= 215;
 
   const isTemplatePlaceholder = !previewData;
+  const showRawTemplatePhoto =
+    Boolean(templateImg) && isTemplatePlaceholder && !children && !isMini && activeSide === 'inside';
 
   const headerText = previewData?.headerText || palette.defaultHeader;
   const coupleNames = previewData?.coupleNames || 'Groom & Bride';
@@ -295,13 +320,22 @@ export function DecorativeCardFrame({
           borderColor: palette.border,
           ...(width ? { width } : {}),
           ...(height ? { height } : {}),
-          padding: isMini ? 4 : 10,
+          padding: showRawTemplatePhoto ? 0 : isMini ? 4 : 10,
           borderRadius: isMini ? 10 : 14,
         },
       ]}
     >
+      {/* Template photo background when templateId is provided */}
+      {templateImg && !isMini && (
+        <Image
+          source={templateImg}
+          style={StyleSheet.absoluteFillObject}
+          resizeMode="cover"
+        />
+      )}
+
       {/* Decorative Corner Motifs */}
-      {!isMini && (
+      {!isMini && !showRawTemplatePhoto && (
         <>
           <Text style={[styles.cornerTL, { color: palette.accent }]}>{palette.cornerIcon}</Text>
           <Text style={[styles.cornerTR, { color: palette.accent }]}>{palette.cornerIcon}</Text>
@@ -310,7 +344,7 @@ export function DecorativeCardFrame({
         </>
       )}
 
-      {activeSide === 'cover' && !isMini && !children ? (
+      {showRawTemplatePhoto ? null : activeSide === 'cover' && !isMini && !children ? (
         /* Outer Cover / Envelope View */
         <View
           style={[

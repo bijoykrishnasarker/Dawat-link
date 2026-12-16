@@ -16,6 +16,7 @@ const CATEGORIES = ['All', 'Wedding', 'Holud', 'Birthday', 'Aqeeqah'];
 
 const TEMPLATE_ITEMS: Array<{
   id: string;
+  templateId?: string;
   category: string;
   tier: 'Premium' | 'Free';
   title: string;
@@ -23,15 +24,44 @@ const TEMPLATE_ITEMS: Array<{
   variant: FrameVariant;
 }> = [
   {
-    id: 'royal-emerald',
+    id: 'emerald-floral',
+    templateId: 'tpl-01',
     category: 'Wedding',
     tier: 'Free',
-    title: 'Royal Mughal Emerald',
-    subtitle: 'Nikah · Biye',
+    title: 'Emerald & Rose Floral',
+    subtitle: 'Nikah · Reception',
     variant: 'emerald',
   },
   {
+    id: 'frosted-blush',
+    templateId: 'tpl-02',
+    category: 'Wedding',
+    tier: 'Premium',
+    title: 'Frosted Acrylic Blush',
+    subtitle: 'Modern Ribbon Invite',
+    variant: 'blush',
+  },
+  {
+    id: 'royal-indigo',
+    templateId: 'tpl-03',
+    category: 'Wedding',
+    tier: 'Premium',
+    title: 'Royal Indigo Arabesque',
+    subtitle: 'Mughal Foil Border',
+    variant: 'indigo',
+  },
+  {
+    id: 'palace-botanical',
+    templateId: 'tpl-04',
+    category: 'Wedding',
+    tier: 'Premium',
+    title: 'Palace Botanical Gold',
+    subtitle: 'Heritage Crest',
+    variant: 'botanical',
+  },
+  {
     id: 'midnight-navy',
+    templateId: 'tpl-05',
     category: 'Wedding',
     tier: 'Premium',
     title: 'Midnight Navy & Gold',
@@ -39,12 +69,49 @@ const TEMPLATE_ITEMS: Array<{
     variant: 'midnight',
   },
   {
-    id: 'royal-indigo',
+    id: 'powder-floral',
+    templateId: 'tpl-06',
     category: 'Wedding',
     tier: 'Premium',
-    title: 'Royal Indigo Arabesque',
-    subtitle: 'Mughal Foil Border',
-    variant: 'indigo',
+    title: 'Powder Blue & Silver',
+    subtitle: 'Floral Envelope',
+    variant: 'powder',
+  },
+  {
+    id: 'meadow-wreath',
+    templateId: 'tpl-07',
+    category: 'Wedding',
+    tier: 'Free',
+    title: 'Meadow Wildflower Wreath',
+    subtitle: 'Garden Reception',
+    variant: 'botanical',
+  },
+  {
+    id: 'sage-roses',
+    templateId: 'tpl-08',
+    category: 'Wedding',
+    tier: 'Premium',
+    title: 'Sage & Ivory Roses',
+    subtitle: 'Gold Foil Script',
+    variant: 'blush',
+  },
+  {
+    id: 'pastel-arch',
+    templateId: 'tpl-09',
+    category: 'Wedding',
+    tier: 'Premium',
+    title: 'Pastel Mughal Arch',
+    subtitle: 'Mint & Peach Floral',
+    variant: 'emerald',
+  },
+  {
+    id: 'olive-envelope',
+    templateId: 'tpl-10',
+    category: 'Aqeeqah',
+    tier: 'Free',
+    title: 'Olive Botanical Envelope',
+    subtitle: 'Aqeeqah · Biye',
+    variant: 'blush',
   },
   {
     id: 'marigold-alpana',
@@ -61,30 +128,6 @@ const TEMPLATE_ITEMS: Array<{
     title: 'Crimson Jamdani Gold',
     subtitle: 'Walima · Reception',
     variant: 'crimson',
-  },
-  {
-    id: 'powder-floral',
-    category: 'Wedding',
-    tier: 'Premium',
-    title: 'Powder Blue & Silver',
-    subtitle: 'Modern Floral Envelope',
-    variant: 'powder',
-  },
-  {
-    id: 'meadow-botanical',
-    category: 'Wedding',
-    tier: 'Premium',
-    title: 'Meadow Botanical Arch',
-    subtitle: 'Pastel Floral Wreath',
-    variant: 'botanical',
-  },
-  {
-    id: 'blush-sage',
-    category: 'Aqeeqah',
-    tier: 'Free',
-    title: 'Sage Olive & Gold Foil',
-    subtitle: 'Aqeeqah · Birthday · Biye',
-    variant: 'blush',
   },
 ];
 
@@ -193,6 +236,7 @@ export function TemplatesScreen({
           >
             <DecorativeCardFrame
               variant={tpl.variant}
+              templateId={tpl.templateId}
               height={195}
               badge={tpl.tier}
               cardSide={previewSide}

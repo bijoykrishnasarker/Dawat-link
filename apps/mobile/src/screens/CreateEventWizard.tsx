@@ -80,19 +80,24 @@ const CEREMONIES_BY_CATEGORY: Record<
 
 const TEMPLATE_CARDS: Array<{
   id: string;
+  templateId?: string;
   title: string;
   subtitle: string;
   tier: 'Free' | 'Premium';
   variant: FrameVariant;
 }> = [
-  { id: 'emerald', title: 'Royal Mughal Emerald', subtitle: 'Nikah · Biye', tier: 'Free', variant: 'emerald' },
-  { id: 'midnight', title: 'Midnight Navy & Gold', subtitle: 'Royal Reception', tier: 'Premium', variant: 'midnight' },
-  { id: 'indigo', title: 'Royal Indigo Arabesque', subtitle: 'Mughal Foil Border', tier: 'Premium', variant: 'indigo' },
+  { id: 'emerald-floral', templateId: 'tpl-01', title: 'Emerald & Rose Floral', subtitle: 'Nikah · Reception', tier: 'Free', variant: 'emerald' },
+  { id: 'frosted-blush', templateId: 'tpl-02', title: 'Frosted Acrylic Blush', subtitle: 'Modern Ribbon', tier: 'Premium', variant: 'blush' },
+  { id: 'royal-indigo', templateId: 'tpl-03', title: 'Royal Indigo Arabesque', subtitle: 'Mughal Foil Border', tier: 'Premium', variant: 'indigo' },
+  { id: 'palace-botanical', templateId: 'tpl-04', title: 'Palace Botanical Gold', subtitle: 'Heritage Crest', tier: 'Premium', variant: 'botanical' },
+  { id: 'midnight-navy', templateId: 'tpl-05', title: 'Midnight Navy & Gold', subtitle: 'Royal Reception', tier: 'Premium', variant: 'midnight' },
+  { id: 'powder-floral', templateId: 'tpl-06', title: 'Powder Blue & Silver', subtitle: 'Floral Envelope', tier: 'Premium', variant: 'powder' },
+  { id: 'meadow-wreath', templateId: 'tpl-07', title: 'Meadow Wildflower Wreath', subtitle: 'Garden Reception', tier: 'Free', variant: 'botanical' },
+  { id: 'sage-roses', templateId: 'tpl-08', title: 'Sage & Ivory Roses', subtitle: 'Gold Foil Script', tier: 'Premium', variant: 'blush' },
+  { id: 'pastel-arch', templateId: 'tpl-09', title: 'Pastel Mughal Arch', subtitle: 'Mint & Peach Floral', tier: 'Premium', variant: 'emerald' },
+  { id: 'olive-envelope', templateId: 'tpl-10', title: 'Olive Botanical Envelope', subtitle: 'Aqeeqah · Biye', tier: 'Free', variant: 'blush' },
   { id: 'marigold', title: 'Marigold Alpana', subtitle: 'Gaye Holud', tier: 'Free', variant: 'marigold' },
   { id: 'crimson', title: 'Crimson Jamdani Gold', subtitle: 'Walima · Reception', tier: 'Premium', variant: 'crimson' },
-  { id: 'powder', title: 'Powder Blue & Silver', subtitle: 'Floral Envelope', tier: 'Premium', variant: 'powder' },
-  { id: 'botanical', title: 'Meadow Botanical Arch', subtitle: 'Pastel Floral Wreath', tier: 'Premium', variant: 'botanical' },
-  { id: 'blush', title: 'Sage Olive & Gold Foil', subtitle: 'Aqeeqah · Biye', tier: 'Free', variant: 'blush' },
 ];
 
 function slugifyTitle(raw: string): string {
@@ -123,6 +128,7 @@ export function CreateEventWizard({
   // Step 2: Template / Design
   const [designSource, setDesignSource] = useState<'template' | 'ai_custom' | 'uploaded_own'>('template');
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(initialVariant);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | undefined>('tpl-01');
   const [previewSide, setPreviewSide] = useState<'cover' | 'inside'>('inside');
   const [hideCardTextOverlay, setHideCardTextOverlay] = useState(false);
 
@@ -405,15 +411,21 @@ export function CreateEventWizard({
 
                 <View style={styles.tplGrid}>
                   {TEMPLATE_CARDS.map((tpl) => {
-                    const isSelected = selectedVariant === tpl.variant;
+                    const isSelected = tpl.templateId
+                      ? selectedTemplateId === tpl.templateId
+                      : !selectedTemplateId && selectedVariant === tpl.variant;
                     return (
                       <TouchableOpacity
                         key={tpl.id}
-                        onPress={() => setSelectedVariant(tpl.variant)}
+                        onPress={() => {
+                          setSelectedVariant(tpl.variant);
+                          setSelectedTemplateId(tpl.templateId);
+                        }}
                         style={[styles.tplGridItem, isSelected && styles.tplGridItemActive]}
                       >
                         <DecorativeCardFrame
                           variant={tpl.variant}
+                          templateId={tpl.templateId}
                           height={175}
                           badge={tpl.tier}
                           cardSide={previewSide}
@@ -789,6 +801,7 @@ export function CreateEventWizard({
 
               <DecorativeCardFrame
                 variant={selectedVariant}
+                templateId={selectedTemplateId}
                 height={320}
                 cardSide={previewSide}
                 allowFlip
