@@ -699,6 +699,37 @@ export function CreateEventWizard({
               </View>
             </View>
 
+            {/* Full Live Wedding Card Preview */}
+            <View style={{ marginBottom: 14 }}>
+              <DecorativeCardFrame
+                variant={selectedVariant}
+                height={300}
+                previewData={{
+                  headerText:
+                    editLang === 'bn'
+                      ? 'বিসমিল্লাহির রাহমানির রাহিম'
+                      : 'CORDIALLY INVITED',
+                  coupleNames:
+                    (editLang === 'bn' ? combinedNamesBn : combinedNamesEn) ||
+                    combinedNamesEn ||
+                    combinedNamesBn ||
+                    (editLang === 'bn' ? 'পাত্র ও পাত্রীর নাম' : 'Bride & Groom Names'),
+                  parentsText:
+                    (editLang === 'bn' ? parentsBn.trim() : parentsEn.trim()) ||
+                    parentsEn.trim() ||
+                    parentsBn.trim() ||
+                    undefined,
+                  eventTitle:
+                    (editLang === 'bn' ? titleBn.trim() : titleEn.trim()) ||
+                    titleEn.trim() ||
+                    titleBn.trim() ||
+                    category,
+                  dateText: `${dateStr.trim() || '18 Dec 2026'} · ${timeStr.trim() || '7:00 PM'}`,
+                  venueText: venueStr.trim() || 'Dhaka, Bangladesh',
+                }}
+              />
+            </View>
+
             <View style={styles.whiteCard}>
               <View style={[styles.rowBetween, { marginBottom: 8 }]}>
                 <Text style={styles.cardHeading}>Custom Invitation Link</Text>

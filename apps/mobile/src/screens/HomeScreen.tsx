@@ -175,7 +175,22 @@ export function HomeScreen({
         mergedEvents.map((evt) => (
           <View key={evt.slug} style={[styles.eventCard, { backgroundColor: cardBg, borderColor: cardBorder }]}>
             <View style={styles.cardTopRow}>
-              <DecorativeCardFrame variant={evt.variant} width={64} height={88} />
+              <DecorativeCardFrame
+                variant={evt.variant}
+                width={64}
+                height={88}
+                previewData={{
+                  coupleNames: locale === 'bn' ? evt.titleBn : evt.titleEn,
+                  eventTitle:
+                    evt.ceremoniesCount === 1
+                      ? locale === 'bn'
+                        ? '১ অনুষ্ঠান'
+                        : '1 Ceremony'
+                      : locale === 'bn'
+                      ? `${evt.ceremoniesCount} অনুষ্ঠান`
+                      : `${evt.ceremoniesCount} Events`,
+                }}
+              />
               <View style={styles.cardInfo}>
                 <View style={styles.badgeRow}>
                   <View style={styles.publishedPill}>

@@ -138,7 +138,15 @@ export function ShareSheetScreen({ slug, hostNamesBn, onBack }: Props) {
 
         {/* Status / Story Card Row */}
         <View style={styles.storyCardRow}>
-          <DecorativeCardFrame variant="emerald" width={48} height={66} />
+          <DecorativeCardFrame
+            variant="emerald"
+            width={48}
+            height={66}
+            previewData={{
+              coupleNames: hostNamesBn || slug,
+              eventTitle: 'DawatLink',
+            }}
+          />
           <View style={{ flex: 1 }}>
             <View style={styles.storyHeader}>
               <Text style={styles.storyTitle}>Status / Story Card</Text>
