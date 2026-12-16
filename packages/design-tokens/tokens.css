@@ -1,0 +1,61 @@
+:root {
+  --color-canvas: #faf8f3;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #fffdf9;
+  --color-ink: #18221e;
+  --color-muted: #55635d;
+
+  --color-brand: #0f5c44;
+  --color-brand-hover: #0a4231;
+  --color-brand-soft: #e6f2ee;
+  --color-gold-accent: #c59b27;
+  --color-gold-text: #8a6200;
+  --color-gold-soft: #fbf4e2;
+  --color-maroon: #7a1c33;
+  --color-maroon-soft: #faebf0;
+
+  --color-border: #e2dfd7;
+  --color-control-border: #7c8b84;
+  --color-success: #137333;
+  --color-warning: #9a5200;
+  --color-danger: #b42318;
+  --color-danger-soft: #fff0ee;
+  --color-focus: #0f5c44;
+
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-bangla: "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+  --font-display-en: "Cormorant Garamond", Georgia, serif;
+  --font-display-bn: "Noto Serif Bengali", "Noto Sans Bengali", serif;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-h2: clamp(1.5rem, 3vw, 2rem);
+  --text-h1: clamp(1.875rem, 4.5vw, 2.75rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --radius-control: 0.75rem;
+  --radius-card: 1.125rem;
+  --radius-pill: 999px;
+  --shadow-card: 0 6px 24px rgb(24 34 30 / 6%);
+  --control-min: 2.75rem;
+}
+
+html[lang="bn"] body {
+  font-family: var(--font-bangla);
+  line-height: 1.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

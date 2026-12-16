@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "@dawatlink/design-tokens/tokens.css";
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display-en {
+  font-family: var(--font-display-en);
+}
+
+.font-display-bn {
+  font-family: var(--font-display-bn);
+  line-height: 1.5;
+}
+
+.font-bangla {
+  font-family: var(--font-bangla);
+  line-height: 1.7;
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translateY(-10vh) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(105vh) translateX(28px) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+.petal-particle {
+  position: fixed;
+  top: -24px;
+  pointer-events: none;
+  z-index: 20;
+  animation-name: petalFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}

@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+.next/
+.expo/
+.turbo/
+out/
+
+# Environment
+.env
+.env.local
+.env.*.local
+apps/**/.env
+apps/**/.env.local
+.local-data/
+apps/**/.local-data/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+pnpm-debug.log*

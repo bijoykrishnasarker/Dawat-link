@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "DawatLink",
+    "slug": "dawatlink",
+    "version": "1.5.0",
+    "orientation": "portrait",
+    "scheme": "dawatlink",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#FAF8F3"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "link.dawat.app"
+    },
+    "android": {
+      "package": "link.dawat.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F5C44"
+      }
+    }
+  }
+}
