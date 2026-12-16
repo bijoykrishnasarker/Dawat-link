@@ -25,10 +25,26 @@ const TEMPLATE_ITEMS: Array<{
   {
     id: 'royal-emerald',
     category: 'Wedding',
-    tier: 'Premium',
+    tier: 'Free',
     title: 'Royal Mughal Emerald',
     subtitle: 'Nikah · Biye',
     variant: 'emerald',
+  },
+  {
+    id: 'midnight-navy',
+    category: 'Wedding',
+    tier: 'Premium',
+    title: 'Midnight Navy & Gold',
+    subtitle: 'Royal Reception',
+    variant: 'midnight',
+  },
+  {
+    id: 'royal-indigo',
+    category: 'Wedding',
+    tier: 'Premium',
+    title: 'Royal Indigo Arabesque',
+    subtitle: 'Mughal Foil Border',
+    variant: 'indigo',
   },
   {
     id: 'marigold-alpana',
@@ -47,11 +63,27 @@ const TEMPLATE_ITEMS: Array<{
     variant: 'crimson',
   },
   {
+    id: 'powder-floral',
+    category: 'Wedding',
+    tier: 'Premium',
+    title: 'Powder Blue & Silver',
+    subtitle: 'Modern Floral Envelope',
+    variant: 'powder',
+  },
+  {
+    id: 'meadow-botanical',
+    category: 'Wedding',
+    tier: 'Premium',
+    title: 'Meadow Botanical Arch',
+    subtitle: 'Pastel Floral Wreath',
+    variant: 'botanical',
+  },
+  {
     id: 'blush-sage',
     category: 'Aqeeqah',
     tier: 'Free',
-    title: 'Blush Botanical Sage',
-    subtitle: 'Aqeeqah · Birthday',
+    title: 'Sage Olive & Gold Foil',
+    subtitle: 'Aqeeqah · Birthday · Biye',
     variant: 'blush',
   },
 ];
@@ -64,6 +96,7 @@ export function TemplatesScreen({
   onUploadOwn,
 }: Props) {
   const [selectedCat, setSelectedCat] = useState('All');
+  const [previewSide, setPreviewSide] = useState<'cover' | 'inside'>('inside');
   const bg = darkMode ? '#0D1713' : tokens.colors.canvas;
   const cardBg = darkMode ? '#14261F' : tokens.colors.surface;
   const cardBorder = darkMode ? '#223A31' : tokens.colors.border;
@@ -122,6 +155,34 @@ export function TemplatesScreen({
         </TouchableOpacity>
       </View>
 
+      {/* Cover vs Inside Card View Toggle */}
+      <View style={styles.sideToggleRow}>
+        <TouchableOpacity
+          onPress={() => setPreviewSide('cover')}
+          style={[
+            styles.sideBtn,
+            { borderColor: cardBorder, backgroundColor: cardBg },
+            previewSide === 'cover' && styles.sideBtnActive,
+          ]}
+        >
+          <Text style={[styles.sideBtnText, { color: ink }, previewSide === 'cover' && styles.sideBtnTextActive]}>
+            {locale === 'bn' ? '✉️ বাইরের কভার' : '✉️ Cover Page'}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setPreviewSide('inside')}
+          style={[
+            styles.sideBtn,
+            { borderColor: cardBorder, backgroundColor: cardBg },
+            previewSide === 'inside' && styles.sideBtnActive,
+          ]}
+        >
+          <Text style={[styles.sideBtnText, { color: ink }, previewSide === 'inside' && styles.sideBtnTextActive]}>
+            {locale === 'bn' ? '💌 ভেতরের কার্ড' : '💌 Inside Card'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+
       {/* 2-Column Template Grid */}
       <View style={styles.grid}>
         {filtered.map((tpl) => (
@@ -130,7 +191,12 @@ export function TemplatesScreen({
             style={[styles.gridItem, { backgroundColor: cardBg, borderColor: cardBorder }]}
             onPress={() => onSelectTemplate(tpl.variant)}
           >
-            <DecorativeCardFrame variant={tpl.variant} height={195} badge={tpl.tier} />
+            <DecorativeCardFrame
+              variant={tpl.variant}
+              height={195}
+              badge={tpl.tier}
+              cardSide={previewSide}
+            />
             <View style={styles.cardFooter}>
               <Text style={[styles.tplTitle, { color: ink }]} numberOfLines={1}>
                 {tpl.title}
@@ -203,6 +269,24 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   tryAiText: { fontSize: 12, fontWeight: '800', color: tokens.colors.goldText },
+  sideToggleRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 14,
+  },
+  sideBtn: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  sideBtnActive: {
+    backgroundColor: tokens.colors.brand,
+    borderColor: tokens.colors.brand,
+  },
+  sideBtnText: { fontSize: 12.5, fontWeight: '700' },
+  sideBtnTextActive: { color: '#FFFFFF' },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',

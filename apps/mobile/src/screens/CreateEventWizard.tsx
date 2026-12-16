@@ -85,10 +85,14 @@ const TEMPLATE_CARDS: Array<{
   tier: 'Free' | 'Premium';
   variant: FrameVariant;
 }> = [
-  { id: 'emerald', title: 'Royal Mughal Emerald', subtitle: 'Nikah · Biye', tier: 'Premium', variant: 'emerald' },
+  { id: 'emerald', title: 'Royal Mughal Emerald', subtitle: 'Nikah · Biye', tier: 'Free', variant: 'emerald' },
+  { id: 'midnight', title: 'Midnight Navy & Gold', subtitle: 'Royal Reception', tier: 'Premium', variant: 'midnight' },
+  { id: 'indigo', title: 'Royal Indigo Arabesque', subtitle: 'Mughal Foil Border', tier: 'Premium', variant: 'indigo' },
   { id: 'marigold', title: 'Marigold Alpana', subtitle: 'Gaye Holud', tier: 'Free', variant: 'marigold' },
   { id: 'crimson', title: 'Crimson Jamdani Gold', subtitle: 'Walima · Reception', tier: 'Premium', variant: 'crimson' },
-  { id: 'blush', title: 'Blush Botanical Sage', subtitle: 'Aqeeqah · Birthday', tier: 'Free', variant: 'blush' },
+  { id: 'powder', title: 'Powder Blue & Silver', subtitle: 'Floral Envelope', tier: 'Premium', variant: 'powder' },
+  { id: 'botanical', title: 'Meadow Botanical Arch', subtitle: 'Pastel Floral Wreath', tier: 'Premium', variant: 'botanical' },
+  { id: 'blush', title: 'Sage Olive & Gold Foil', subtitle: 'Aqeeqah · Biye', tier: 'Free', variant: 'blush' },
 ];
 
 function slugifyTitle(raw: string): string {
@@ -119,6 +123,7 @@ export function CreateEventWizard({
   // Step 2: Template / Design
   const [designSource, setDesignSource] = useState<'template' | 'ai_custom' | 'uploaded_own'>('template');
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(initialVariant);
+  const [previewSide, setPreviewSide] = useState<'cover' | 'inside'>('inside');
   const [hideCardTextOverlay, setHideCardTextOverlay] = useState(false);
 
   // Step 3: Event Details (Empty by default — Separate Groom & Bride info)
@@ -360,27 +365,71 @@ export function CreateEventWizard({
             </View>
 
             {designSource === 'template' && (
-              <View style={styles.tplGrid}>
-                {TEMPLATE_CARDS.map((tpl) => {
-                  const isSelected = selectedVariant === tpl.variant;
-                  return (
-                    <TouchableOpacity
-                      key={tpl.id}
-                      onPress={() => setSelectedVariant(tpl.variant)}
-                      style={[styles.tplGridItem, isSelected && styles.tplGridItemActive]}
+              <View>
+                <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+                  <TouchableOpacity
+                    onPress={() => setPreviewSide('cover')}
+                    style={[
+                      styles.sourcePill,
+                      { flex: 1, alignItems: 'center' },
+                      previewSide === 'cover' && styles.sourcePillActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.sourceText,
+                        previewSide === 'cover' && styles.sourceTextActive,
+                      ]}
                     >
-                      <DecorativeCardFrame variant={tpl.variant} height={175} badge={tpl.tier} />
-                      <View style={{ padding: 10 }}>
-                        <Text style={styles.tplTitle} numberOfLines={1}>
-                          {tpl.title}
-                        </Text>
-                        <Text style={styles.tplSub}>
-                          {isSelected ? '✓ Selected' : tpl.subtitle}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
-                  );
-                })}
+                      ✉️ Cover Page
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setPreviewSide('inside')}
+                    style={[
+                      styles.sourcePill,
+                      { flex: 1, alignItems: 'center' },
+                      previewSide === 'inside' && styles.sourcePillActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.sourceText,
+                        previewSide === 'inside' && styles.sourceTextActive,
+                      ]}
+                    >
+                      💌 Inside Card
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={styles.tplGrid}>
+                  {TEMPLATE_CARDS.map((tpl) => {
+                    const isSelected = selectedVariant === tpl.variant;
+                    return (
+                      <TouchableOpacity
+                        key={tpl.id}
+                        onPress={() => setSelectedVariant(tpl.variant)}
+                        style={[styles.tplGridItem, isSelected && styles.tplGridItemActive]}
+                      >
+                        <DecorativeCardFrame
+                          variant={tpl.variant}
+                          height={175}
+                          badge={tpl.tier}
+                          cardSide={previewSide}
+                        />
+                        <View style={{ padding: 10 }}>
+                          <Text style={styles.tplTitle} numberOfLines={1}>
+                            {tpl.title}
+                          </Text>
+                          <Text style={styles.tplSub}>
+                            {isSelected ? '✓ Selected' : tpl.subtitle}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
               </View>
             )}
 
@@ -699,32 +748,89 @@ export function CreateEventWizard({
               </View>
             </View>
 
-            {/* Full Live Wedding Card Preview */}
+            {/* Full Live Wedding Card Preview (Cover & Inside Toggle) */}
             <View style={{ marginBottom: 14 }}>
+              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+                <TouchableOpacity
+                  onPress={() => setPreviewSide('cover')}
+                  style={[
+                    styles.sourcePill,
+                    { flex: 1, alignItems: 'center' },
+                    previewSide === 'cover' && styles.sourcePillActive,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.sourceText,
+                      previewSide === 'cover' && styles.sourceTextActive,
+                    ]}
+                  >
+                    ✉️ {editLang === 'bn' ? 'বাইরের কভার' : 'Cover Page'}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setPreviewSide('inside')}
+                  style={[
+                    styles.sourcePill,
+                    { flex: 1, alignItems: 'center' },
+                    previewSide === 'inside' && styles.sourcePillActive,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.sourceText,
+                      previewSide === 'inside' && styles.sourceTextActive,
+                    ]}
+                  >
+                    💌 {editLang === 'bn' ? 'ভেতরের কার্ড' : 'Inside Card'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
               <DecorativeCardFrame
                 variant={selectedVariant}
-                height={300}
+                height={320}
+                cardSide={previewSide}
+                allowFlip
                 previewData={{
                   headerText:
                     editLang === 'bn'
                       ? 'বিসমিল্লাহির রাহমানির রাহিম'
-                      : 'CORDIALLY INVITED',
+                      : 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
                   coupleNames:
                     (editLang === 'bn' ? combinedNamesBn : combinedNamesEn) ||
                     combinedNamesEn ||
                     combinedNamesBn ||
-                    (editLang === 'bn' ? 'পাত্র ও পাত্রীর নাম' : 'Bride & Groom Names'),
+                    (editLang === 'bn' ? 'পাত্র ও পাত্রীর নাম' : 'Groom & Bride'),
+                  groomName:
+                    (editLang === 'bn' ? groomNameBn.trim() : groomNameEn.trim()) ||
+                    groomNameEn.trim() ||
+                    groomNameBn.trim() ||
+                    undefined,
+                  brideName:
+                    (editLang === 'bn' ? brideNameBn.trim() : brideNameEn.trim()) ||
+                    brideNameEn.trim() ||
+                    brideNameBn.trim() ||
+                    undefined,
                   parentsText:
-                    (editLang === 'bn' ? parentsBn.trim() : parentsEn.trim()) ||
+                    (editLang === 'bn'
+                      ? groomParentsBn.trim() || parentsBn.trim()
+                      : groomParentsEn.trim() || parentsEn.trim()) ||
+                    groomParentsEn.trim() ||
                     parentsEn.trim() ||
-                    parentsBn.trim() ||
+                    undefined,
+                  brideParentsText:
+                    (editLang === 'bn' ? brideParentsBn.trim() : brideParentsEn.trim()) ||
+                    brideParentsEn.trim() ||
+                    brideParentsBn.trim() ||
                     undefined,
                   eventTitle:
                     (editLang === 'bn' ? titleBn.trim() : titleEn.trim()) ||
                     titleEn.trim() ||
                     titleBn.trim() ||
                     category,
-                  dateText: `${dateStr.trim() || '18 Dec 2026'} · ${timeStr.trim() || '7:00 PM'}`,
+                  dateText: dateStr.trim() || '18 DEC 2026',
+                  timeText: timeStr.trim() || '7:00 PM',
                   venueText: venueStr.trim() || 'Dhaka, Bangladesh',
                 }}
               />
@@ -830,6 +936,10 @@ export function CreateEventWizard({
                     marigold: 'marigold_holud',
                     crimson: 'crimson_walima',
                     blush: 'blush_sage',
+                    midnight: 'midnight_corporate',
+                    indigo: 'royal_emerald',
+                    powder: 'blush_sage',
+                    botanical: 'blush_sage',
                   };
                   await fetch(`${apiBase}/api/v1/public/demo-publish`, {
                     method: 'POST',
@@ -921,6 +1031,10 @@ export function CreateEventWizard({
                     marigold: 'marigold_holud',
                     crimson: 'crimson_walima',
                     blush: 'blush_sage',
+                    midnight: 'midnight_corporate',
+                    indigo: 'royal_emerald',
+                    powder: 'blush_sage',
+                    botanical: 'blush_sage',
                   };
                   await fetch(`${apiBase}/api/v1/public/demo-publish`, {
                     method: 'POST',

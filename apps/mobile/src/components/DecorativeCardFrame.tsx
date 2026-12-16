@@ -1,14 +1,26 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-export type FrameVariant = 'emerald' | 'marigold' | 'crimson' | 'blush';
+export type FrameVariant =
+  | 'emerald'
+  | 'marigold'
+  | 'crimson'
+  | 'blush'
+  | 'midnight'
+  | 'indigo'
+  | 'powder'
+  | 'botanical';
 
 export interface CardPreviewData {
   headerText?: string;
   coupleNames?: string;
+  groomName?: string;
+  brideName?: string;
   parentsText?: string;
+  brideParentsText?: string;
   eventTitle?: string;
   dateText?: string;
+  timeText?: string;
   venueText?: string;
 }
 
@@ -17,6 +29,8 @@ interface Props {
   width?: number;
   height?: number;
   badge?: string;
+  cardSide?: 'cover' | 'inside';
+  allowFlip?: boolean;
   previewData?: CardPreviewData;
   children?: React.ReactNode;
 }
@@ -37,6 +51,10 @@ const FRAME_STYLES: Record<
     defaultEvent: string;
     defaultDate: string;
     defaultVenue: string;
+    coverBg: string;
+    coverInk: string;
+    sealBg: string;
+    sealInk: string;
   }
 > = {
   emerald: {
@@ -50,9 +68,13 @@ const FRAME_STYLES: Record<
     cornerIcon: '❀',
     defaultHeader: 'বিসমিল্লাহির রাহমানির রাহিম',
     defaultCouple: 'Rafiul & Nusrat',
-    defaultEvent: 'Nikah & Wedding Reception',
-    defaultDate: '18 Dec 2026 · 7:00 PM',
+    defaultEvent: 'THE WEDDING RECEPTION',
+    defaultDate: '18 DEC 2026',
     defaultVenue: 'Gulshan, Dhaka',
+    coverBg: '#0B4634',
+    coverInk: '#FFFDF7',
+    sealBg: '#C59B27',
+    sealInk: '#18221E',
   },
   marigold: {
     outerBg: '#FFF3C4',
@@ -65,9 +87,13 @@ const FRAME_STYLES: Record<
     cornerIcon: '✿',
     defaultHeader: 'শুভ গায়ে হলুদ',
     defaultCouple: 'Ayaan & Mehezabin',
-    defaultEvent: 'Gaye Holud & Mehendi',
-    defaultDate: '16 Dec 2026 · 5:30 PM',
+    defaultEvent: 'GAYE HOLUD & MEHENDI',
+    defaultDate: '16 DEC 2026',
     defaultVenue: 'Banani, Dhaka',
+    coverBg: '#D97706',
+    coverInk: '#FFFBEB',
+    sealBg: '#FEF3C7',
+    sealInk: '#78350F',
   },
   crimson: {
     outerBg: '#6B1429',
@@ -78,54 +104,182 @@ const FRAME_STYLES: Record<
     coupleInk: '#2D0A14',
     mutedInk: '#6E3B46',
     cornerIcon: '❁',
-    defaultHeader: 'WALIMA INVITATION',
+    defaultHeader: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
     defaultCouple: 'Farhan & Tasnim',
-    defaultEvent: 'Royal Walima Dinner',
-    defaultDate: '20 Dec 2026 · 7:30 PM',
+    defaultEvent: 'ROYAL WALIMA DINNER',
+    defaultDate: '20 DEC 2026',
     defaultVenue: 'Dhanmondi, Dhaka',
+    coverBg: '#540E1F',
+    coverInk: '#FFF7F8',
+    sealBg: '#C59B27',
+    sealInk: '#2D0A14',
   },
   blush: {
-    outerBg: '#F4EAE6',
-    border: '#7A9B8E',
+    outerBg: '#8FA38D',
+    border: '#C59B27',
     innerBg: '#FDFBF9',
-    accent: '#B7796B',
-    titleInk: '#5C7A6E',
+    accent: '#9C8357',
+    titleInk: '#4A5D49',
     coupleInk: '#2E2421',
     mutedInk: '#6E5D57',
     cornerIcon: '🌿',
-    defaultHeader: 'CORDIALLY INVITED',
-    defaultCouple: 'Baby Ayaan',
-    defaultEvent: 'Aqeeqah & Celebration',
-    defaultDate: '25 Dec 2026 · 1:00 PM',
+    defaultHeader: 'ASSALAMU ALAIKUM',
+    defaultCouple: 'Nusrat & Aminul',
+    defaultEvent: 'WEDDING CEREMONY',
+    defaultDate: '24 APR 2026',
     defaultVenue: 'Uttara, Dhaka',
+    coverBg: '#7E917C',
+    coverInk: '#FDFBF9',
+    sealBg: '#D4B06A',
+    sealInk: '#2E2421',
+  },
+  midnight: {
+    outerBg: '#0F172A',
+    border: '#D4AF37',
+    innerBg: '#131C31',
+    accent: '#D4AF37',
+    titleInk: '#EAB308',
+    coupleInk: '#F8FAFC',
+    mutedInk: '#CBD5E1',
+    cornerIcon: '✦',
+    defaultHeader: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+    defaultCouple: 'Furqan & Lina',
+    defaultEvent: 'THE WEDDING RECEPTION',
+    defaultDate: '26 OCT 2026',
+    defaultVenue: 'Radisson Blu, Dhaka',
+    coverBg: '#090E1A',
+    coverInk: '#F8FAFC',
+    sealBg: '#D4AF37',
+    sealInk: '#0F172A',
+  },
+  indigo: {
+    outerBg: '#2E1A47',
+    border: '#D4AF37',
+    innerBg: '#F4F1EA',
+    accent: '#B48A3E',
+    titleInk: '#2E1A47',
+    coupleInk: '#1F1630',
+    mutedInk: '#5A4D6E',
+    cornerIcon: '۞',
+    defaultHeader: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+    defaultCouple: 'Abdullah & Tarima',
+    defaultEvent: 'THE WEDDING RECEPTION',
+    defaultDate: '14 DEC 2026',
+    defaultVenue: "Officer's Club, Dhaka",
+    coverBg: '#241338',
+    coverInk: '#FAF6EE',
+    sealBg: '#D4AF37',
+    sealInk: '#241338',
+  },
+  powder: {
+    outerBg: '#8FAEC4',
+    border: '#E2E8F0',
+    innerBg: '#F8FAFC',
+    accent: '#64748B',
+    titleInk: '#334155',
+    coupleInk: '#1E293B',
+    mutedInk: '#64748B',
+    cornerIcon: '❀',
+    defaultHeader: 'IN THE NAME OF ALLAH',
+    defaultCouple: 'Airah & Tahseen',
+    defaultEvent: 'NIKAH & RECEPTION',
+    defaultDate: '26 JUL 2026',
+    defaultVenue: 'United Convention, Dhaka',
+    coverBg: '#7C9DB5',
+    coverInk: '#FFFFFF',
+    sealBg: '#CBD5E1',
+    sealInk: '#1E293B',
+  },
+  botanical: {
+    outerBg: '#C8D8CE',
+    border: '#B89B5E',
+    innerBg: '#FFFDF9',
+    accent: '#B89B5E',
+    titleInk: '#3B5E4C',
+    coupleInk: '#1E2923',
+    mutedInk: '#5F6F65',
+    cornerIcon: '🌸',
+    defaultHeader: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+    defaultCouple: 'Ornob & Arila',
+    defaultEvent: 'THE WEDDING RECEPTION',
+    defaultDate: '22 DEC 2026',
+    defaultVenue: 'Radisson Blu, Dhaka',
+    coverBg: '#E6DDD0',
+    coverInk: '#3B5E4C',
+    sealBg: '#C59B27',
+    sealInk: '#FFFDF9',
   },
 };
+
+function extractMonogram(coupleText: string): string {
+  const parts = coupleText
+    .split(/&|\+|ও|with/i)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]?.toUpperCase() ?? 'D'} & ${parts[1][0]?.toUpperCase() ?? 'L'}`;
+  }
+  return coupleText.slice(0, 2).toUpperCase() || 'DL';
+}
+
+function splitCoupleNames(coupleText: string): { first: string; second: string | null } {
+  const parts = coupleText
+    .split(/\s*(?:&|\+|ও|\bwith\b)\s*/i)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return { first: parts[0], second: parts[1] };
+  }
+  return { first: coupleText, second: null };
+}
 
 export function DecorativeCardFrame({
   variant,
   width,
   height,
   badge,
+  cardSide = 'inside',
+  allowFlip = false,
   previewData,
   children,
 }: Props) {
+  const [flippedSide, setFlippedSide] = useState<'cover' | 'inside'>(cardSide);
+  const activeSide = allowFlip ? flippedSide : cardSide;
+
   const palette = FRAME_STYLES[variant];
   const isMini = (width ?? 200) < 90;
-  const isCompact = !isMini && (height ?? 240) <= 210;
+  const isCompact = !isMini && (height ?? 240) <= 215;
 
   const headerText = previewData?.headerText || palette.defaultHeader;
   const coupleNames = previewData?.coupleNames || palette.defaultCouple;
+  const split = splitCoupleNames(coupleNames);
+  const groomName = previewData?.groomName || split.first;
+  const brideName = previewData?.brideName || split.second;
   const parentsText = previewData?.parentsText;
+  const brideParentsText = previewData?.brideParentsText;
   const eventTitle = previewData?.eventTitle || palette.defaultEvent;
   const dateText = previewData?.dateText || palette.defaultDate;
+  const timeText = previewData?.timeText || '7:00 PM';
   const venueText = previewData?.venueText || palette.defaultVenue;
+  const monogram = extractMonogram(
+    brideName ? `${groomName} & ${brideName}` : coupleNames
+  );
+
+  const Wrapper: React.ComponentType<any> = allowFlip ? TouchableOpacity : View;
+  const wrapperProps = allowFlip
+    ? {
+        activeOpacity: 0.9,
+        onPress: () => setFlippedSide((s) => (s === 'cover' ? 'inside' : 'cover')),
+      }
+    : {};
 
   return (
-    <View
+    <Wrapper
+      {...wrapperProps}
       style={[
         styles.outer,
         {
-          backgroundColor: palette.outerBg,
+          backgroundColor: activeSide === 'cover' ? palette.coverBg : palette.outerBg,
           borderColor: palette.border,
           ...(width ? { width } : {}),
           ...(height ? { height } : {}),
@@ -144,133 +298,264 @@ export function DecorativeCardFrame({
         </>
       )}
 
-      {/* Inner Mughal Arch Canvas */}
-      <View
-        style={[
-          styles.archInner,
-          {
-            backgroundColor: palette.innerBg,
-            borderColor: palette.border,
-            borderTopLeftRadius: isMini ? 22 : 68,
-            borderTopRightRadius: isMini ? 22 : 68,
-            borderBottomLeftRadius: isMini ? 6 : 12,
-            borderBottomRightRadius: isMini ? 6 : 12,
-            paddingHorizontal: isMini ? 4 : isCompact ? 10 : 16,
-            paddingVertical: isMini ? 4 : isCompact ? 10 : 14,
-          },
-        ]}
-      >
-        {children ??
-          (isMini ? (
-            <View style={styles.miniInner}>
-              <Text style={[styles.miniOrnament, { color: palette.accent }]}>✦</Text>
-              <Text
-                style={[styles.miniCouple, { color: palette.coupleInk }]}
-                numberOfLines={2}
-              >
-                {coupleNames}
-              </Text>
-              <View style={[styles.miniRule, { backgroundColor: palette.accent }]} />
-              <Text style={[styles.miniEvent, { color: palette.titleInk }]} numberOfLines={1}>
-                {eventTitle}
+      {activeSide === 'cover' && !isMini && !children ? (
+        /* Outer Cover / Envelope View */
+        <View
+          style={[
+            styles.coverInner,
+            {
+              borderColor: palette.border,
+              backgroundColor: palette.coverBg,
+              paddingHorizontal: isCompact ? 10 : 18,
+              paddingVertical: isCompact ? 12 : 18,
+            },
+          ]}
+        >
+          {/* Envelope V-flap accent lines */}
+          <View style={[styles.coverTopArch, { borderColor: palette.border }]} />
+
+          <Text
+            style={[
+              styles.coverSaveDate,
+              { color: palette.accent, fontSize: isCompact ? 7.5 : 9.5 },
+            ]}
+          >
+            DAWATLINK INVITATION
+          </Text>
+
+          {/* Wax Seal Monogram */}
+          <View
+            style={[
+              styles.waxSeal,
+              {
+                backgroundColor: palette.sealBg,
+                borderColor: palette.border,
+                width: isCompact ? 42 : 56,
+                height: isCompact ? 42 : 56,
+                borderRadius: isCompact ? 21 : 28,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.waxSealText,
+                { color: palette.sealInk, fontSize: isCompact ? 11 : 14 },
+              ]}
+            >
+              {monogram}
+            </Text>
+          </View>
+
+          <Text
+            style={[
+              styles.coverCouple,
+              { color: palette.coverInk, fontSize: isCompact ? 13 : 18 },
+            ]}
+            numberOfLines={2}
+          >
+            {brideName ? `${groomName} & ${brideName}` : coupleNames}
+          </Text>
+
+          <View style={[styles.coverRule, { backgroundColor: palette.accent }]} />
+
+          <Text
+            style={[
+              styles.coverDate,
+              { color: palette.coverInk, fontSize: isCompact ? 8.5 : 10.5 },
+            ]}
+            numberOfLines={1}
+          >
+            {dateText.toUpperCase()}
+          </Text>
+
+          {allowFlip && (
+            <View style={[styles.flipHintPill, { borderColor: palette.accent }]}>
+              <Text style={[styles.flipHintText, { color: palette.coverInk }]}>
+                Tap to Open Card ✦
               </Text>
             </View>
-          ) : (
-            <View style={styles.cardBody}>
-              <Text
-                style={[
-                  styles.cardHeader,
-                  { color: palette.titleInk, fontSize: isCompact ? 8.5 : 11 },
-                ]}
-                numberOfLines={1}
-              >
-                {headerText}
-              </Text>
-
-              <View style={styles.ornamentRow}>
-                <View style={[styles.ruleLine, { backgroundColor: palette.accent }]} />
-                <Text style={[styles.ornamentGlyph, { color: palette.accent }]}>❖</Text>
-                <View style={[styles.ruleLine, { backgroundColor: palette.accent }]} />
-              </View>
-
-              {parentsText ? (
+          )}
+        </View>
+      ) : (
+        /* Inner Mughal Arch Canvas (Inside Card) */
+        <View
+          style={[
+            styles.archInner,
+            {
+              backgroundColor: palette.innerBg,
+              borderColor: palette.border,
+              borderTopLeftRadius: isMini ? 22 : 68,
+              borderTopRightRadius: isMini ? 22 : 68,
+              borderBottomLeftRadius: isMini ? 6 : 12,
+              borderBottomRightRadius: isMini ? 6 : 12,
+              paddingHorizontal: isMini ? 4 : isCompact ? 10 : 16,
+              paddingVertical: isMini ? 4 : isCompact ? 10 : 14,
+            },
+          ]}
+        >
+          {children ??
+            (isMini ? (
+              <View style={styles.miniInner}>
+                <Text style={[styles.miniOrnament, { color: palette.accent }]}>✦</Text>
                 <Text
-                  style={[
-                    styles.parentsLine,
-                    { color: palette.mutedInk, fontSize: isCompact ? 8 : 10 },
-                  ]}
+                  style={[styles.miniCouple, { color: palette.coupleInk }]}
                   numberOfLines={2}
                 >
-                  {parentsText}
+                  {coupleNames}
                 </Text>
-              ) : (
-                <Text
-                  style={[
-                    styles.inviteLabel,
-                    { color: palette.mutedInk, fontSize: isCompact ? 8 : 10 },
-                  ]}
-                  numberOfLines={1}
-                >
-                  TOGETHER WITH THEIR FAMILIES
-                </Text>
-              )}
-
-              <Text
-                style={[
-                  styles.coupleMain,
-                  {
-                    color: palette.coupleInk,
-                    fontSize: isCompact ? 14 : 20,
-                    lineHeight: isCompact ? 18 : 25,
-                  },
-                ]}
-                numberOfLines={2}
-              >
-                {coupleNames}
-              </Text>
-
-              <View
-                style={[
-                  styles.eventBadge,
-                  {
-                    borderColor: palette.accent,
-                    paddingHorizontal: isCompact ? 8 : 12,
-                    paddingVertical: isCompact ? 2 : 4,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.eventBadgeText,
-                    { color: palette.titleInk, fontSize: isCompact ? 8.5 : 10.5 },
-                  ]}
-                  numberOfLines={1}
-                >
+                <View style={[styles.miniRule, { backgroundColor: palette.accent }]} />
+                <Text style={[styles.miniEvent, { color: palette.titleInk }]} numberOfLines={1}>
                   {eventTitle}
                 </Text>
               </View>
+            ) : (
+              <View style={styles.cardBody}>
+                <Text
+                  style={[
+                    styles.cardHeader,
+                    { color: palette.titleInk, fontSize: isCompact ? 8 : 10.5 },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {headerText}
+                </Text>
 
-              <Text
-                style={[
-                  styles.dateVenueLine,
-                  { color: palette.mutedInk, fontSize: isCompact ? 8.5 : 10.5 },
-                ]}
-                numberOfLines={1}
-              >
-                {dateText}
-              </Text>
-              <Text
-                style={[
-                  styles.dateVenueLine,
-                  { color: palette.titleInk, fontSize: isCompact ? 8.5 : 10.5, fontWeight: '600' },
-                ]}
-                numberOfLines={1}
-              >
-                {venueText}
-              </Text>
-            </View>
-          ))}
-      </View>
+                <View style={styles.ornamentRow}>
+                  <View style={[styles.ruleLine, { backgroundColor: palette.accent }]} />
+                  <Text style={[styles.ornamentGlyph, { color: palette.accent }]}>❖</Text>
+                  <View style={[styles.ruleLine, { backgroundColor: palette.accent }]} />
+                </View>
+
+                <Text
+                  style={[
+                    styles.parentsLine,
+                    { color: palette.mutedInk, fontSize: isCompact ? 7 : 8.8 },
+                  ]}
+                  numberOfLines={2}
+                >
+                  {parentsText
+                    ? `${parentsText}\nCORDIALLY INVITE YOU TO`
+                    : 'TOGETHER WITH THEIR FAMILIES\nCORDIALLY INVITE YOU TO'}
+                </Text>
+
+                <Text
+                  style={[
+                    styles.eventHeading,
+                    { color: palette.titleInk, fontSize: isCompact ? 7.5 : 9.5 },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {eventTitle.toUpperCase()}
+                </Text>
+
+                {/* Classic Groom WITH Bride Typography */}
+                {brideName ? (
+                  <View style={styles.coupleBlock}>
+                    <Text
+                      style={[
+                        styles.coupleMain,
+                        {
+                          color: palette.coupleInk,
+                          fontSize: isCompact ? 13 : 18,
+                          lineHeight: isCompact ? 16 : 22,
+                        },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {groomName}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.withWord,
+                        { color: palette.accent, fontSize: isCompact ? 7 : 8.5 },
+                      ]}
+                    >
+                      WITH
+                    </Text>
+                    <Text
+                      style={[
+                        styles.coupleMain,
+                        {
+                          color: palette.coupleInk,
+                          fontSize: isCompact ? 13 : 18,
+                          lineHeight: isCompact ? 16 : 22,
+                        },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {brideName}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text
+                    style={[
+                      styles.coupleMain,
+                      {
+                        color: palette.coupleInk,
+                        fontSize: isCompact ? 13.5 : 19,
+                        lineHeight: isCompact ? 17 : 24,
+                      },
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {groomName}
+                  </Text>
+                )}
+
+                {brideParentsText ? (
+                  <Text
+                    style={[
+                      styles.parentsLine,
+                      { color: palette.mutedInk, fontSize: isCompact ? 6.8 : 8.2 },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {brideParentsText}
+                  </Text>
+                ) : null}
+
+                {/* Split Date | Time Block */}
+                <View style={[styles.dateTimeSplit, { borderColor: palette.accent }]}>
+                  <Text
+                    style={[
+                      styles.splitText,
+                      { color: palette.coupleInk, fontSize: isCompact ? 8 : 9.5 },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {dateText}
+                  </Text>
+                  <View style={[styles.splitDivider, { backgroundColor: palette.accent }]} />
+                  <Text
+                    style={[
+                      styles.splitText,
+                      { color: palette.coupleInk, fontSize: isCompact ? 8 : 9.5 },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {timeText}
+                  </Text>
+                </View>
+
+                <Text
+                  style={[
+                    styles.dateVenueLine,
+                    { color: palette.titleInk, fontSize: isCompact ? 8 : 9.8, fontWeight: '700' },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {venueText}
+                </Text>
+
+                {allowFlip && (
+                  <Text style={[styles.tapFlipSmall, { color: palette.mutedInk }]}>
+                    Tap card to view Cover
+                  </Text>
+                )}
+              </View>
+            ))}
+        </View>
+      )}
 
       {badge && (
         <View
@@ -289,7 +574,7 @@ export function DecorativeCardFrame({
           </Text>
         </View>
       )}
-    </View>
+    </Wrapper>
   );
 }
 
@@ -386,5 +671,105 @@ const styles = StyleSheet.create({
   },
   dateVenueLine: {
     textAlign: 'center',
+  },
+  coverInner: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  coverTopArch: {
+    position: 'absolute',
+    top: -40,
+    width: '120%',
+    height: 75,
+    borderBottomWidth: 1,
+    borderRadius: 100,
+    opacity: 0.45,
+  },
+  coverSaveDate: {
+    fontWeight: '700',
+    letterSpacing: 1.5,
+    textAlign: 'center',
+  },
+  waxSeal: {
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 2,
+  },
+  waxSealText: {
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  coverCouple: {
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  coverRule: {
+    width: 36,
+    height: 1.5,
+    opacity: 0.8,
+  },
+  coverDate: {
+    fontWeight: '600',
+    letterSpacing: 1,
+    textAlign: 'center',
+  },
+  flipHintPill: {
+    marginTop: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  flipHintText: {
+    fontSize: 9,
+    fontWeight: '700',
+  },
+  eventHeading: {
+    fontWeight: '700',
+    letterSpacing: 0.9,
+    textAlign: 'center',
+    marginTop: 1,
+  },
+  coupleBlock: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 1,
+  },
+  withWord: {
+    fontWeight: '700',
+    letterSpacing: 1.4,
+    marginVertical: 1,
+  },
+  dateTimeSplit: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+    marginVertical: 2,
+  },
+  splitText: {
+    fontWeight: '700',
+    letterSpacing: 0.4,
+  },
+  splitDivider: {
+    width: 1,
+    height: 11,
+    opacity: 0.75,
+  },
+  tapFlipSmall: {
+    fontSize: 8.5,
+    marginTop: 2,
+    fontWeight: '600',
   },
 });
