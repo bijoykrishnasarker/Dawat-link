@@ -250,20 +250,32 @@ export function DecorativeCardFrame({
   const isMini = (width ?? 200) < 90;
   const isCompact = !isMini && (height ?? 240) <= 215;
 
+  const isTemplatePlaceholder = !previewData;
+
   const headerText = previewData?.headerText || palette.defaultHeader;
-  const coupleNames = previewData?.coupleNames || palette.defaultCouple;
+  const coupleNames = previewData?.coupleNames || 'Groom & Bride';
   const split = splitCoupleNames(coupleNames);
-  const groomName = previewData?.groomName || split.first;
-  const brideName = previewData?.brideName || split.second;
+  const groomName = isTemplatePlaceholder
+    ? 'Groom Name'
+    : previewData?.groomName || split.first;
+  const brideName = isTemplatePlaceholder
+    ? 'Bride Name'
+    : previewData?.brideName || split.second;
   const parentsText = previewData?.parentsText;
   const brideParentsText = previewData?.brideParentsText;
   const eventTitle = previewData?.eventTitle || palette.defaultEvent;
-  const dateText = previewData?.dateText || palette.defaultDate;
-  const timeText = previewData?.timeText || '7:00 PM';
-  const venueText = previewData?.venueText || palette.defaultVenue;
-  const monogram = extractMonogram(
-    brideName ? `${groomName} & ${brideName}` : coupleNames
-  );
+  const dateText = isTemplatePlaceholder
+    ? 'Event Date'
+    : previewData?.dateText || palette.defaultDate;
+  const timeText = isTemplatePlaceholder
+    ? 'Time'
+    : previewData?.timeText || '7:00 PM';
+  const venueText = isTemplatePlaceholder
+    ? 'Venue Location'
+    : previewData?.venueText || palette.defaultVenue;
+  const monogram = isTemplatePlaceholder
+    ? '✦'
+    : extractMonogram(brideName ? `${groomName} & ${brideName}` : coupleNames);
 
   const Wrapper: React.ComponentType<any> = allowFlip ? TouchableOpacity : View;
   const wrapperProps = allowFlip
@@ -389,7 +401,8 @@ export function DecorativeCardFrame({
               borderBottomLeftRadius: isMini ? 6 : 12,
               borderBottomRightRadius: isMini ? 6 : 12,
               paddingHorizontal: isMini ? 4 : isCompact ? 10 : 16,
-              paddingVertical: isMini ? 4 : isCompact ? 10 : 14,
+              paddingTop: isMini ? 4 : isCompact ? 14 : 16,
+              paddingBottom: isMini ? 4 : isCompact ? 8 : 14,
             },
           ]}
         >
@@ -409,11 +422,11 @@ export function DecorativeCardFrame({
                 </Text>
               </View>
             ) : (
-              <View style={styles.cardBody}>
+              <View style={[styles.cardBody, isCompact && { gap: 2 }]}>
                 <Text
                   style={[
                     styles.cardHeader,
-                    { color: palette.titleInk, fontSize: isCompact ? 8 : 10.5 },
+                    { color: palette.titleInk, fontSize: isCompact ? 7.5 : 10.5 },
                   ]}
                   numberOfLines={1}
                 >
@@ -455,9 +468,11 @@ export function DecorativeCardFrame({
                       style={[
                         styles.coupleMain,
                         {
-                          color: palette.coupleInk,
-                          fontSize: isCompact ? 13 : 18,
-                          lineHeight: isCompact ? 16 : 22,
+                          color: isTemplatePlaceholder ? palette.mutedInk : palette.coupleInk,
+                          fontSize: isCompact ? 11.5 : 18,
+                          lineHeight: isCompact ? 14 : 22,
+                          fontStyle: isTemplatePlaceholder ? 'italic' : 'normal',
+                          opacity: isTemplatePlaceholder ? 0.8 : 1,
                         },
                       ]}
                       numberOfLines={1}
@@ -467,7 +482,7 @@ export function DecorativeCardFrame({
                     <Text
                       style={[
                         styles.withWord,
-                        { color: palette.accent, fontSize: isCompact ? 7 : 8.5 },
+                        { color: palette.accent, fontSize: isCompact ? 6.5 : 8.5 },
                       ]}
                     >
                       WITH
@@ -476,9 +491,11 @@ export function DecorativeCardFrame({
                       style={[
                         styles.coupleMain,
                         {
-                          color: palette.coupleInk,
-                          fontSize: isCompact ? 13 : 18,
-                          lineHeight: isCompact ? 16 : 22,
+                          color: isTemplatePlaceholder ? palette.mutedInk : palette.coupleInk,
+                          fontSize: isCompact ? 11.5 : 18,
+                          lineHeight: isCompact ? 14 : 22,
+                          fontStyle: isTemplatePlaceholder ? 'italic' : 'normal',
+                          opacity: isTemplatePlaceholder ? 0.8 : 1,
                         },
                       ]}
                       numberOfLines={1}
