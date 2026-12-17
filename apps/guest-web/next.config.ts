@@ -1,8 +1,10 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const API_UPSTREAM_URL = process.env.API_UPSTREAM_URL || 'http://127.0.0.1:4000';
 
 const nextConfig: NextConfig = {
+  outputFileTracingRoot: path.join(__dirname, '../../'),
   transpilePackages: ['@dawatlink/contracts', '@dawatlink/design-tokens'],
   images: {
     dangerouslyAllowSVG: false,
