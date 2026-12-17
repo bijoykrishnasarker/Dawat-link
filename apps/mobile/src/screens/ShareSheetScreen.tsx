@@ -55,10 +55,38 @@ export function ShareSheetScreen({ slug, hostNamesBn, onBack }: Props) {
     }
   }
 
+  async function copyTextSafe(text: string): Promise<boolean> {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {
+        // Fallback below
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
+
   async function copyLink(url: string, label: string) {
-    if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
-      await navigator.clipboard.writeText(url);
-      showToast(`✓ ${label} copied: ${url}`);
+    if (Platform.OS === 'web') {
+      const copied = await copyTextSafe(url);
+      showToast(copied ? `✓ ${label} copied: ${url}` : `Link ready: ${url}`);
       return;
     }
     await Share.share({ message: url });
@@ -66,16 +94,41 @@ export function ShareSheetScreen({ slug, hostNamesBn, onBack }: Props) {
   }
 
   async function shareViaChannel(channel: 'WhatsApp' | 'Messenger' | 'SMS') {
-    const text = `পরম করুণাময় আল্লাহর অশেষ রহমতে ${hostNamesBn}-এর শুভ অনুষ্ঠানে আপনার সাদর আমন্ত্রণ রইল।\n${localLiveUrl}`;
-    if (channel === 'WhatsApp') {
-      openUrl(`https://wa.me/?text=${encodeURIComponent(text)}`);
-      return;
-    }
+    const shareTargetUrl = guestName.trim() ? personalizedUrl : localLiveUrl;
+    const text = `পরম করুণাময় আল্লাহর অশেষ রহমতে ${hostNamesBn}-এর শুভ অনুষ্ঠানে আপনার সাদর আমন্ত্রণ রইল।\n${shareTargetUrl}`;
+
     if (Platform.OS === 'web') {
-      await copyLink(localLiveUrl, `${channel} Invite Link`);
+      await copyTextSafe(text);
+      if (channel === 'WhatsApp') {
+        showToast('✓ WhatsApp invite copied! Opening WhatsApp...');
+        openUrl(`https://wa.me/?text=${encodeURIComponent(text)}`);
+        return;
+      }
+      if (channel === 'Messenger') {
+        showToast('✓ Invite message & link copied! Paste in Messenger.');
+        openUrl('https://www.messenger.com/');
+        return;
+      }
+      showToast('✓ Invite message & link copied for SMS!');
+      if (typeof window !== 'undefined') {
+        window.location.href = `sms:?body=${encodeURIComponent(text)}`;
+      }
       return;
     }
-    await Share.share({ title: `${hostNamesBn} — DawatLink`, message: text });
+
+    if (channel === 'WhatsApp') {
+      Linking.openURL(`whatsapp://send?text=${encodeURIComponent(text)}`).catch(() =>
+        Linking.openURL(`https://wa.me/?text=${encodeURIComponent(text)}`)
+      );
+      return;
+    }
+    if (channel === 'Messenger') {
+      await Share.share({ title: `${hostNamesBn} — DawatLink`, message: text });
+      return;
+    }
+    Linking.openURL(`sms:?body=${encodeURIComponent(text)}`).catch(() =>
+      Share.share({ title: `${hostNamesBn} — DawatLink`, message: text })
+    );
   }
 
   return (
