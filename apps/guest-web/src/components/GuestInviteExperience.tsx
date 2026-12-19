@@ -205,33 +205,11 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
           type="button"
           onClick={() => setEnvelopeOpen(true)}
           aria-label="Tap wax seal to open invitation"
-          className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#C7B5E8] via-[#B8A4DF] to-[#AC96D6] text-[#5B3D70] focus:outline-none"
+          className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#BFAEE3] bg-cover bg-center text-[#5B3D70] focus:outline-none"
+          style={{ backgroundImage: "url('/themes/dreamy-lavender/envelope-bg.jpg')" }}
         >
-          {/* Subtle Paper Texture Grain */}
-          <div
-            className="pointer-events-none absolute inset-0 opacity-20"
-            style={{
-              backgroundImage:
-                'radial-gradient(rgba(255,255,255,0.45) 1px, transparent 0), radial-gradient(rgba(75,57,117,0.18) 1px, transparent 0)',
-              backgroundSize: '18px 18px',
-              backgroundPosition: '0 0, 9px 9px',
-            }}
-          />
-
-          {/* Top V-Shaped Envelope Flap */}
-          <div
-            className="pointer-events-none absolute top-0 right-0 left-0 h-[44vh] bg-gradient-to-b from-[#D4C5EF] to-[#C2AFE6] shadow-[0_12px_30px_rgba(63,46,102,0.22)]"
-            style={{ clipPath: 'polygon(0 0, 100% 0, 50% 100%)' }}
-          />
-
-          {/* Bottom Diagonal Envelope Fold Lines */}
-          <div
-            className="pointer-events-none absolute right-0 bottom-0 left-0 h-[56vh] bg-gradient-to-t from-[#A58FD1]/40 to-transparent"
-            style={{ clipPath: 'polygon(0 100%, 50% 14%, 100% 100%)' }}
-          />
-
-          {/* Centered Embossed Pink Wax Seal */}
-          <div className="animate-wax-pulse relative z-10 -mt-12 flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#FCE7F0] bg-gradient-to-br from-[#FAD7E6] via-[#F4C2D7] to-[#E5A4BF] shadow-[0_12px_32px_rgba(75,57,117,0.28)]">
+          {/* Centered Embossed Pink Wax Seal over Envelope Intersection */}
+          <div className="animate-wax-pulse relative z-10 flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#FCE7F0] bg-gradient-to-br from-[#FAD7E6] via-[#F4C2D7] to-[#E5A4BF] shadow-[0_14px_34px_rgba(75,57,117,0.32)]">
             <span className="font-display-en text-2xl font-bold italic tracking-wide text-[#8C4D69] drop-shadow-xs">
               {monogram}
             </span>
@@ -416,22 +394,17 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
           </div>
         )}
 
-        {/* Animated Invitation Hero Card (Dreamy Clouds or Mughal Arch) */}
+        {/* Animated Invitation Hero Card (Painted Dreamy Sky or Mughal Arch) */}
         {isDreamy ? (
-          <section className="relative overflow-hidden rounded-[24px] border border-[#DFD2F6] bg-gradient-to-b from-[#B39DDB] via-[#CABCEB] to-[#F3D9E5] px-5 py-12 text-center text-[#2B1F47] shadow-lg">
-            {/* Floating Animated Clouds & Gliding Dove */}
-            <div className="animate-cloud-slow pointer-events-none absolute -top-6 -left-10 h-28 w-48 rounded-full bg-gradient-to-r from-[#F9D5E5]/70 to-white/60 blur-xl" />
-            <div className="animate-cloud-reverse pointer-events-none absolute top-10 -right-8 h-24 w-44 rounded-full bg-white/50 blur-xl" />
-            <div className="animate-cloud-slow pointer-events-none absolute -bottom-8 left-4 h-28 w-56 rounded-full bg-gradient-to-r from-[#FAD9E6]/80 to-white/65 blur-xl" />
-            <div className="animate-dove pointer-events-none absolute top-8 left-6 text-xl opacity-80">
-              🕊️
-            </div>
-
-            <div className="relative z-10">
+          <section
+            className="relative flex min-h-[78vh] flex-col items-center justify-center overflow-hidden rounded-[26px] border border-white/50 bg-[#B8A6DE] bg-cover bg-center px-6 py-14 text-center text-[#2B1F47] shadow-xl"
+            style={{ backgroundImage: "url('/themes/dreamy-lavender/sky-clouds-bg.jpg')" }}
+          >
+            <div className="relative z-10 w-full">
               <p className="reveal-seq-1 text-[10px] font-bold tracking-[0.22em] uppercase text-[#4B3975]">
                 {locale === 'bn'
                   ? 'পরম করুণাময়ের নামে · সাদর আমন্ত্রণ'
-                  : 'WE JOYFULLY INVITE YOU TO OUR CELEBRATION'}
+                  : 'WE JOYFULLY INVITE YOU TO OUR WEDDING'}
               </p>
 
               {(invite.artwork.groomPhotoUrl || invite.artwork.bridePhotoUrl) && (
@@ -590,8 +563,19 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
           ))}
         </div>
 
-        {/* Embedded Interactive Venue Map Card (matching video reference) */}
-        <section className="mt-4 overflow-hidden rounded-2xl border border-[#E2DFD7] bg-white shadow-sm">
+        {/* Embedded Interactive Venue Map Card (matching video reference with painted garden backdrop) */}
+        <section
+          className={`mt-4 overflow-hidden rounded-2xl border shadow-sm ${
+            isDreamy
+              ? 'border-[#DFD2F6] bg-[#E8DCF4] bg-cover bg-bottom pb-16'
+              : 'border-[#E2DFD7] bg-white'
+          }`}
+          style={
+            isDreamy
+              ? { backgroundImage: "url('/themes/dreamy-lavender/garden-trees-bg.jpg')" }
+              : undefined
+          }
+        >
           <div className="h-44 w-full bg-[#EFECE4]">
             <iframe
               title="Venue Location Map"

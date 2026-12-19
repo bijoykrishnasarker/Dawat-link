@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -8,6 +9,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+
+const DREAMY_ENVELOPE_IMG = require('../../assets/themes/dreamy-lavender/envelope-bg.jpg');
+const DREAMY_SKY_IMG = require('../../assets/themes/dreamy-lavender/sky-clouds-bg.jpg');
 
 export type AnimationStyleKey =
   | 'dreamy_lavender'
@@ -205,7 +209,15 @@ export function AnimatedCardPreviewModal({
           {!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              <View style={[styles.flapTriangle, { backgroundColor: theme.flapBg }]} />
+              {animStyle === 'dreamy_lavender' ? (
+                <Image
+                  source={DREAMY_ENVELOPE_IMG}
+                  style={StyleSheet.absoluteFillObject}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={[styles.flapTriangle, { backgroundColor: theme.flapBg }]} />
+              )}
 
               <TouchableOpacity
                 activeOpacity={0.9}
@@ -223,41 +235,49 @@ export function AnimatedCardPreviewModal({
                 >
                   <Text style={[styles.waxInitials, { color: theme.sealInk }]}>{initials}</Text>
                 </Animated.View>
-
-                <Text
-                  style={[
-                    styles.envCouple,
-                    { color: animStyle === 'dreamy_lavender' ? '#2B1F47' : '#FFFFFF' },
-                  ]}
-                >
-                  {gDisplay} &amp; {bDisplay}
-                </Text>
-                <Text
-                  style={[
-                    styles.envTapHint,
-                    { color: animStyle === 'dreamy_lavender' ? '#4B3975' : '#E2E8F0' },
-                  ]}
-                >
-                  Tap the wax seal to open ✨
-                </Text>
+                {animStyle !== 'dreamy_lavender' && (
+                  <>
+                    <Text style={[styles.envCouple, { color: '#FFFFFF' }]}>
+                      {gDisplay} &amp; {bDisplay}
+                    </Text>
+                    <Text style={[styles.envTapHint, { color: '#E2E8F0' }]}>
+                      Tap the wax seal to open ✨
+                    </Text>
+                  </>
+                )}
               </TouchableOpacity>
             </View>
           ) : (
-            /* Scene 2: Animated Clouds / Petals + Sequential Custom Info Reveal */
-            <ScrollView
-              style={[styles.cardStage, { backgroundColor: theme.skyBottom }]}
-              contentContainerStyle={styles.cardStageContent}
-            >
-              {/* Floating Cloud / Atmosphere Layer */}
-              <Animated.View
+            /* Scene 2: Painted Sky Clouds / Petals + Sequential Custom Info Reveal */
+            <View style={{ flex: 1, position: 'relative' }}>
+              {animStyle === 'dreamy_lavender' && (
+                <Image
+                  source={DREAMY_SKY_IMG}
+                  style={StyleSheet.absoluteFillObject}
+                  resizeMode="cover"
+                />
+              )}
+              <ScrollView
                 style={[
-                  styles.cloudBlob,
+                  styles.cardStage,
                   {
-                    backgroundColor: theme.skyTop,
-                    transform: [{ translateX: cloudDrift }],
+                    backgroundColor:
+                      animStyle === 'dreamy_lavender' ? 'transparent' : theme.skyBottom,
                   },
                 ]}
-              />
+                contentContainerStyle={styles.cardStageContent}
+              >
+                {animStyle !== 'dreamy_lavender' && (
+                  <Animated.View
+                    style={[
+                      styles.cloudBlob,
+                      {
+                        backgroundColor: theme.skyTop,
+                        transform: [{ translateX: cloudDrift }],
+                      },
+                    ]}
+                  />
+                )}
               <Animated.Text
                 style={[
                   styles.floatingParticle,
@@ -368,7 +388,8 @@ export function AnimatedCardPreviewModal({
               >
                 <Text style={styles.replayBtnText}>↺ Replay Envelope Animation</Text>
               </TouchableOpacity>
-            </ScrollView>
+              </ScrollView>
+            </View>
           )}
         </View>
       </View>
