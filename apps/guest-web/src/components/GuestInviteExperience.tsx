@@ -72,7 +72,7 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
   const [locale, setLocale] = useState<Locale>('en');
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [muted, setMuted] = useState(true);
-  const [themeKey, setThemeKey] = useState<string>('royal_emerald');
+  const [themeKey, setThemeKey] = useState<string>('dreamy_lavender');
 
   // RSVP State (empty by default, placeholders only)
   const [guestName, setGuestName] = useState('');
@@ -199,14 +199,49 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
   // GUEST SCREEN 1 — Full-Screen Animated Wax-Seal Envelope Opening
   // =========================================================================
   if (!envelopeOpen) {
+    if (isDreamy) {
+      return (
+        <button
+          type="button"
+          onClick={() => setEnvelopeOpen(true)}
+          aria-label="Tap wax seal to open invitation"
+          className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#C7B5E8] via-[#B8A4DF] to-[#AC96D6] text-[#5B3D70] focus:outline-none"
+        >
+          {/* Subtle Paper Texture Grain */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-20"
+            style={{
+              backgroundImage:
+                'radial-gradient(rgba(255,255,255,0.45) 1px, transparent 0), radial-gradient(rgba(75,57,117,0.18) 1px, transparent 0)',
+              backgroundSize: '18px 18px',
+              backgroundPosition: '0 0, 9px 9px',
+            }}
+          />
+
+          {/* Top V-Shaped Envelope Flap */}
+          <div
+            className="pointer-events-none absolute top-0 right-0 left-0 h-[44vh] bg-gradient-to-b from-[#D4C5EF] to-[#C2AFE6] shadow-[0_12px_30px_rgba(63,46,102,0.22)]"
+            style={{ clipPath: 'polygon(0 0, 100% 0, 50% 100%)' }}
+          />
+
+          {/* Bottom Diagonal Envelope Fold Lines */}
+          <div
+            className="pointer-events-none absolute right-0 bottom-0 left-0 h-[56vh] bg-gradient-to-t from-[#A58FD1]/40 to-transparent"
+            style={{ clipPath: 'polygon(0 100%, 50% 14%, 100% 100%)' }}
+          />
+
+          {/* Centered Embossed Pink Wax Seal */}
+          <div className="animate-wax-pulse relative z-10 -mt-12 flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#FCE7F0] bg-gradient-to-br from-[#FAD7E6] via-[#F4C2D7] to-[#E5A4BF] shadow-[0_12px_32px_rgba(75,57,117,0.28)]">
+            <span className="font-display-en text-2xl font-bold italic tracking-wide text-[#8C4D69] drop-shadow-xs">
+              {monogram}
+            </span>
+          </div>
+        </button>
+      );
+    }
+
     return (
-      <div
-        className={`flex min-h-screen flex-col justify-between px-5 py-8 ${
-          isDreamy
-            ? 'bg-gradient-to-b from-[#B9A7DF] via-[#A995D6] to-[#9882CA] text-[#2B1F47]'
-            : 'bg-[#0B4D38] text-white'
-        }`}
-      >
+      <div className="flex min-h-screen flex-col justify-between bg-[#0B4D38] px-5 py-8 text-white">
         <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col items-center justify-between text-center">
           {/* Top Greeting & Couple Header */}
           <div className="mt-4">
@@ -287,7 +322,24 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F3] pb-16">
+    <div
+      className={`min-h-screen pb-16 ${
+        isDreamy
+          ? 'bg-gradient-to-b from-[#B39DDB] via-[#D8C7F0] via-[#EED8E8] to-[#F6EBF2]'
+          : 'bg-[#FAF8F3]'
+      }`}
+    >
+      {/* Floating Sound Toggle (bottom-right, matching video) */}
+      {isDreamy && (
+        <button
+          type="button"
+          aria-label="Toggle Instrumental Audio"
+          onClick={() => setMuted((m) => !m)}
+          className="fixed right-4 bottom-5 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-[#6B4EAE] text-white shadow-lg transition hover:bg-[#573C96]"
+        >
+          {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+        </button>
+      )}
       {/* Lightweight Pure-CSS Falling Petals */}
       {activeTheme.particleEffect !== 'none' && (
         <div aria-hidden="true">
@@ -563,25 +615,65 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
                 href={mapsDirectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#0F5C44] text-xs font-bold text-white"
+                className={`flex min-h-[44px] items-center justify-center gap-2 rounded-full text-xs font-bold text-white ${
+                  isDreamy ? 'bg-[#5E43A6] hover:bg-[#4B348A]' : 'bg-[#0F5C44]'
+                }`}
               >
                 <MapPin className="h-4 w-4" />
                 {locale === 'bn' ? 'ডিরেকশন দেখুন' : 'GET DIRECTIONS'}
               </a>
               <a
                 href={calendarHref}
-                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#7C8B84] bg-white text-xs font-bold text-[#18221E]"
+                className={`flex min-h-[44px] items-center justify-center gap-2 rounded-full border bg-white/85 text-xs font-bold ${
+                  isDreamy
+                    ? 'border-[#5E43A6] text-[#5E43A6]'
+                    : 'border-[#7C8B84] text-[#18221E]'
+                }`}
               >
-                <Calendar className="h-4 w-4 text-[#0F5C44]" />
+                <Calendar className="h-4 w-4" />
                 {locale === 'bn' ? 'ক্যালেন্ডারে সেভ' : 'ADD TO CALENDAR'}
               </a>
             </div>
           </div>
         </section>
 
+        {/* Our Story / Event Milestone Section (matching video reference) */}
+        {isDreamy && (
+          <section className="mt-4 rounded-2xl border border-[#DFD2F6] bg-white/65 px-5 py-7 text-center text-[#2B1F47] shadow-sm backdrop-blur-xs">
+            <h3 className="font-display-en text-3xl font-bold italic text-[#4C3285]">
+              {locale === 'bn' ? 'আমাদের গল্প' : 'Our Story'}
+            </h3>
+            <p className="mt-1 text-[10px] font-bold tracking-[0.2em] uppercase text-[#6B4EAE]">
+              {locale === 'bn' ? 'যেভাবে সব শুরু হয়েছিল' : 'HOW IT ALL BEGAN'}
+            </p>
+            <div className="mt-5 space-y-4 border-l-2 border-dashed border-[#B39DDB] pl-4 text-left">
+              <div>
+                <p className="font-display-en text-lg font-bold italic text-[#4C3285]">
+                  {locale === 'bn' ? 'প্রথম দেখা' : 'The Day We Met'}
+                </p>
+                <p className="mt-0.5 text-xs text-[#4B3975]">
+                  {locale === 'bn'
+                    ? 'দুটি পরিবারের আশীর্বাদ ও সুন্দর এক নতুন পথচলার শুরু।'
+                    : 'Two families, countless blessings, and the beginning of forever.'}
+                </p>
+              </div>
+              <div>
+                <p className="font-display-en text-lg font-bold italic text-[#4C3285]">
+                  {invite.title[locale]}
+                </p>
+                <p className="mt-0.5 text-xs text-[#4B3975]">
+                  {formatDhakaDateTime(firstEventDate, locale)} · {firstEvent?.venueName[locale]}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
         <a
           href="#rsvp-section"
-          className="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#0F5C44] text-sm font-bold text-white transition hover:bg-[#0A4231]"
+          className={`mt-3 flex min-h-[48px] w-full items-center justify-center rounded-full text-sm font-bold text-white transition ${
+            isDreamy ? 'bg-[#5E43A6] hover:bg-[#4B348A]' : 'bg-[#0F5C44] hover:bg-[#0A4231]'
+          }`}
         >
           {locale === 'bn' ? 'উপস্থিতি নিশ্চিত করুন (RSVP) ↓' : 'Confirm Your Presence (RSVP) ↓'}
         </a>
