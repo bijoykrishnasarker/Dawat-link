@@ -52,10 +52,10 @@ export function StudioGalleryClient() {
 
           <div className="flex items-center gap-2">
             <Link
-              href={`/e/${activeEvent.id}?pass=${encodeURIComponent(activeEvent.passcode)}`}
+              href={`/e/${activeEvent.id}`}
               className="hidden items-center gap-1.5 rounded-full border border-[#D4CFC3] bg-white px-3.5 py-2 text-xs font-bold text-[#18221E] hover:bg-[#F5F2EA] sm:inline-flex"
             >
-              Open Guest Link
+              Open Invite Link
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
             <Link

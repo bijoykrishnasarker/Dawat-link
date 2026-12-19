@@ -94,7 +94,7 @@ export default function BuilderPage() {
     accentColor,
   };
 
-  const guestPath = `/e/${liveEvent.id}?pass=${encodeURIComponent(liveEvent.passcode)}`;
+  const guestPath = `/e/${liveEvent.id}`;
 
   function handleSave() {
     saveStudioEvent(liveEvent);

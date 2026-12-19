@@ -73,15 +73,11 @@ export function InteractivePhonePreview({
   const [rsvpMessage, setRsvpMessage] = useState('');
   const [rsvpSent, setRsvpSent] = useState(false);
 
-  // Guest Video Wall state (strictly scoped by event.id + passcode)
+  // Event Videos state (strictly scoped by event.id — direct link access, no passcode needed)
   const [videos, setVideos] = useState<GuestVideoItem[]>([]);
   const [videoIdx, setVideoIdx] = useState(0);
   const [passInput, setPassInput] = useState(initialPasscode ?? '');
-  const [unlocked, setUnlocked] = useState(
-    isHostPreview ||
-      !event.passcode ||
-      (initialPasscode ?? '').trim().toUpperCase() === event.passcode.trim().toUpperCase()
-  );
+  const [unlocked, setUnlocked] = useState(true);
   const [passError, setPassError] = useState(false);
 
   // Upload wish video drawer
@@ -681,6 +677,63 @@ export function InteractivePhonePreview({
                     );
                   })}
                 </div>
+              </section>
+
+              {/* 6.5. Event Videos Showcase (All videos on the same single page) */}
+              <section className="mx-3 mb-6 rounded-3xl bg-white/80 px-4 py-6 shadow-xs">
+                <div className="mb-3 flex items-center justify-between">
+                  <div>
+                    <h2
+                      className="font-display-en text-2xl font-bold italic"
+                      style={{ color: primary }}
+                    >
+                      {locale === 'bn' ? 'ইভেন্ট ভিডিও' : 'Event Videos'}
+                    </h2>
+                    <p className="text-[10px] font-semibold opacity-70">
+                      {videos.length} {videos.length === 1 ? 'Video' : 'Videos'} on this invitation
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('videos');
+                      setShowUpload(true);
+                    }}
+                    className="flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-bold text-white"
+                    style={{ backgroundColor: primary }}
+                  >
+                    <Plus className="h-3 w-3" />
+                    Add Video
+                  </button>
+                </div>
+
+                {videos.length > 0 ? (
+                  <div className="space-y-3">
+                    {videos.map((v) => (
+                      <div
+                        key={v.id}
+                        className="overflow-hidden rounded-2xl border border-black/10 bg-black"
+                      >
+                        <video
+                          src={v.videoUrl}
+                          poster={v.posterUrl}
+                          controls
+                          playsInline
+                          muted={muted}
+                          className="h-52 w-full object-cover"
+                        />
+                        <div className="bg-white/95 px-3 py-2 text-left">
+                          <p className="text-xs font-bold">{v.guestName}</p>
+                          <p className="text-[11px] opacity-75">{v.caption}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="rounded-xl bg-black/5 py-4 text-center text-xs opacity-70">
+                    No videos added yet. Tap &quot;+ Add Video&quot; above.
+                  </p>
+                )}
               </section>
 
               {/* 7. Minimalist Underline RSVP Form (matching video) */}
