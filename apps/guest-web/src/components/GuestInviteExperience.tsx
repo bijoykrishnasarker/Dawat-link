@@ -26,12 +26,35 @@ interface Props {
 }
 
 const THEME_OPTIONS = [
+  { id: 'dreamy_lavender', label: 'Dreamy Clouds ✨', outerBg: '#9B89C7', accent: '#6B4EAE' },
   { id: 'royal_emerald', label: 'Emerald', outerBg: '#0B4D38', accent: '#C59B27' },
   { id: 'marigold_holud', label: 'Holud', outerBg: '#9A3412', accent: '#D97706' },
   { id: 'crimson_walima', label: 'Walima', outerBg: '#6B1429', accent: '#C59B27' },
   { id: 'blush_sage', label: 'Aqeeqah', outerBg: '#2D5A4B', accent: '#B7796B' },
   { id: 'midnight_corporate', label: 'Corporate', outerBg: '#0F172A', accent: '#D4AF37' },
 ] as const;
+
+function extractMonogram(names: string): string {
+  const parts = names
+    .split(/&|\+|ও|\bwith\b/i)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]?.toUpperCase() ?? 'D'}&${parts[1][0]?.toUpperCase() ?? 'L'}`;
+  }
+  return names.slice(0, 2).toUpperCase() || 'DL';
+}
+
+function splitCoupleNames(names: string): { first: string; second: string | null } {
+  const parts = names
+    .split(/\s*(?:&|\+|ও|\bwith\b)\s*/i)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return { first: parts[0], second: parts[1] };
+  }
+  return { first: names, second: null };
+}
 
 function formatDhakaDateTime(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', {
@@ -86,6 +109,10 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
       setEnvelopeOpen(true);
     }
     const params = new URLSearchParams(window.location.search);
+    const animParam = params.get('anim');
+    if (animParam && THEME_OPTIONS.some((t) => t.id === animParam)) {
+      setThemeKey(animParam);
+    }
     const urlEditToken = params.get('edit');
     const storageKey = `dawatlink_edit_${invite.slug}`;
     if (urlEditToken) {
@@ -105,7 +132,17 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
     BANGLADESH_THEME_PRESETS[themeKey] ?? invite.artwork.themeTokens;
   const activeMeta =
     THEME_OPTIONS.find((x) => x.id === themeKey) ?? THEME_OPTIONS[0];
-  const firstEventDate = invite.subEvents[0]?.startsAt ?? new Date().toISOString();
+  const isDreamy = themeKey === 'dreamy_lavender';
+  const firstEvent = invite.subEvents[0];
+  const firstEventDate = firstEvent?.startsAt ?? new Date().toISOString();
+  const coupleSplit = splitCoupleNames(invite.hostNames[locale]);
+  const monogram = extractMonogram(invite.hostNames.en);
+  const venueQuery = encodeURIComponent(
+    `${firstEvent?.venueName.en || 'Dhaka'} ${firstEvent?.landmarkNote?.en || ''}`.trim()
+  );
+  const mapsEmbedUrl = `https://maps.google.com/maps?q=${venueQuery}&output=embed`;
+  const mapsDirectUrl =
+    firstEvent?.googleMapsUrl || `https://maps.google.com/?q=${venueQuery}`;
 
   async function handleRsvpSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -159,11 +196,17 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
   }`;
 
   // =========================================================================
-  // GUEST SCREEN 1 — Full-Screen Deep Emerald Wax-Seal Envelope Opening
+  // GUEST SCREEN 1 — Full-Screen Animated Wax-Seal Envelope Opening
   // =========================================================================
   if (!envelopeOpen) {
     return (
-      <div className="flex min-h-screen flex-col justify-between bg-[#0B4D38] px-5 py-8 text-white">
+      <div
+        className={`flex min-h-screen flex-col justify-between px-5 py-8 ${
+          isDreamy
+            ? 'bg-gradient-to-b from-[#B9A7DF] via-[#A995D6] to-[#9882CA] text-[#2B1F47]'
+            : 'bg-[#0B4D38] text-white'
+        }`}
+      >
         <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col items-center justify-between text-center">
           {/* Top Greeting & Couple Header */}
           <div className="mt-4">
@@ -172,48 +215,70 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
                 Dear {safeGreeting} · You Are Invited
               </span>
             )}
-            <p className="font-bangla mt-4 text-sm text-[#D3EAE2]">
+            <p className={`font-bangla mt-4 text-sm ${isDreamy ? 'text-[#3F2E66]' : 'text-[#D3EAE2]'}`}>
               বিসমিল্লাহির রাহমানির রাহিম
             </p>
-            <h1 className="font-display-en mt-2 text-4xl font-bold tracking-tight text-white">
-              {invite.hostNames.en}
+            <h1 className={`font-display-en mt-2 text-4xl font-bold tracking-tight ${isDreamy ? 'text-[#241840]' : 'text-white'}`}>
+              {invite.hostNames[locale]}
             </h1>
-            <p className="mt-1.5 text-xs text-[#C6E2D8]">16 – 18 December 2026 · Dhaka</p>
+            <p className={`mt-1.5 text-xs ${isDreamy ? 'text-[#4B3975]' : 'text-[#C6E2D8]'}`}>
+              {formatDhakaDateTime(firstEventDate, locale)} · {firstEvent?.venueName[locale] ?? 'Dhaka'}
+            </p>
           </div>
 
-          {/* Embossed Cream Envelope Card with Gold R&N Wax Seal */}
-          <div className="relative my-8 w-full max-w-[330px] overflow-hidden rounded-[22px] border-2 border-[#C59B27] bg-[#FFFDF7] p-6 pt-20 text-[#18221E] shadow-2xl">
+          {/* Interactive Textured Envelope Card with Embossed Wax Seal */}
+          <button
+            type="button"
+            onClick={() => setEnvelopeOpen(true)}
+            className={`group relative my-8 w-full max-w-[330px] overflow-hidden rounded-[22px] border-2 p-6 pt-20 text-center shadow-2xl transition hover:scale-[1.01] ${
+              isDreamy
+                ? 'border-[#E6DDF7] bg-[#C6B6E8] text-[#2B1F47]'
+                : 'border-[#C59B27] bg-[#FFFDF7] text-[#18221E]'
+            }`}
+          >
             {/* V-Shaped Envelope Flap */}
             <div
-              className="pointer-events-none absolute top-0 right-0 left-0 h-24 bg-[#F5F0E1]"
+              className={`pointer-events-none absolute top-0 right-0 left-0 h-24 ${
+                isDreamy ? 'bg-[#D6CAF0]' : 'bg-[#F5F0E1]'
+              }`}
               style={{ clipPath: 'polygon(0 0, 100% 0, 50% 100%)' }}
             />
-            {/* Circular Gold Wax Seal */}
-            <div className="relative z-10 mx-auto -mt-10 mb-3 flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#FBF4E2] bg-gradient-to-br from-[#D9B14A] to-[#9B7114] text-lg font-bold text-white shadow-lg">
-              R&amp;N
+            {/* Circular Embossed Wax Seal */}
+            <div
+              className={`animate-wax-pulse relative z-10 mx-auto -mt-10 mb-3 flex h-16 w-16 items-center justify-center rounded-full border-2 text-lg font-bold shadow-lg ${
+                isDreamy
+                  ? 'border-[#FFF0F5] bg-gradient-to-br from-[#F9D5E5] to-[#E9B4CB] text-[#7D4660]'
+                  : 'border-[#FBF4E2] bg-gradient-to-br from-[#D9B14A] to-[#9B7114] text-white'
+              }`}
+            >
+              {monogram}
             </div>
-            <h2 className="font-display-en text-2xl font-bold text-[#18221E]">
-              {invite.hostNames.en}
+            <h2 className="font-display-en text-2xl font-bold">
+              {invite.hostNames[locale]}
             </h2>
-            <p className="font-bangla mt-1 text-xs font-bold text-[#0F5C44]">
-              {invite.title.bn}
+            <p className={`font-bangla mt-1 text-xs font-bold ${isDreamy ? 'text-[#5A3E99]' : 'text-[#0F5C44]'}`}>
+              {invite.title[locale]}
             </p>
-            <p className="mt-3 text-[11px] text-[#55635D]">
-              Tap below to view schedule &amp; RSVP
+            <p className={`mt-3 text-[11px] ${isDreamy ? 'text-[#4B3975]' : 'text-[#55635D]'}`}>
+              Tap the wax seal to open invitation ✨
             </p>
-          </div>
+          </button>
 
-          {/* Bottom Cream Open CTA */}
+          {/* Bottom Open CTA */}
           <div className="w-full max-w-[360px]">
             <button
               type="button"
               onClick={() => setEnvelopeOpen(true)}
-              className="min-h-[52px] w-full rounded-2xl border-2 border-[#C59B27] bg-[#FBF4E2] px-6 text-base font-bold text-[#18221E] shadow-lg transition hover:bg-[#f6ead0]"
+              className={`min-h-[52px] w-full rounded-2xl border-2 px-6 text-base font-bold shadow-lg transition ${
+                isDreamy
+                  ? 'border-[#FFF0F5] bg-[#4C3285] text-white hover:bg-[#3B256B]'
+                  : 'border-[#C59B27] bg-[#FBF4E2] text-[#18221E] hover:bg-[#f6ead0]'
+              }`}
             >
               Tap to Open Invitation ✨
             </button>
-            <p className="mt-3 text-[11px] text-[#BFDCD2]">
-              Zero app install · Instrumental music muted until tapped
+            <p className={`mt-3 text-[11px] ${isDreamy ? 'text-[#3F2E66]' : 'text-[#BFDCD2]'}`}>
+              Zero app install · Animated invitation experience
             </p>
           </div>
         </div>
@@ -299,95 +364,161 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
           </div>
         )}
 
-        {/* Mughal Arch Card Canvas */}
-        <section
-          className="relative overflow-hidden rounded-[22px] border-2 p-4 shadow-md"
-          style={{
-            backgroundColor: activeMeta.outerBg,
-            borderColor: activeMeta.accent,
-          }}
-        >
-          <div
-            className="rounded-t-[140px] rounded-b-[18px] border-2 px-5 py-10 text-center"
+        {/* Animated Invitation Hero Card (Dreamy Clouds or Mughal Arch) */}
+        {isDreamy ? (
+          <section className="relative overflow-hidden rounded-[24px] border border-[#DFD2F6] bg-gradient-to-b from-[#B39DDB] via-[#CABCEB] to-[#F3D9E5] px-5 py-12 text-center text-[#2B1F47] shadow-lg">
+            {/* Floating Animated Clouds & Gliding Dove */}
+            <div className="animate-cloud-slow pointer-events-none absolute -top-6 -left-10 h-28 w-48 rounded-full bg-gradient-to-r from-[#F9D5E5]/70 to-white/60 blur-xl" />
+            <div className="animate-cloud-reverse pointer-events-none absolute top-10 -right-8 h-24 w-44 rounded-full bg-white/50 blur-xl" />
+            <div className="animate-cloud-slow pointer-events-none absolute -bottom-8 left-4 h-28 w-56 rounded-full bg-gradient-to-r from-[#FAD9E6]/80 to-white/65 blur-xl" />
+            <div className="animate-dove pointer-events-none absolute top-8 left-6 text-xl opacity-80">
+              🕊️
+            </div>
+
+            <div className="relative z-10">
+              <p className="reveal-seq-1 text-[10px] font-bold tracking-[0.22em] uppercase text-[#4B3975]">
+                {locale === 'bn'
+                  ? 'পরম করুণাময়ের নামে · সাদর আমন্ত্রণ'
+                  : 'WE JOYFULLY INVITE YOU TO OUR CELEBRATION'}
+              </p>
+
+              {(invite.artwork.groomPhotoUrl || invite.artwork.bridePhotoUrl) && (
+                <div className="reveal-seq-2 mt-4 flex items-center justify-center gap-4">
+                  {invite.artwork.groomPhotoUrl && (
+                    <div className="h-18 w-18 overflow-hidden rounded-full border-2 border-white shadow-md">
+                      <img src={invite.artwork.groomPhotoUrl} alt="Groom" className="h-full w-full object-cover" />
+                    </div>
+                  )}
+                  {invite.artwork.bridePhotoUrl && (
+                    <div className="h-18 w-18 overflow-hidden rounded-full border-2 border-white shadow-md">
+                      <img src={invite.artwork.bridePhotoUrl} alt="Bride" className="h-full w-full object-cover" />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {coupleSplit.second ? (
+                <div className="mt-4">
+                  <h1 className="reveal-seq-2 font-display-en text-4xl font-bold italic text-[#2B1F47]">
+                    {coupleSplit.first}
+                  </h1>
+                  <p className="reveal-seq-3 my-1 text-lg font-semibold text-[#6B4EAE]">&amp;</p>
+                  <h1 className="reveal-seq-4 font-display-en text-4xl font-bold italic text-[#2B1F47]">
+                    {coupleSplit.second}
+                  </h1>
+                </div>
+              ) : (
+                <h1 className="reveal-seq-2 font-display-en mt-4 text-3xl font-bold italic text-[#2B1F47]">
+                  {invite.hostNames[locale]}
+                </h1>
+              )}
+
+              <p className="reveal-seq-4 mt-4 text-xs font-semibold text-[#4B3975]">
+                {formatDhakaDateTime(firstEventDate, locale)}
+              </p>
+              <p className="reveal-seq-4 mt-0.5 text-xs font-bold text-[#3D2B66]">
+                {firstEvent?.venueName[locale]}
+              </p>
+
+              <div className="reveal-seq-4 mt-4">
+                <CountdownTimer
+                  targetIso={firstEventDate}
+                  locale={locale}
+                  primaryColor="#4C3285"
+                />
+              </div>
+            </div>
+          </section>
+        ) : (
+          <section
+            className="relative overflow-hidden rounded-[22px] border-2 p-4 shadow-md"
             style={{
-              backgroundColor: activeTheme.palette.surface,
+              backgroundColor: activeMeta.outerBg,
               borderColor: activeMeta.accent,
             }}
           >
             <div
-              className="mx-auto rounded-2xl border px-4 py-6 shadow-xs"
+              className="rounded-t-[140px] rounded-b-[18px] border-2 px-5 py-10 text-center"
               style={{
-                backgroundColor: activeTheme.scrimColor,
-                borderColor: `${activeMeta.accent}66`,
-                color: activeTheme.palette.text,
+                backgroundColor: activeTheme.palette.surface,
+                borderColor: activeMeta.accent,
               }}
             >
-              <p className="font-bangla text-xs font-bold" style={{ color: activeTheme.palette.primary }}>
-                বিসমিল্লাহির রাহমানির রাহিম
-              </p>
-              {(invite.artwork.groomPhotoUrl || invite.artwork.bridePhotoUrl) ? (
-                <div className="mt-3 flex items-center justify-center gap-4">
-                  {invite.artwork.groomPhotoUrl && (
-                    <div className="text-center">
-                      <div className="h-20 w-20 overflow-hidden rounded-full border-2 border-[#C59B27] shadow-md">
-                        <img
-                          src={invite.artwork.groomPhotoUrl}
-                          alt="Groom"
-                          className="h-full w-full object-cover"
-                        />
+              <div
+                className="mx-auto rounded-2xl border px-4 py-6 shadow-xs"
+                style={{
+                  backgroundColor: activeTheme.scrimColor,
+                  borderColor: `${activeMeta.accent}66`,
+                  color: activeTheme.palette.text,
+                }}
+              >
+                <p className="reveal-seq-1 font-bangla text-xs font-bold" style={{ color: activeTheme.palette.primary }}>
+                  বিসমিল্লাহির রাহমানির রাহিম
+                </p>
+                {(invite.artwork.groomPhotoUrl || invite.artwork.bridePhotoUrl) ? (
+                  <div className="reveal-seq-2 mt-3 flex items-center justify-center gap-4">
+                    {invite.artwork.groomPhotoUrl && (
+                      <div className="text-center">
+                        <div className="h-20 w-20 overflow-hidden rounded-full border-2 border-[#C59B27] shadow-md">
+                          <img
+                            src={invite.artwork.groomPhotoUrl}
+                            alt="Groom"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <span className="mt-1 block text-[10px] font-bold opacity-75">
+                          {locale === 'bn' ? 'পাত্র' : 'Groom'}
+                        </span>
                       </div>
-                      <span className="mt-1 block text-[10px] font-bold opacity-75">
-                        {locale === 'bn' ? 'পাত্র' : 'Groom'}
-                      </span>
-                    </div>
-                  )}
-                  {invite.artwork.bridePhotoUrl && (
-                    <div className="text-center">
-                      <div className="h-20 w-20 overflow-hidden rounded-full border-2 border-[#C59B27] shadow-md">
-                        <img
-                          src={invite.artwork.bridePhotoUrl}
-                          alt="Bride"
-                          className="h-full w-full object-cover"
-                        />
+                    )}
+                    {invite.artwork.bridePhotoUrl && (
+                      <div className="text-center">
+                        <div className="h-20 w-20 overflow-hidden rounded-full border-2 border-[#C59B27] shadow-md">
+                          <img
+                            src={invite.artwork.bridePhotoUrl}
+                            alt="Bride"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <span className="mt-1 block text-[10px] font-bold opacity-75">
+                          {locale === 'bn' ? 'পাত্রী' : 'Bride'}
+                        </span>
                       </div>
-                      <span className="mt-1 block text-[10px] font-bold opacity-75">
-                        {locale === 'bn' ? 'পাত্রী' : 'Bride'}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                invite.artwork.couplePhotoUrl && (
-                  <div className="mx-auto mt-3 h-24 w-24 overflow-hidden rounded-full border-2 border-[#C59B27] shadow-md">
-                    <img
-                      src={invite.artwork.couplePhotoUrl}
-                      alt={invite.hostNames[locale]}
-                      className="h-full w-full object-cover"
-                    />
+                    )}
                   </div>
-                )
-              )}
-              <p className="mt-2 text-[11px] font-semibold tracking-[0.18em] uppercase opacity-75">
-                {invite.title[locale]}
-              </p>
-              <h1 className="font-display-en mt-2 text-3xl font-bold">
-                {invite.hostNames[locale]}
-              </h1>
-              <p className="mt-1 text-xs opacity-80">
-                {invite.subEvents[0]?.venueName[locale]}
-              </p>
-              <p className="mt-3 text-sm font-bold">
-                {formatDhakaDateTime(firstEventDate, locale)}
-              </p>
+                ) : (
+                  invite.artwork.couplePhotoUrl && (
+                    <div className="reveal-seq-2 mx-auto mt-3 h-24 w-24 overflow-hidden rounded-full border-2 border-[#C59B27] shadow-md">
+                      <img
+                        src={invite.artwork.couplePhotoUrl}
+                        alt={invite.hostNames[locale]}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )
+                )}
+                <p className="reveal-seq-2 mt-2 text-[11px] font-semibold tracking-[0.18em] uppercase opacity-75">
+                  {invite.title[locale]}
+                </p>
+                <h1 className="reveal-seq-3 font-display-en mt-2 text-3xl font-bold">
+                  {invite.hostNames[locale]}
+                </h1>
+                <p className="reveal-seq-4 mt-1 text-xs opacity-80">
+                  {firstEvent?.venueName[locale]}
+                </p>
+                <p className="reveal-seq-4 mt-3 text-sm font-bold">
+                  {formatDhakaDateTime(firstEventDate, locale)}
+                </p>
 
-              <CountdownTimer
-                targetIso={firstEventDate}
-                locale={locale}
-                primaryColor={activeTheme.palette.primary}
-              />
+                <CountdownTimer
+                  targetIso={firstEventDate}
+                  locale={locale}
+                  primaryColor={activeTheme.palette.primary}
+                />
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Interactive Theme Preview Pills (Emerald / Holud / Walima / Aqeeqah / Corporate) */}
         <div className="mt-3 flex items-center justify-between gap-1.5 overflow-x-auto pb-1">
@@ -407,25 +538,46 @@ export function GuestInviteExperience({ invite, groupToken, personalizedTo }: Pr
           ))}
         </div>
 
-        {/* Calendar + Maps + Primary RSVP Jump CTA */}
-        <div className="mt-3 grid grid-cols-2 gap-2.5">
-          <a
-            href={calendarHref}
-            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#7C8B84] bg-white text-xs font-bold text-[#18221E]"
-          >
-            <Calendar className="h-4 w-4 text-[#0F5C44]" />
-            {locale === 'bn' ? 'ক্যালেন্ডার (.ics)' : 'Calendar (.ics)'}
-          </a>
-          <a
-            href={invite.subEvents[0]?.googleMapsUrl ?? '#'}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#E6F2EE] text-xs font-bold text-[#0F5C44]"
-          >
-            <MapPin className="h-4 w-4 text-[#B42318]" />
-            {locale === 'bn' ? 'গুগল ম্যাপস' : 'Google Maps'}
-          </a>
-        </div>
+        {/* Embedded Interactive Venue Map Card (matching video reference) */}
+        <section className="mt-4 overflow-hidden rounded-2xl border border-[#E2DFD7] bg-white shadow-sm">
+          <div className="h-44 w-full bg-[#EFECE4]">
+            <iframe
+              title="Venue Location Map"
+              src={mapsEmbedUrl}
+              className="h-full w-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+          <div className="p-4 text-center">
+            <h3 className="font-display-en text-xl font-bold text-[#18221E]">
+              {firstEvent?.venueName[locale] ?? 'Event Venue'}
+            </h3>
+            {firstEvent?.landmarkNote?.[locale] && (
+              <p className="mt-1 text-xs text-[#55635D]">
+                {firstEvent.landmarkNote[locale]}
+              </p>
+            )}
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <a
+                href={mapsDirectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#0F5C44] text-xs font-bold text-white"
+              >
+                <MapPin className="h-4 w-4" />
+                {locale === 'bn' ? 'ডিরেকশন দেখুন' : 'GET DIRECTIONS'}
+              </a>
+              <a
+                href={calendarHref}
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#7C8B84] bg-white text-xs font-bold text-[#18221E]"
+              >
+                <Calendar className="h-4 w-4 text-[#0F5C44]" />
+                {locale === 'bn' ? 'ক্যালেন্ডারে সেভ' : 'ADD TO CALENDAR'}
+              </a>
+            </div>
+          </div>
+        </section>
 
         <a
           href="#rsvp-section"

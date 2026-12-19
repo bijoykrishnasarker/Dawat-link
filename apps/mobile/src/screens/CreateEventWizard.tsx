@@ -15,6 +15,11 @@ import {
 import { tokens } from '@dawatlink/design-tokens';
 import { GOOGLE_MAPS_URL_REGEX, RESERVED_SLUGS, SLUG_REGEX } from '@dawatlink/contracts';
 import { DecorativeCardFrame, type FrameVariant } from '../components/DecorativeCardFrame';
+import {
+  ANIMATION_STYLES,
+  AnimatedCardPreviewModal,
+  type AnimationStyleKey,
+} from '../components/AnimatedCardPreviewModal';
 import { dawatApi } from '../lib/api';
 import { supabase } from '../lib/supabase';
 
@@ -130,6 +135,8 @@ export function CreateEventWizard({
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(initialVariant);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | undefined>('tpl-01');
   const [previewSide, setPreviewSide] = useState<'cover' | 'inside'>('inside');
+  const [animStyle, setAnimStyle] = useState<AnimationStyleKey>('dreamy_lavender');
+  const [showAnimPreview, setShowAnimPreview] = useState(false);
   const [hideCardTextOverlay, setHideCardTextOverlay] = useState(false);
 
   // Step 3: Event Details (Empty by default — Separate Groom & Bride info)
@@ -441,6 +448,63 @@ export function CreateEventWizard({
                       </TouchableOpacity>
                     );
                   })}
+                </View>
+
+                {/* Animation Style Selector + Live Animation Preview */}
+                <View style={[styles.detailCard, { marginTop: 14 }]}>
+                  <View style={[styles.rowBetween, { marginBottom: 8 }]}>
+                    <Text style={styles.ceremonyHeading}>Card Opening Animation</Text>
+                    <TouchableOpacity
+                      onPress={() => setShowAnimPreview(true)}
+                      style={{
+                        backgroundColor: tokens.colors.brand,
+                        paddingHorizontal: 10,
+                        paddingVertical: 5,
+                        borderRadius: 999,
+                      }}
+                    >
+                      <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>
+                        ▶ Preview Animation
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                      {ANIMATION_STYLES.map((st) => {
+                        const active = animStyle === st.id;
+                        return (
+                          <TouchableOpacity
+                            key={st.id}
+                            onPress={() => setAnimStyle(st.id)}
+                            style={[
+                              styles.sourcePill,
+                              active && styles.sourcePillActive,
+                              { minWidth: 145 },
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                styles.sourceText,
+                                active && styles.sourceTextActive,
+                              ]}
+                            >
+                              {st.label}
+                            </Text>
+                            <Text
+                              style={{
+                                fontSize: 10,
+                                color: active ? '#D3EAE2' : tokens.colors.muted,
+                                marginTop: 2,
+                              }}
+                              numberOfLines={1}
+                            >
+                              {st.desc}
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </ScrollView>
                 </View>
               </View>
             )}
@@ -797,6 +861,22 @@ export function CreateEventWizard({
                     💌 {editLang === 'bn' ? 'ভেতরের কার্ড' : 'Inside Card'}
                   </Text>
                 </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setShowAnimPreview(true)}
+                  style={[
+                    styles.sourcePill,
+                    {
+                      flex: 1,
+                      alignItems: 'center',
+                      backgroundColor: '#4C3285',
+                      borderColor: '#4C3285',
+                    },
+                  ]}
+                >
+                  <Text style={[styles.sourceText, { color: '#FFFFFF' }]}>
+                    ▶ Animate
+                  </Text>
+                </TouchableOpacity>
               </View>
 
               <DecorativeCardFrame
@@ -886,7 +966,7 @@ export function CreateEventWizard({
               <Text style={[styles.cardHeading, { marginBottom: 10 }]}>Ready to Go Live</Text>
               {[
                 { left: '✓ Bilingual Bangla & English card', right: 'Done' },
-                { left: '✓ WhatsApp OG Preview (1200×630)', right: 'Auto' },
+                { left: '✓ Animated Envelope & Clouds/Petals', right: ANIMATION_STYLES.find((s) => s.id === animStyle)?.label ?? 'Active' },
                 { left: '✓ Google Maps & .ics Calendar', right: 'Verified' },
                 { left: '✓ 10-Second Zero-Login Guest RSVP', right: 'Enabled' },
               ].map((row) => (
@@ -899,6 +979,32 @@ export function CreateEventWizard({
           </View>
         )}
       </ScrollView>
+
+      <AnimatedCardPreviewModal
+        visible={showAnimPreview}
+        animStyle={animStyle}
+        groomName={
+          (editLang === 'bn' ? groomNameBn.trim() : groomNameEn.trim()) ||
+          groomNameEn.trim() ||
+          groomNameBn.trim()
+        }
+        brideName={
+          (editLang === 'bn' ? brideNameBn.trim() : brideNameEn.trim()) ||
+          brideNameEn.trim() ||
+          brideNameBn.trim()
+        }
+        eventTitle={
+          (editLang === 'bn' ? titleBn.trim() : titleEn.trim()) ||
+          titleEn.trim() ||
+          titleBn.trim() ||
+          category
+        }
+        dateText={dateStr.trim() || '18 Dec 2026'}
+        timeText={timeStr.trim() || '7:00 PM'}
+        venueText={venueStr.trim() || 'Dhaka, Bangladesh'}
+        mapsUrl={mapsUrl.trim() || undefined}
+        onClose={() => setShowAnimPreview(false)}
+      />
 
       {/* Bottom Sticky Footer */}
       <View style={styles.footer}>
