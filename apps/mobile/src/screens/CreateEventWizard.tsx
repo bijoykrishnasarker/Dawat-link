@@ -450,10 +450,10 @@ export function CreateEventWizard({
                   })}
                 </View>
 
-                {/* Animation Style Selector + Live Animation Preview */}
-                <View style={[styles.detailCard, { marginTop: 14 }]}>
-                  <View style={[styles.rowBetween, { marginBottom: 8 }]}>
-                    <Text style={styles.ceremonyHeading}>Card Opening Animation</Text>
+                {/* Visual Card Animation Style Grid (clean card-thumbnail format) */}
+                <View style={{ marginTop: 18 }}>
+                  <View style={[styles.rowBetween, { marginBottom: 10 }]}>
+                    <Text style={styles.ceremonyHeading}>Animated Invitation Themes</Text>
                     <TouchableOpacity
                       onPress={() => setShowAnimPreview(true)}
                       style={{
@@ -464,47 +464,80 @@ export function CreateEventWizard({
                       }}
                     >
                       <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>
-                        ▶ Preview Animation
+                        ▶ Preview Selected
                       </Text>
                     </TouchableOpacity>
                   </View>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                    <View style={{ flexDirection: 'row', gap: 8 }}>
-                      {ANIMATION_STYLES.map((st) => {
-                        const active = animStyle === st.id;
-                        return (
-                          <TouchableOpacity
-                            key={st.id}
-                            onPress={() => setAnimStyle(st.id)}
-                            style={[
-                              styles.sourcePill,
-                              active && styles.sourcePillActive,
-                              { minWidth: 145 },
-                            ]}
+
+                  <View style={styles.tplGrid}>
+                    {ANIMATION_STYLES.map((st) => {
+                      const active = animStyle === st.id;
+                      const previewImg =
+                        st.id === 'dreamy_lavender'
+                          ? require('../../assets/themes/dreamy-lavender/sky-clouds-bg.jpg')
+                          : st.id === 'royal_emerald'
+                          ? require('../../assets/templates/tpl-01-emerald-floral.jpg')
+                          : st.id === 'marigold_holud'
+                          ? require('../../assets/templates/tpl-07-meadow-wreath.jpg')
+                          : require('../../assets/templates/tpl-05-midnight-gold.jpg');
+                      return (
+                        <TouchableOpacity
+                          key={st.id}
+                          onPress={() => {
+                            setAnimStyle(st.id);
+                            setShowAnimPreview(true);
+                          }}
+                          style={[styles.tplGridItem, active && styles.tplGridItemActive]}
+                        >
+                          <View
+                            style={{
+                              height: 150,
+                              width: '100%',
+                              backgroundColor: st.envBg,
+                              position: 'relative',
+                              overflow: 'hidden',
+                            }}
                           >
-                            <Text
-                              style={[
-                                styles.sourceText,
-                                active && styles.sourceTextActive,
-                              ]}
+                            <Image
+                              source={previewImg}
+                              style={{ width: '100%', height: '100%' }}
+                              resizeMode="cover"
+                            />
+                            <View
+                              style={{
+                                position: 'absolute',
+                                top: 8,
+                                left: 8,
+                                backgroundColor:
+                                  st.id === 'royal_emerald' ? '#E6F2EE' : '#FBF4E2',
+                                paddingHorizontal: 8,
+                                paddingVertical: 3,
+                                borderRadius: 999,
+                              }}
                             >
+                              <Text
+                                style={{
+                                  fontSize: 10,
+                                  fontWeight: '700',
+                                  color: st.id === 'royal_emerald' ? '#0F5C44' : '#8A6200',
+                                }}
+                              >
+                                {st.id === 'royal_emerald' ? 'Free' : 'Premium'}
+                              </Text>
+                            </View>
+                          </View>
+                          <View style={{ padding: 10 }}>
+                            <Text style={styles.tplTitle} numberOfLines={1}>
                               {st.label}
                             </Text>
-                            <Text
-                              style={{
-                                fontSize: 10,
-                                color: active ? '#D3EAE2' : tokens.colors.muted,
-                                marginTop: 2,
-                              }}
-                              numberOfLines={1}
-                            >
-                              {st.desc}
+                            <Text style={styles.tplSub} numberOfLines={1}>
+                              {active ? '✓ Selected · Tap to Preview' : st.desc}
                             </Text>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </View>
-                  </ScrollView>
+                          </View>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
                 </View>
               </View>
             )}

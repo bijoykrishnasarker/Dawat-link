@@ -1,5 +1,6 @@
-import { redirect } from 'next/navigation';
+import React from 'react';
+import { StudioGalleryClient } from '../components/StudioGalleryClient';
 
-export default function RootPage() {
-  redirect('/i/rafi-weds-nusrat');
+export default function HomePage() {
+  return <StudioGalleryClient />;
 }
