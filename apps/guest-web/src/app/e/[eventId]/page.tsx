@@ -25,8 +25,9 @@ function splitHostNames(raw: string): { groom: string; bride: string } {
 export default function GuestEventPage() {
   const params = useParams<{ eventId: string }>();
   const searchParams = useSearchParams();
-  const eventId = params?.eventId || 'hilal-weds-lubna';
+  const eventId = params?.eventId || 'custom-wedding-invite';
   const tplParam = searchParams.get('tpl');
+  const langParam = searchParams.get('lang') === 'bn' ? 'bn' : 'en';
 
   const [event, setEvent] = useState<StudioEventRecord>(
     SEEDED_EVENTS.find((e) => e.id === eventId) ?? SEEDED_EVENTS[0]
@@ -74,7 +75,7 @@ export default function GuestEventPage() {
           }).format(new Date(dateIso)),
           venueName: firstSub?.venueName?.en || 'Dhaka',
           venueAddress: firstSub?.landmarkNote?.en || 'Dhaka, Bangladesh',
-          mapsQuery: firstSub?.venueName?.en || 'Dhaka',
+          mapsQuery: firstSub?.googleMapsUrl || firstSub?.venueName?.en || 'Dhaka',
         });
       })
       .catch(() => {
@@ -96,7 +97,8 @@ export default function GuestEventPage() {
         event={themedEvent}
         template={template}
         standalone
-        resetKey={`${event.id}-${selectedTplId}`}
+        initialLocale={langParam}
+        resetKey={`${event.id}-${selectedTplId}-${langParam}`}
       />
     </div>
   );

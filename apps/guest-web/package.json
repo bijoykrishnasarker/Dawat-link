@@ -10,6 +10,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@dawatlink/api": "workspace:*",
     "@dawatlink/contracts": "workspace:*",
     "@dawatlink/design-tokens": "workspace:*",
     "lucide-react": "^0.479.0",

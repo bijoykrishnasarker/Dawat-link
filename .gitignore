@@ -8,6 +8,9 @@ dist/
 .expo/
 .turbo/
 out/
+apps/guest-web/public/mobile-app.html
+apps/guest-web/public/_expo/
+apps/guest-web/public/assets/
 
 # Environment
 .env

@@ -10,10 +10,13 @@ import {
   View,
 } from 'react-native';
 import { tokens } from '@dawatlink/design-tokens';
+import { m, type AppLocale } from '../lib/i18n';
+import { API_BASE_URL } from '../lib/supabase';
 
 interface Props {
   activeSlug?: string;
   activeTitle?: string;
+  locale?: AppLocale;
   onBack?: () => void;
   onUnlockAll?: () => void;
 }
@@ -50,6 +53,7 @@ const INITIAL_RSVPS: RsvpItem[] = [
 export function DashboardScreen({
   activeSlug = 'rafi-weds-nusrat',
   activeTitle = 'Rafiul & Nusrat',
+  locale = 'en',
   onBack,
   onUnlockAll,
 }: Props) {
@@ -58,7 +62,7 @@ export function DashboardScreen({
   const [manualModalOpen, setManualModalOpen] = useState(false);
 
   useEffect(() => {
-    const apiBase = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
+    const apiBase = API_BASE_URL;
     fetch(`${apiBase}/api/v1/public/demo-events/${activeSlug}/rsvps`)
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
@@ -119,7 +123,7 @@ export function DashboardScreen({
     if (holudAttending) parts.push('Holud (2A)');
 
     try {
-      const apiBase = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
+      const apiBase = API_BASE_URL;
       await fetch(`${apiBase}/api/v1/public/demo-events/${activeSlug}/rsvps`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

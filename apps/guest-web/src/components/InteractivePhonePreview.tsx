@@ -51,6 +51,8 @@ interface Props {
   isHostPreview?: boolean;
   /** External key to reset envelope when user switches template in gallery */
   resetKey?: string;
+  /** Optional initial language ('en' | 'bn') */
+  initialLocale?: 'en' | 'bn';
 }
 
 function getMonogram(groom: string, bride: string): string {
@@ -66,12 +68,13 @@ export function InteractivePhonePreview({
   initialPasscode = null,
   isHostPreview = false,
   resetKey,
+  initialLocale = 'en',
 }: Props) {
   const template = templateProp ?? getTemplateById(event.templateId);
   const primary = event.primaryColor || template.primaryColor;
   const accent = event.accentColor || template.accentColor;
 
-  const [locale, setLocale] = useState<'en' | 'bn'>('en');
+  const [locale, setLocale] = useState<'en' | 'bn'>(initialLocale);
   const [muted, setMuted] = useState(true);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [lotusResetTick, setLotusResetTick] = useState(0);
@@ -123,11 +126,15 @@ export function InteractivePhonePreview({
   }, [event.passcode, initialPasscode, isHostPreview]);
 
   const monogram = getMonogram(event.groomName, event.brideName);
+  const rawMaps = (event.mapsQuery || '').trim();
   const mapsQuery = encodeURIComponent(
-    event.mapsQuery || `${event.venueName} ${event.venueAddress}`
+    rawMaps || `${event.venueName} ${event.venueAddress}`
   );
   const mapsEmbedUrl = `https://maps.google.com/maps?q=${mapsQuery}&output=embed`;
-  const mapsDirectUrl = `https://maps.google.com/?q=${mapsQuery}`;
+  const mapsDirectUrl =
+    rawMaps.startsWith('http://') || rawMaps.startsWith('https://')
+      ? rawMaps
+      : `https://maps.google.com/?q=${mapsQuery}`;
 
   function handleUnlockVideos(e: React.FormEvent) {
     e.preventDefault();

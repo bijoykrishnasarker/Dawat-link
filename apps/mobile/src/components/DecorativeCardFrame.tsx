@@ -215,7 +215,7 @@ const FRAME_STYLES: Record<
     cornerIcon: '❀',
     defaultHeader: 'IN THE NAME OF ALLAH',
     defaultCouple: 'Airah & Tahseen',
-    defaultEvent: 'NIKAH & RECEPTION',
+    defaultEvent: 'BIYE & RECEPTION',
     defaultDate: '26 JUL 2026',
     defaultVenue: 'United Convention, Dhaka',
     coverBg: '#7C9DB5',

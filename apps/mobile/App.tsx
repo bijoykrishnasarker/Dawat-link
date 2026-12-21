@@ -132,6 +132,8 @@ export default function App() {
           <CreateEventWizard
             initialStep={wizardStartStep}
             initialVariant={selectedVariant}
+            locale={locale}
+            onChangeLocale={setLocale}
             onStepChange={(s) => setWizardStartStep(s)}
             onCancel={() => {
               setWizardStartStep(1);
@@ -169,6 +171,7 @@ export default function App() {
           <DashboardScreen
             activeSlug={activeEvent.slug}
             activeTitle={activeEvent.hostNamesEn || activeEvent.titleEn}
+            locale={locale}
             onBack={() => setStackScreen('tabs')}
             onUnlockAll={() => {
               setStackScreen('tabs');
@@ -179,6 +182,7 @@ export default function App() {
           <ShareSheetScreen
             slug={activeEvent.slug}
             hostNamesBn={activeEvent.hostNamesBn || activeEvent.hostNamesEn}
+            locale={locale}
             onBack={() => setStackScreen('tabs')}
           />
         ) : (

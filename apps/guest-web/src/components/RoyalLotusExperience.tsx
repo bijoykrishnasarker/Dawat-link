@@ -11,41 +11,6 @@ interface Props {
   resetTrigger?: number;
 }
 
-const FALLING_ITEMS = [
-  { id: 1, left: '10%', delay: '0s', dur: '8.5s', type: 'petal', size: 11 },
-  { id: 2, left: '26%', delay: '1.4s', dur: '9.5s', type: 'leaf', size: 10 },
-  { id: 3, left: '44%', delay: '0.7s', dur: '7.8s', type: 'petal', size: 12 },
-  { id: 4, left: '62%', delay: '2.3s', dur: '10.2s', type: 'leaf', size: 9 },
-  { id: 5, left: '76%', delay: '1.1s', dur: '8.8s', type: 'petal', size: 11 },
-  { id: 6, left: '88%', delay: '3.1s', dur: '9.2s', type: 'leaf', size: 10 },
-  { id: 7, left: '34%', delay: '4.2s', dur: '8.4s', type: 'petal', size: 9 },
-  { id: 8, left: '56%', delay: '4.9s', dur: '9.8s', type: 'petal', size: 11 },
-];
-
-function FallingPetalsLayer() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-      {FALLING_ITEMS.map((item) => (
-        <span
-          key={item.id}
-          className="petal-particle"
-          style={{
-            position: 'absolute',
-            left: item.left,
-            animationDuration: item.dur,
-            animationDelay: item.delay,
-            width: `${item.size}px`,
-            height: `${Math.round(item.size * (item.type === 'petal' ? 1.35 : 1.5))}px`,
-            borderRadius: item.type === 'petal' ? '65% 35% 65% 35%' : '80% 10% 80% 10%',
-            backgroundColor: item.type === 'petal' ? '#E9A7B8' : '#8FA07A',
-            boxShadow: '0 2px 6px rgba(139, 58, 58, 0.14)',
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
 export function RoyalLotusExperience({
   event,
   locale,
@@ -193,8 +158,6 @@ export function RoyalLotusExperience({
           className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center bg-cover bg-center px-8 text-center"
           style={{ backgroundImage: "url('/themes/royal-lotus/scene3-floral.jpg')" }}
         >
-          <FallingPetalsLayer />
-
           <div className="reveal-seq-1 relative z-10 max-w-[260px]">
             <p
               className="font-serif text-[13.5px] leading-7 font-semibold tracking-[0.1em] uppercase"
@@ -214,8 +177,6 @@ export function RoyalLotusExperience({
           className="absolute inset-0 flex flex-col items-center justify-start bg-cover bg-center px-6 pt-20 text-center"
           style={{ backgroundImage: "url('/themes/royal-lotus/scene4-details.jpg')" }}
         >
-          <FallingPetalsLayer />
-
           <div className="relative z-10 flex w-full flex-col items-center">
             {/* 1. Couple Names in Flowing Burgundy Calligraphy */}
             <h1

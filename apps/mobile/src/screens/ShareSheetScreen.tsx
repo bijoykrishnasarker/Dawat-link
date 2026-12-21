@@ -13,10 +13,13 @@ import {
 import { tokens } from '@dawatlink/design-tokens';
 import { sanitizePersonalizedGreeting } from '@dawatlink/contracts';
 import { DecorativeCardFrame } from '../components/DecorativeCardFrame';
+import { m, type AppLocale } from '../lib/i18n';
+import { WEB_SITE_ORIGIN } from '../lib/supabase';
 
 interface Props {
   slug: string;
   hostNamesBn: string;
+  locale?: AppLocale;
   onBack: () => void;
 }
 
@@ -27,14 +30,14 @@ function makeOpaqueBase62Token(): string {
   return out;
 }
 
-export function ShareSheetScreen({ slug, hostNamesBn, onBack }: Props) {
+export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', onBack }: Props) {
   const [familyToken, setFamilyToken] = useState('k9m2x7p4q1');
   const [vipToken] = useState('v4n8r2t6w3');
   const [guestName, setGuestName] = useState('');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const localLiveUrl = `http://localhost:3005/i/${slug}`;
-  const qrPosterUrl = `http://localhost:3005/i/${slug}/qr`;
+  const localLiveUrl = `${WEB_SITE_ORIGIN}/i/${slug}`;
+  const qrPosterUrl = `${WEB_SITE_ORIGIN}/i/${slug}/qr`;
   const familyUrl = `${localLiveUrl}?g=${familyToken}`;
   const vipUrl = `${localLiveUrl}?g=${vipToken}`;
   const safeGuest = sanitizePersonalizedGreeting(guestName);

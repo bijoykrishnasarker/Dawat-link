@@ -25,7 +25,11 @@ export async function buildServer() {
   await app.register(formbody); // Required for SSLCOMMERZ application/x-www-form-urlencoded IPNs
   await app.register(cors, {
     origin: (origin, cb) => {
-      if (!origin || allowedOrigins.includes(origin) || env.NODE_ENV === 'development') {
+      const isVercelOrigin =
+        typeof origin === 'string' &&
+        (origin.endsWith('.vercel.app') ||
+          (process.env.VERCEL_URL ? origin === `https://${process.env.VERCEL_URL}` : false));
+      if (!origin || allowedOrigins.includes(origin) || isVercelOrigin || env.NODE_ENV === 'development') {
         cb(null, true);
         return;
       }

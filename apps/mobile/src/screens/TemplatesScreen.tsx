@@ -118,7 +118,7 @@ const TEMPLATE_ITEMS: Array<{
     templateId: 'royal-lotus',
     category: 'Wedding',
     tier: 'Premium',
-    title: 'Royal Lotus Nikkah 🪷',
+    title: 'Royal Lotus Biye (বিয়ে) 🪷',
     subtitle: 'Scalloped Gate · Silk Ribbon · Animated',
     variant: 'blush',
   },

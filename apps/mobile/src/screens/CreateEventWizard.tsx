@@ -5,6 +5,7 @@ import {
   Linking,
   Platform,
   ScrollView,
+  Share,
   StyleSheet,
   Switch,
   Text,
@@ -21,7 +22,8 @@ import {
   type AnimationStyleKey,
 } from '../components/AnimatedCardPreviewModal';
 import { dawatApi } from '../lib/api';
-import { supabase } from '../lib/supabase';
+import { type AppLocale } from '../lib/i18n';
+import { API_BASE_URL, supabase, WEB_SITE_ORIGIN } from '../lib/supabase';
 
 export interface PublishedEventDraft {
   slug: string;
@@ -37,6 +39,8 @@ export interface PublishedEventDraft {
 interface Props {
   initialStep?: 1 | 2 | 3 | 4;
   initialVariant?: FrameVariant;
+  locale?: AppLocale;
+  onChangeLocale?: (loc: AppLocale) => void;
   onStepChange?: (step: 1 | 2 | 3 | 4) => void;
   onCancel: () => void;
   onPublished: (evt: PublishedEventDraft) => void;
@@ -59,7 +63,7 @@ const CEREMONIES_BY_CATEGORY: Record<
 > = {
   wedding: [
     { id: 'holud', title: 'Gaye Holud (গায়ে হলুদ)', desc: 'Marigold theme preset · Separate catering headcount', badge: 'All Guests', badgeStyle: 'green' },
-    { id: 'nikah', title: 'Akd / Nikah (আকদ ও নিকাহ)', desc: 'Private opaque link option · Separate venue & time', badge: 'Family Only (Signature)', badgeStyle: 'gold' },
+    { id: 'nikah', title: 'Biye / Wedding (বিয়ে)', desc: 'Private opaque link option · Separate venue & time', badge: 'Family Only (Signature)', badgeStyle: 'gold' },
     { id: 'walima', title: 'Walima / Reception (বৌভাত)', desc: 'Main reception hall · Google Maps & dress code', badge: 'All Guests', badgeStyle: 'green' },
     { id: 'mehendi', title: 'Mehendi Night (মেহেদী সন্ধ্যা)', desc: '', badge: 'Optional', badgeStyle: 'gray' },
   ],
@@ -187,7 +191,7 @@ const TEMPLATE_CARDS: Array<{
     id: 'royal-lotus-nikkah',
     templateId: 'royal-lotus',
     animKey: 'royal_lotus',
-    title: 'Royal Lotus Nikkah 🪷',
+    title: 'Royal Lotus Biye (বিয়ে) 🪷',
     subtitle: 'Scalloped Gate · Silk Ribbon · Animated',
     tier: 'Premium',
     variant: 'blush',
@@ -219,6 +223,8 @@ function slugifyTitle(raw: string): string {
 export function CreateEventWizard({
   initialStep = 1,
   initialVariant = 'emerald',
+  locale = 'en',
+  onChangeLocale,
   onStepChange,
   onCancel,
   onPublished,
@@ -273,6 +279,85 @@ export function CreateEventWizard({
   const [mapsUrl, setMapsUrl] = useState('');
   const [couplePhotoUrl, setCouplePhotoUrl] = useState<string | null>(null);
   const [playingAudio, setPlayingAudio] = useState(false);
+  const [copiedCustomLink, setCopiedCustomLink] = useState(false);
+  const [cardLang, setCardLang] = useState<'en' | 'bn'>(locale);
+
+  function getTplQuery(): string {
+    const base =
+      animStyle === 'sacred_hands_temple'
+        ? 'sacred-hands-temple'
+        : animStyle === 'royal_crimson_palace'
+          ? 'royal-crimson-palace'
+          : animStyle === 'crimson_tulip_olive'
+            ? 'crimson-tulip-olive'
+            : animStyle === 'crimson_satin_curtain'
+              ? 'crimson-satin-curtain'
+              : animStyle === 'paper_cut_gazebo'
+                ? 'paper-cut-gazebo'
+                : animStyle === 'bangla_illustrated'
+                  ? 'bangla-illustrated'
+                  : animStyle === 'rose_gold'
+                    ? 'rose-gold-mughal'
+                    : animStyle === 'ever_after'
+                      ? 'ever-after-burgundy'
+                      : animStyle === 'pearl_arch'
+                        ? 'pearl-arch-linen'
+                        : animStyle === 'botanical_curtain'
+                          ? 'botanical-curtain-olive'
+                          : animStyle === 'royal_lotus'
+                            ? 'royal-lotus-nikkah'
+                            : 'lavender-cloud';
+    return `?tpl=${base}&lang=${cardLang}`;
+  }
+
+  function getShareableLink(cleanSlug: string): string {
+    return `${WEB_SITE_ORIGIN}/e/${cleanSlug}${getTplQuery()}`;
+  }
+
+  async function syncPreviewToApi(cleanSlug: string) {
+    const finalHostEn = combinedNamesEn || parentsEn.trim() || 'Host Family';
+    const finalHostBn = combinedNamesBn || parentsBn.trim() || finalHostEn;
+    const finalTitleEn = titleEn.trim() || `${finalHostEn}'s ${category}`;
+    const finalTitleBn = titleBn.trim() || finalTitleEn;
+    const themeMap: Record<FrameVariant, string> = {
+      emerald: 'royal_emerald',
+      marigold: 'marigold_holud',
+      crimson: 'crimson_walima',
+      blush: 'blush_sage',
+      midnight: 'midnight_corporate',
+      indigo: 'royal_emerald',
+      powder: 'blush_sage',
+      botanical: 'blush_sage',
+    };
+    try {
+      await fetch(`${API_BASE_URL}/api/v1/public/demo-publish`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug: cleanSlug,
+          category,
+          titleEn: finalTitleEn,
+          titleBn: finalTitleBn,
+          hostNamesEn: finalHostEn,
+          hostNamesBn: finalHostBn,
+          venueEn: venueStr.trim() || 'Dhaka',
+          landmarkEn: landmarkStr.trim() || '',
+          googleMapsUrl: mapsUrl.trim() || null,
+          couplePhotoUrl,
+          groomPhotoUrl,
+          bridePhotoUrl,
+          themeKey: themeMap[selectedVariant],
+          ceremonies: selectedCeremonies.map((c) => ({
+            id: c,
+            titleEn: c.toUpperCase(),
+            titleBn: c.toUpperCase(),
+          })),
+        }),
+      });
+    } catch {
+      // Non-blocking fallback
+    }
+  }
 
   const combinedNamesEn =
     category === 'wedding' || category === 'holud'
@@ -351,18 +436,38 @@ export function CreateEventWizard({
           <Text style={styles.backArrow}>←</Text>
         </TouchableOpacity>
         <Text style={styles.topTitle}>
-          {step === 1
-            ? 'Step 1: Event & Ceremonies'
-            : step === 2
-              ? 'Step 2: Choose Template'
-              : step === 3
-                ? 'Step 3: Event Details'
-                : 'Step 4: Preview & Publish'}
+          {locale === 'bn'
+            ? step === 1
+              ? 'ধাপ ১: অনুষ্ঠান ও পর্ব'
+              : step === 2
+                ? 'ধাপ ২: ডিজাইন বাছুন'
+                : step === 3
+                  ? 'ধাপ ৩: পাত্র-পাত্রী ও ভেন্যু'
+                  : 'ধাপ ৪: প্রিভিউ ও পাবলিশ'
+            : step === 1
+              ? 'Step 1: Event & Ceremonies'
+              : step === 2
+                ? 'Step 2: Choose Template'
+                : step === 3
+                  ? 'Step 3: Event Details'
+                  : 'Step 4: Preview & Publish'}
         </Text>
-        <View style={[styles.stepPill, step >= 3 && styles.stepPillGreen]}>
-          <Text style={[styles.stepPillText, step >= 3 && styles.stepPillTextGreen]}>
-            {step === 3 ? '✓ Saved' : `${step}/4`}
-          </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {onChangeLocale && (
+            <TouchableOpacity
+              onPress={() => onChangeLocale(locale === 'en' ? 'bn' : 'en')}
+              style={[styles.stepPill, { backgroundColor: '#FAF8F3', borderWidth: 1, borderColor: '#D4CFC3' }]}
+            >
+              <Text style={[styles.stepPillText, { color: '#0F5C44' }]}>
+                {locale === 'en' ? 'বাংলা' : 'EN'}
+              </Text>
+            </TouchableOpacity>
+          )}
+          <View style={[styles.stepPill, step >= 3 && styles.stepPillGreen]}>
+            <Text style={[styles.stepPillText, step >= 3 && styles.stepPillTextGreen]}>
+              {step === 3 ? (locale === 'bn' ? '✓ সেভড' : '✓ Saved') : `${step}/4`}
+            </Text>
+          </View>
         </View>
       </View>
 
@@ -1113,14 +1218,122 @@ export function CreateEventWizard({
 
               <View style={styles.slugSplit}>
                 <View style={styles.slugPrefixBox}>
-                  <Text style={styles.slugPrefix}>dawat.link/i/</Text>
+                  <Text style={styles.slugPrefix}>
+                    {WEB_SITE_ORIGIN.replace(/^https?:\/\//, '')}/e/
+                  </Text>
                 </View>
                 <TextInput
                   autoCapitalize="none"
                   value={slug}
                   onChangeText={(v) => setSlug(v.replace(/\s+/g, '-').toLowerCase())}
+                  placeholder="your-event-name"
                   style={styles.slugInput}
                 />
+              </View>
+
+              {(() => {
+                const activeSlug = slugStatus.ok
+                  ? slug.trim().toLowerCase()
+                  : slugifyTitle(combinedNamesEn || titleEn || parentsEn || category);
+                const shareableUrl = getShareableLink(activeSlug);
+                return (
+                  <View
+                    style={{
+                      marginTop: 10,
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      borderColor: '#D4CFC3',
+                      backgroundColor: '#FAF8F3',
+                      padding: 10,
+                      gap: 8,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: '600',
+                        color: '#0F5C44',
+                      }}
+                      selectable
+                    >
+                      {shareableUrl}
+                    </Text>
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                      <TouchableOpacity
+                        style={[
+                          styles.primaryBtn,
+                          { flex: 1, paddingVertical: 9, borderRadius: 10 },
+                        ]}
+                        onPress={async () => {
+                          await syncPreviewToApi(activeSlug);
+                          if (
+                            Platform.OS === 'web' &&
+                            typeof navigator !== 'undefined' &&
+                            navigator.clipboard
+                          ) {
+                            await navigator.clipboard.writeText(shareableUrl);
+                          } else {
+                            await Share.share({ message: shareableUrl, url: shareableUrl });
+                          }
+                          setCopiedCustomLink(true);
+                          setTimeout(() => setCopiedCustomLink(false), 2500);
+                        }}
+                      >
+                        <Text style={[styles.primaryBtnText, { fontSize: 12 }]}>
+                          {copiedCustomLink ? '✓ Link Copied!' : 'Copy Guest Link'}
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[
+                          styles.outlineBtn,
+                          { paddingVertical: 9, paddingHorizontal: 14, borderRadius: 10 },
+                        ]}
+                        onPress={async () => {
+                          await syncPreviewToApi(activeSlug);
+                          if (Platform.OS === 'web' && typeof window !== 'undefined') {
+                            window.open(shareableUrl, '_blank', 'noopener,noreferrer');
+                          } else {
+                            Linking.openURL(shareableUrl);
+                          }
+                        }}
+                      >
+                        <Text style={[styles.outlineBtnText, { fontSize: 12 }]}>Open ↗</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                );
+              })()}
+
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 }}>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: tokens.colors.ink }}>
+                  {locale === 'bn' ? 'কার্ডের ভাষা (Card Language):' : 'Card Language:'}
+                </Text>
+                <View style={{ flexDirection: 'row', gap: 6 }}>
+                  {(['en', 'bn'] as const).map((langOpt) => (
+                    <TouchableOpacity
+                      key={langOpt}
+                      onPress={() => setCardLang(langOpt)}
+                      style={{
+                        paddingHorizontal: 12,
+                        paddingVertical: 6,
+                        borderRadius: 999,
+                        borderWidth: 1,
+                        borderColor: cardLang === langOpt ? tokens.colors.brand : '#D4CFC3',
+                        backgroundColor: cardLang === langOpt ? tokens.colors.brand : '#FFFFFF',
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          fontWeight: '700',
+                          color: cardLang === langOpt ? '#FFFFFF' : tokens.colors.ink,
+                        }}
+                      >
+                        {langOpt === 'en' ? 'English' : 'বাংলা'}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
               </View>
 
               <View style={styles.amberNote}>
@@ -1218,7 +1431,7 @@ export function CreateEventWizard({
                 const finalTitleBn = titleBn.trim() || finalTitleEn;
 
                 try {
-                  const apiBase = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
+                  const apiBase = API_BASE_URL;
                   const themeMap: Record<FrameVariant, string> = {
                     emerald: 'royal_emerald',
                     marigold: 'marigold_holud',
@@ -1257,31 +1470,7 @@ export function CreateEventWizard({
                   // ignore if offline
                 }
 
-                const tplQuery =
-                  animStyle === 'sacred_hands_temple'
-                    ? '?tpl=sacred-hands-temple'
-                    : animStyle === 'royal_crimson_palace'
-                    ? '?tpl=royal-crimson-palace'
-                    : animStyle === 'crimson_tulip_olive'
-                    ? '?tpl=crimson-tulip-olive'
-                    : animStyle === 'crimson_satin_curtain'
-                    ? '?tpl=crimson-satin-curtain'
-                    : animStyle === 'paper_cut_gazebo'
-                    ? '?tpl=paper-cut-gazebo'
-                    : animStyle === 'bangla_illustrated'
-                    ? '?tpl=bangla-illustrated'
-                    : animStyle === 'rose_gold'
-                    ? '?tpl=rose-gold-mughal'
-                    : animStyle === 'ever_after'
-                    ? '?tpl=ever-after-burgundy'
-                    : animStyle === 'pearl_arch'
-                    ? '?tpl=pearl-arch-linen'
-                    : animStyle === 'botanical_curtain'
-                    ? '?tpl=botanical-curtain-olive'
-                    : animStyle === 'royal_lotus'
-                    ? '?tpl=royal-lotus-nikkah'
-                    : '?tpl=lavender-cloud';
-                const previewUrl = `http://localhost:3005/e/${cleanSlug}${tplQuery}`;
+                const previewUrl = getShareableLink(cleanSlug);
                 if (Platform.OS === 'web' && typeof window !== 'undefined') {
                   window.open(previewUrl, '_blank', 'noopener,noreferrer');
                 } else {
@@ -1337,7 +1526,7 @@ export function CreateEventWizard({
 
                 // Always register live preview on Fastify API so localhost:3005/i/{slug} opens immediately
                 try {
-                  const apiBase = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
+                  const apiBase = API_BASE_URL;
                   const themeMap: Record<FrameVariant, string> = {
                     emerald: 'royal_emerald',
                     marigold: 'marigold_holud',

@@ -159,7 +159,7 @@ export const ANIMATION_STYLES: Array<{
   {
     id: 'ever_after',
     label: 'Ever After Burgundy & Gold 🍷',
-    desc: 'Maroon velvet pocketfold, gold arch & Holud/Nikah',
+    desc: 'Maroon velvet pocketfold, gold arch & Holud/Wedding',
     envBg: '#4A1C24',
     flapBg: '#2F1016',
     sealBg: '#D4AF7A',
@@ -200,7 +200,7 @@ export const ANIMATION_STYLES: Array<{
   },
   {
     id: 'royal_lotus',
-    label: 'Royal Lotus Nikkah 🪷',
+    label: 'Royal Lotus Biye (বিয়ে) 🪷',
     desc: 'Watercolor lotus gatefold, silk ribbon & falling petals',
     envBg: '#F5F1EB',
     flapBg: '#EDE6DC',

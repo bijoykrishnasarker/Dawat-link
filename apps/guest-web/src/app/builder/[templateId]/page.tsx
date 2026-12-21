@@ -41,17 +41,17 @@ export default function BuilderPage() {
   const templateId = params?.templateId || 'lavender-cloud';
   const template = getTemplateById(templateId);
 
-  const [eventId, setEventId] = useState('rafi-weds-nusrat');
-  const [groomName, setGroomName] = useState('Rafiul');
-  const [brideName, setBrideName] = useState('Nusrat');
-  const [eventTitle, setEventTitle] = useState('Wedding Celebration');
+  const [eventId, setEventId] = useState('');
+  const [groomName, setGroomName] = useState('');
+  const [brideName, setBrideName] = useState('');
+  const [eventTitle, setEventTitle] = useState('');
   const [religiousHeader, setReligiousHeader] = useState('');
-  const [dateDisplay, setDateDisplay] = useState('Friday, 18 December 2026 · 7:00 PM');
-  const [dateIso, setDateIso] = useState('2026-12-18T19:00:00+06:00');
-  const [venueName, setVenueName] = useState('Radisson Blu Water Garden');
-  const [venueAddress, setVenueAddress] = useState('Airport Road, Dhaka Cantonment, Dhaka 1206');
-  const [mapsQuery, setMapsQuery] = useState('Radisson Blu Dhaka Water Garden');
-  const [passcode, setPasscode] = useState('RN2026');
+  const [dateDisplay, setDateDisplay] = useState('');
+  const [dateIso, setDateIso] = useState('2026-12-28T19:00:00+06:00');
+  const [venueName, setVenueName] = useState('');
+  const [venueAddress, setVenueAddress] = useState('');
+  const [mapsQuery, setMapsQuery] = useState('');
+  const [passcode, setPasscode] = useState('');
   const [primaryColor, setPrimaryColor] = useState(template.primaryColor);
   const [accentColor, setAccentColor] = useState(template.accentColor);
 
@@ -59,28 +59,17 @@ export default function BuilderPage() {
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  useEffect(() => {
-    const existing = loadStudioEvents().find((e) => e.id === eventId) ?? SEEDED_EVENTS[0];
-    setGroomName(existing.groomName);
-    setBrideName(existing.brideName);
-    setEventTitle(existing.eventTitle);
-    setReligiousHeader(existing.religiousHeader || '');
-    setDateDisplay(existing.dateDisplay);
-    setDateIso(existing.dateIso);
-    setVenueName(existing.venueName);
-    setVenueAddress(existing.venueAddress);
-    setMapsQuery(existing.mapsQuery);
-    setPasscode(existing.passcode);
-    setVideos(loadEventVideos(existing.id, true));
-  }, []);
+  const effectiveSlug = slugify(
+    eventId.trim() || `${groomName.trim() || 'groom'}-${brideName.trim() || 'bride'}`
+  );
 
   useEffect(() => {
-    setVideos(loadEventVideos(eventId, true));
-  }, [eventId]);
+    setVideos(loadEventVideos(effectiveSlug, true));
+  }, [effectiveSlug]);
 
   const liveEvent: StudioEventRecord = {
     ...SEEDED_EVENTS[0],
-    id: slugify(eventId),
+    id: effectiveSlug,
     templateId: template.id,
     groomName: groomName.trim() || 'Groom',
     brideName: brideName.trim() || 'Bride',
@@ -88,11 +77,11 @@ export default function BuilderPage() {
     eventTitleBn: 'শুভ বিবাহ ও সংবর্ধনা',
     religiousHeader: religiousHeader.trim() || undefined,
     dateIso,
-    dateDisplay,
-    venueName: venueName.trim() || 'Dhaka Venue',
-    venueAddress: venueAddress.trim() || 'Dhaka, Bangladesh',
-    mapsQuery: mapsQuery.trim() || venueName.trim() || 'Dhaka',
-    passcode: passcode.trim().toUpperCase() || 'DAWAT26',
+    dateDisplay: dateDisplay.trim() || 'Event Date · Time',
+    venueName: venueName.trim() || 'Event Venue',
+    venueAddress: venueAddress.trim() || 'City, Country',
+    mapsQuery: mapsQuery.trim() || venueName.trim() || '',
+    passcode: passcode.trim().toUpperCase(),
     primaryColor,
     accentColor,
   };
@@ -189,6 +178,7 @@ export default function BuilderPage() {
                   type="text"
                   value={groomName}
                   onChange={(e) => setGroomName(e.target.value)}
+                  placeholder="Groom's Name (পাত্রের নাম)"
                   className="mt-1 w-full rounded-xl border border-[#D4CFC3] px-3 py-2 text-sm outline-none focus:border-[#0F5C44]"
                 />
               </div>
@@ -198,6 +188,7 @@ export default function BuilderPage() {
                   type="text"
                   value={brideName}
                   onChange={(e) => setBrideName(e.target.value)}
+                  placeholder="Bride's Name (পাত্রীর নাম)"
                   className="mt-1 w-full rounded-xl border border-[#D4CFC3] px-3 py-2 text-sm outline-none focus:border-[#0F5C44]"
                 />
               </div>
@@ -207,6 +198,7 @@ export default function BuilderPage() {
                   type="text"
                   value={eventId}
                   onChange={(e) => setEventId(e.target.value)}
+                  placeholder="e.g. rahim-weds-karima"
                   className="mt-1 w-full rounded-xl border border-[#D4CFC3] px-3 py-2 text-sm outline-none focus:border-[#0F5C44]"
                 />
               </div>
@@ -218,6 +210,7 @@ export default function BuilderPage() {
                   type="text"
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value.toUpperCase())}
+                  placeholder="Optional passcode"
                   className="mt-1 w-full rounded-xl border border-[#D4CFC3] px-3 py-2 text-sm font-bold tracking-widest uppercase outline-none focus:border-[#0F5C44]"
                 />
               </div>
@@ -239,6 +232,7 @@ export default function BuilderPage() {
                   type="text"
                   value={dateDisplay}
                   onChange={(e) => setDateDisplay(e.target.value)}
+                  placeholder="e.g. Friday, 18 December 2026 · 7:00 PM"
                   className="mt-1 w-full rounded-xl border border-[#D4CFC3] px-3 py-2 text-sm outline-none focus:border-[#0F5C44]"
                 />
               </div>
@@ -248,15 +242,17 @@ export default function BuilderPage() {
                   type="text"
                   value={venueName}
                   onChange={(e) => setVenueName(e.target.value)}
+                  placeholder="Venue Name (ভেন্যুর নাম)"
                   className="mt-1 w-full rounded-xl border border-[#D4CFC3] px-3 py-2 text-sm outline-none focus:border-[#0F5C44]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#55635D]">Google Maps Search Query</label>
+                <label className="block text-xs font-bold text-[#55635D]">Google Maps Link or Place Name</label>
                 <input
                   type="text"
                   value={mapsQuery}
                   onChange={(e) => setMapsQuery(e.target.value)}
+                  placeholder="https://maps.google.com/... or Venue Name"
                   className="mt-1 w-full rounded-xl border border-[#D4CFC3] px-3 py-2 text-sm outline-none focus:border-[#0F5C44]"
                 />
               </div>
@@ -266,6 +262,7 @@ export default function BuilderPage() {
                   type="text"
                   value={venueAddress}
                   onChange={(e) => setVenueAddress(e.target.value)}
+                  placeholder="Full Address (ঠিকানা)"
                   className="mt-1 w-full rounded-xl border border-[#D4CFC3] px-3 py-2 text-sm outline-none focus:border-[#0F5C44]"
                 />
               </div>

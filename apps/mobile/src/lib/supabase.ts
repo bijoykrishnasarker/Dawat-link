@@ -12,4 +12,16 @@ const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? 'placeholde
  */
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
+const isNonLocalWeb =
+  typeof window !== 'undefined' &&
+  typeof window.location !== 'undefined' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1';
+
+export const API_BASE_URL = isNonLocalWeb
+  ? window.location.origin
+  : (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000');
+
+export const WEB_SITE_ORIGIN = isNonLocalWeb
+  ? window.location.origin
+  : (process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3005');

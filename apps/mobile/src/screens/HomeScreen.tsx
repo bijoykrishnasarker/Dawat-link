@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { tokens } from '@dawatlink/design-tokens';
 import { DecorativeCardFrame, type FrameVariant } from '../components/DecorativeCardFrame';
 import { m, type AppLocale } from '../lib/i18n';
+import { API_BASE_URL } from '../lib/supabase';
 
 export interface HomeEventItem {
   id: string;
@@ -55,7 +56,7 @@ export function HomeScreen({
   const [apiEvents, setApiEvents] = useState<HomeEventItem[]>([]);
 
   useEffect(() => {
-    const apiBase = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
+    const apiBase = API_BASE_URL;
     fetch(`${apiBase}/api/v1/public/demo-events`)
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {

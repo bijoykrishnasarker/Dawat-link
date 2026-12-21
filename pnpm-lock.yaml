@@ -69,6 +69,9 @@ importers:
 
   apps/guest-web:
     dependencies:
+      '@dawatlink/api':
+        specifier: workspace:*
+        version: link:../api
       '@dawatlink/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
