@@ -19,6 +19,18 @@ import {
   X,
 } from 'lucide-react';
 import { CountdownTimer } from './CountdownTimer';
+import { AnimatedSkyLayer } from './AnimatedSkyLayer';
+import { RoyalLotusExperience } from './RoyalLotusExperience';
+import { BotanicalCurtainExperience } from './BotanicalCurtainExperience';
+import { PearlArchExperience } from './PearlArchExperience';
+import { EverAfterBurgundyExperience } from './EverAfterBurgundyExperience';
+import { RoseGoldMughalExperience } from './RoseGoldMughalExperience';
+import { BanglaIllustratedExperience } from './BanglaIllustratedExperience';
+import { PaperCutGazeboExperience } from './PaperCutGazeboExperience';
+import { CrimsonSatinCurtainExperience } from './CrimsonSatinCurtainExperience';
+import { CrimsonTulipExperience } from './CrimsonTulipExperience';
+import { RoyalCrimsonPalaceExperience } from './RoyalCrimsonPalaceExperience';
+import { SacredHandsTempleExperience } from './SacredHandsTempleExperience';
 import {
   addEventVideo,
   getTemplateById,
@@ -62,6 +74,7 @@ export function InteractivePhonePreview({
   const [locale, setLocale] = useState<'en' | 'bn'>('en');
   const [muted, setMuted] = useState(true);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
+  const [lotusResetTick, setLotusResetTick] = useState(0);
   const [activeTab, setActiveTab] = useState<'invite' | 'videos'>('invite');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
@@ -254,10 +267,84 @@ export function InteractivePhonePreview({
           className="relative flex-1 overflow-y-auto overflow-x-hidden rounded-[40px] scroll-smooth"
           style={{ backgroundColor: template.surfaceBg }}
         >
-          {/* =============================================================== */}
-          {/* LAYER A: COVER STATE (Textured Envelope + Blush Wax Seal)       */}
-          {/* =============================================================== */}
-          {!envelopeOpen ? (
+          {template.id === 'sacred-hands-temple' ? (
+            <SacredHandsTempleExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'royal-crimson-palace' ? (
+            <RoyalCrimsonPalaceExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'crimson-tulip-olive' ? (
+            <CrimsonTulipExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'crimson-satin-curtain' ? (
+            <CrimsonSatinCurtainExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'paper-cut-gazebo' ? (
+            <PaperCutGazeboExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'bangla-illustrated' ? (
+            <BanglaIllustratedExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'rose-gold-mughal' ? (
+            <RoseGoldMughalExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'ever-after-burgundy' ? (
+            <EverAfterBurgundyExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'pearl-arch-linen' ? (
+            <PearlArchExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'botanical-curtain-olive' ? (
+            <BotanicalCurtainExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'royal-lotus-nikkah' ? (
+            <RoyalLotusExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : !envelopeOpen ? (
             <button
               type="button"
               onClick={() => setEnvelopeOpen(true)}
@@ -475,43 +562,44 @@ export function InteractivePhonePreview({
             </div>
           ) : (
             /* =============================================================== */
-            /* LAYER C: FULL INVITATION FLOW (Sky -> Countdown -> Map -> RSVP) */
+            /* LAYER C: FULL INVITATION FLOW (Live Animated Sky across full page) */
             /* =============================================================== */
-            <div className="pb-20" style={{ color: template.inkColor }}>
-              {/* 1. Hero & Couple over Painted Sky/Clouds */}
-              <section
-                className="relative flex min-h-[540px] flex-col items-center justify-center bg-cover bg-center px-6 pt-16 pb-12 text-center"
-                style={{ backgroundImage: `url('${template.heroSkyUrl}')` }}
-              >
-                <div className="relative z-10 w-full rounded-3xl bg-white/30 px-4 py-7 backdrop-blur-[2px]">
-                  <p
-                    className="reveal-seq-1 text-[9.5px] font-bold tracking-[0.22em] uppercase"
-                    style={{ color: primary }}
-                  >
-                    {locale === 'bn'
-                      ? 'পরম করুণাময়ের নামে · সাদর আমন্ত্রণ'
-                      : 'WE JOYFULLY INVITE YOU TO OUR WEDDING'}
-                  </p>
-                  <h1 className="reveal-seq-2 font-display-en mt-4 text-4xl font-bold italic">
-                    {event.groomName}
-                  </h1>
-                  <p
-                    className="reveal-seq-3 my-1 text-lg font-bold"
-                    style={{ color: primary }}
-                  >
-                    &amp;
-                  </p>
-                  <h1 className="reveal-seq-4 font-display-en text-4xl font-bold italic">
-                    {event.brideName}
-                  </h1>
-                  <p className="reveal-seq-4 mt-4 text-xs font-bold opacity-85">
-                    {event.dateDisplay}
-                  </p>
-                  <p className="reveal-seq-4 mt-0.5 text-[11px] font-semibold opacity-75">
-                    {event.venueName}
-                  </p>
-                </div>
-              </section>
+            <div className="relative pb-20" style={{ color: template.inkColor }}>
+              {/* Full-Page Sticky Animated Sky: Drifting Clouds + Flying Flapping Doves + Sparkles */}
+              <AnimatedSkyLayer skyImageUrl={template.heroSkyUrl} />
+
+              <div className="relative z-10">
+                {/* 1. Hero & Couple floating directly over Live Animated Sky */}
+                <section className="relative flex min-h-[590px] flex-col items-center justify-center px-6 pt-16 pb-12 text-center">
+                  <div className="relative z-10 w-full px-2 py-4">
+                    <p
+                      className="reveal-seq-1 text-[10px] font-bold tracking-[0.22em] uppercase drop-shadow-xs"
+                      style={{ color: primary }}
+                    >
+                      {locale === 'bn'
+                        ? 'পরম করুণাময়ের নামে · সাদর আমন্ত্রণ'
+                        : 'WE JOYFULLY INVITE YOU TO OUR WEDDING'}
+                    </p>
+                    <h1 className="reveal-seq-2 font-display-en mt-4 text-5xl font-bold italic drop-shadow-xs">
+                      {event.groomName}
+                    </h1>
+                    <p
+                      className="reveal-seq-3 my-1.5 text-xl font-bold"
+                      style={{ color: primary }}
+                    >
+                      &amp;
+                    </p>
+                    <h1 className="reveal-seq-4 font-display-en text-5xl font-bold italic drop-shadow-xs">
+                      {event.brideName}
+                    </h1>
+                    <p className="reveal-seq-4 mt-5 text-xs font-bold opacity-90">
+                      {event.dateDisplay}
+                    </p>
+                    <p className="reveal-seq-4 mt-1 text-[11px] font-semibold opacity-80">
+                      {event.venueName}
+                    </p>
+                  </div>
+                </section>
 
               {/* 2. Countdown Section */}
               <section className="px-5 py-8 text-center">
@@ -579,62 +667,64 @@ export function InteractivePhonePreview({
                 </div>
               </section>
 
-              {/* 4. Wedding Day Vertical Schedule */}
-              <section className="px-5 py-8 text-center">
+              {/* 4. Wedding Day Vertical Schedule (blended seamlessly on sky) */}
+              <section className="px-6 py-9 text-center">
                 <h2
                   className="font-display-en text-3xl font-bold italic"
                   style={{ color: primary }}
                 >
                   {locale === 'bn' ? 'অনুষ্ঠানসূচি' : 'Wedding Day'}
                 </h2>
-                <div className="mt-5 space-y-3 border-l-2 border-dashed pl-4 text-left" style={{ borderColor: accent }}>
+                <div className="mt-5 space-y-5 border-l border-dashed pl-4 text-left" style={{ borderColor: primary }}>
                   {event.timeline.map((item) => (
-                    <div
-                      key={`${item.time}-${item.title}`}
-                      className="rounded-2xl bg-white/75 p-3 shadow-xs"
-                    >
+                    <div key={`${item.time}-${item.title}`} className="py-0.5">
                       <span
-                        className="text-[10px] font-extrabold tracking-wider uppercase"
+                        className="text-[10px] font-extrabold tracking-[0.18em] uppercase"
                         style={{ color: primary }}
                       >
                         {item.time}
                       </span>
-                      <p className="text-sm font-bold">
+                      <p className="font-display-en mt-0.5 text-lg font-bold italic">
                         {locale === 'bn' ? item.titleBn : item.title}
                       </p>
-                      <p className="text-[11px] opacity-75">{item.note}</p>
+                      <p className="text-[11px] opacity-80">{item.note}</p>
                     </div>
                   ))}
                 </div>
               </section>
 
-              {/* 5. Our Love Story Milestone Cards */}
-              <section className="mx-3 rounded-3xl bg-white/70 px-4 py-7 text-center shadow-xs">
+              {/* 5. Our Love Story (seamless editorial typography directly over sky) */}
+              <section className="px-6 py-8 text-center">
                 <h2
                   className="font-display-en text-3xl font-bold italic"
                   style={{ color: primary }}
                 >
                   {locale === 'bn' ? 'আমাদের গল্প' : 'Our Love Story'}
                 </h2>
-                <p className="mt-0.5 text-[9.5px] font-bold tracking-[0.2em] uppercase opacity-65">
+                <p className="mt-0.5 text-[9.5px] font-bold tracking-[0.22em] uppercase opacity-75">
                   {locale === 'bn' ? 'যেভাবে সব শুরু হয়েছিল' : 'HOW IT ALL BEGAN'}
                 </p>
-                <div className="mt-4 space-y-3 text-left">
-                  {event.loveStory.map((m) => (
+                <div className="mt-6 space-y-6 text-left">
+                  {event.loveStory.map((m, i) => (
                     <div
                       key={m.title}
-                      className="rounded-2xl border border-black/5 bg-white/90 p-3.5"
+                      className={`border-b border-dashed border-black/15 pb-5 last:border-b-0 ${
+                        i % 2 === 1 ? 'text-right' : 'text-left'
+                      }`}
                     >
                       <span
-                        className="text-[10px] font-bold uppercase"
+                        className="text-[10px] font-bold tracking-[0.16em] uppercase"
                         style={{ color: primary }}
                       >
                         {m.date}
                       </span>
-                      <h4 className="font-display-en text-lg font-bold italic">
+                      <h4
+                        className="font-display-en mt-0.5 text-xl font-bold italic"
+                        style={{ color: primary }}
+                      >
                         {locale === 'bn' ? m.titleBn : m.title}
                       </h4>
-                      <p className="mt-0.5 text-[11px] leading-relaxed opacity-80">
+                      <p className="mt-1 text-[11.5px] leading-relaxed opacity-85">
                         {m.description}
                       </p>
                     </div>
@@ -642,26 +732,23 @@ export function InteractivePhonePreview({
                 </div>
               </section>
 
-              {/* 6. Q&A Accordions */}
-              <section className="px-4 py-7">
+              {/* 6. Q&A Accordions (soft glass blend) */}
+              <section className="px-5 py-7">
                 <h2
                   className="font-display-en text-center text-2xl font-bold italic"
                   style={{ color: primary }}
                 >
                   {locale === 'bn' ? 'প্রশ্ন ও উত্তর (Q&A)' : 'Questions & Answers'}
                 </h2>
-                <div className="mt-3 space-y-2">
+                <div className="mt-4 divide-y divide-black/10 border-t border-b border-black/10">
                   {event.faqs.map((faq, idx) => {
                     const isOpen = openFaqIdx === idx;
                     return (
-                      <div
-                        key={faq.q}
-                        className="overflow-hidden rounded-2xl border border-black/10 bg-white/80"
-                      >
+                      <div key={faq.q}>
                         <button
                           type="button"
                           onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                          className="flex w-full items-center justify-between px-3.5 py-3 text-left text-xs font-bold"
+                          className="flex w-full items-center justify-between py-3 text-left text-xs font-bold"
                         >
                           <span>{locale === 'bn' ? faq.qBn : faq.q}</span>
                           <ChevronDown
@@ -669,7 +756,7 @@ export function InteractivePhonePreview({
                           />
                         </button>
                         {isOpen && (
-                          <div className="border-t border-black/5 px-3.5 py-2.5 text-[11px] opacity-80">
+                          <div className="pb-3 text-[11.5px] leading-relaxed opacity-85">
                             {locale === 'bn' ? faq.aBn : faq.a}
                           </div>
                         )}
@@ -679,65 +766,8 @@ export function InteractivePhonePreview({
                 </div>
               </section>
 
-              {/* 6.5. Event Videos Showcase (All videos on the same single page) */}
-              <section className="mx-3 mb-6 rounded-3xl bg-white/80 px-4 py-6 shadow-xs">
-                <div className="mb-3 flex items-center justify-between">
-                  <div>
-                    <h2
-                      className="font-display-en text-2xl font-bold italic"
-                      style={{ color: primary }}
-                    >
-                      {locale === 'bn' ? 'ইভেন্ট ভিডিও' : 'Event Videos'}
-                    </h2>
-                    <p className="text-[10px] font-semibold opacity-70">
-                      {videos.length} {videos.length === 1 ? 'Video' : 'Videos'} on this invitation
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('videos');
-                      setShowUpload(true);
-                    }}
-                    className="flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-bold text-white"
-                    style={{ backgroundColor: primary }}
-                  >
-                    <Plus className="h-3 w-3" />
-                    Add Video
-                  </button>
-                </div>
-
-                {videos.length > 0 ? (
-                  <div className="space-y-3">
-                    {videos.map((v) => (
-                      <div
-                        key={v.id}
-                        className="overflow-hidden rounded-2xl border border-black/10 bg-black"
-                      >
-                        <video
-                          src={v.videoUrl}
-                          poster={v.posterUrl}
-                          controls
-                          playsInline
-                          muted={muted}
-                          className="h-52 w-full object-cover"
-                        />
-                        <div className="bg-white/95 px-3 py-2 text-left">
-                          <p className="text-xs font-bold">{v.guestName}</p>
-                          <p className="text-[11px] opacity-75">{v.caption}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="rounded-xl bg-black/5 py-4 text-center text-xs opacity-70">
-                    No videos added yet. Tap &quot;+ Add Video&quot; above.
-                  </p>
-                )}
-              </section>
-
-              {/* 7. Minimalist Underline RSVP Form (matching video) */}
-              <section className="mx-3 rounded-3xl bg-white/80 px-5 py-7 shadow-xs">
+              {/* 7. Minimalist Underline RSVP Form (blended seamlessly into sky) */}
+              <section className="px-6 py-8">
                 <h2
                   className="font-display-en text-center text-3xl font-bold italic"
                   style={{ color: primary }}
@@ -862,11 +892,12 @@ export function InteractivePhonePreview({
                   </form>
                 )}
               </section>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Bottom Safari-Style Translucent Navigation & Tab Bar */}
+        {/* Bottom Safari-Style Translucent URL Bar */}
         <div className="z-30 flex items-center justify-between gap-2 border-t border-white/15 bg-[#1C1B22]/90 px-3.5 py-2.5 text-white backdrop-blur-md">
           <button
             type="button"
@@ -874,45 +905,19 @@ export function InteractivePhonePreview({
             onClick={() => {
               setEnvelopeOpen(false);
               setActiveTab('invite');
+              setLotusResetTick((t) => t + 1);
             }}
             className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
 
-          {/* Center Safari URL Pill / Tab Switcher */}
-          <div className="flex flex-1 items-center justify-center gap-1 rounded-full bg-white/10 p-0.5 text-[10px] font-bold">
-            <button
-              type="button"
-              onClick={() => {
-                setEnvelopeOpen(true);
-                setActiveTab('invite');
-              }}
-              className={`flex flex-1 items-center justify-center gap-1 rounded-full py-1 transition ${
-                activeTab === 'invite' ? 'bg-white text-[#18181B]' : 'text-white/75'
-              }`}
-            >
-              <MailOpen className="h-3 w-3" />
-              Invite
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setEnvelopeOpen(true);
-                setActiveTab('videos');
-              }}
-              className={`flex flex-1 items-center justify-center gap-1 rounded-full py-1 transition ${
-                activeTab === 'videos' ? 'bg-white text-[#18181B]' : 'text-white/75'
-              }`}
-            >
-              <Film className="h-3 w-3" />
-              Videos ({videos.length})
-            </button>
+          {/* Clean Center Safari URL Pill */}
+          <div className="flex flex-1 items-center justify-center rounded-full bg-white/12 px-3 py-1.5 text-[10.5px] font-semibold text-white/90">
+            <span className="truncate">dawat.link/e/{event.id}</span>
           </div>
 
-          <span className="max-w-[78px] truncate text-[9.5px] font-medium text-white/55">
-            dawat.link
-          </span>
+          <div className="w-7" />
         </div>
       </div>
     </div>

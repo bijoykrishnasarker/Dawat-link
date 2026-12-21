@@ -45,6 +45,7 @@ export default function BuilderPage() {
   const [groomName, setGroomName] = useState('Rafiul');
   const [brideName, setBrideName] = useState('Nusrat');
   const [eventTitle, setEventTitle] = useState('Wedding Celebration');
+  const [religiousHeader, setReligiousHeader] = useState('');
   const [dateDisplay, setDateDisplay] = useState('Friday, 18 December 2026 · 7:00 PM');
   const [dateIso, setDateIso] = useState('2026-12-18T19:00:00+06:00');
   const [venueName, setVenueName] = useState('Radisson Blu Water Garden');
@@ -63,6 +64,7 @@ export default function BuilderPage() {
     setGroomName(existing.groomName);
     setBrideName(existing.brideName);
     setEventTitle(existing.eventTitle);
+    setReligiousHeader(existing.religiousHeader || '');
     setDateDisplay(existing.dateDisplay);
     setDateIso(existing.dateIso);
     setVenueName(existing.venueName);
@@ -84,6 +86,7 @@ export default function BuilderPage() {
     brideName: brideName.trim() || 'Bride',
     eventTitle: eventTitle.trim() || 'Wedding Celebration',
     eventTitleBn: 'শুভ বিবাহ ও সংবর্ধনা',
+    religiousHeader: religiousHeader.trim() || undefined,
     dateIso,
     dateDisplay,
     venueName: venueName.trim() || 'Dhaka Venue',
@@ -216,6 +219,18 @@ export default function BuilderPage() {
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value.toUpperCase())}
                   className="mt-1 w-full rounded-xl border border-[#D4CFC3] px-3 py-2 text-sm font-bold tracking-widest uppercase outline-none focus:border-[#0F5C44]"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-[#55635D]">
+                  Blessing / Religious Header (Optional — leave blank if not needed)
+                </label>
+                <input
+                  type="text"
+                  value={religiousHeader}
+                  onChange={(e) => setReligiousHeader(e.target.value)}
+                  placeholder="Optional (e.g. বিসমিল্লাহির রাহমানির রাহিম or ॐ)"
+                  className="mt-1 w-full rounded-xl border border-[#D4CFC3] px-3 py-2 text-sm outline-none focus:border-[#0F5C44]"
                 />
               </div>
               <div className="sm:col-span-2">

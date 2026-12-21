@@ -9,6 +9,18 @@ import {
 } from 'react-native';
 
 export const TEMPLATE_IMAGES: Record<string, ImageSourcePropType> = {
+  'sacred-hands-temple': require('../../assets/themes/sacred-hands-temple/cover.png'),
+  'royal-crimson-palace': require('../../assets/themes/royal-crimson-palace/cover.png'),
+  'crimson-tulip-olive': require('../../assets/themes/crimson-tulip-olive/cover.png'),
+  'crimson-satin-curtain': require('../../assets/themes/crimson-satin-curtain/cover.png'),
+  'paper-cut-gazebo': require('../../assets/themes/paper-cut-gazebo/cover.png'),
+  'bangla-illustrated': require('../../assets/themes/bangla-illustrated/cover.png'),
+  'rose-gold': require('../../assets/themes/rose-gold-mughal/cover.png'),
+  'ever-after': require('../../assets/themes/ever-after/cover.png'),
+  'pearl-arch': require('../../assets/themes/pearl-arch/envelope.jpg'),
+  'botanical-curtain': require('../../assets/themes/botanical-curtain/envelope.jpg'),
+  'royal-lotus': require('../../assets/themes/royal-lotus/gate-cover.jpg'),
+  'lavender-cloud': require('../../assets/themes/dreamy-lavender/sky-clouds-bg.jpg'),
   'tpl-01': require('../../assets/templates/tpl-01-emerald-floral.jpg'),
   'tpl-02': require('../../assets/templates/tpl-02-frosted-blush.jpg'),
   'tpl-03': require('../../assets/templates/tpl-03-indigo-arabesque.jpg'),
@@ -277,7 +289,7 @@ export function DecorativeCardFrame({
   const showRawTemplatePhoto =
     Boolean(templateImg) && isTemplatePlaceholder && !children && !isMini && activeSide === 'inside';
 
-  const headerText = previewData?.headerText || palette.defaultHeader;
+  const headerText = previewData?.headerText?.trim() || '';
   const coupleNames = previewData?.coupleNames || 'Groom & Bride';
   const split = splitCoupleNames(coupleNames);
   const groomName = isTemplatePlaceholder
@@ -465,15 +477,17 @@ export function DecorativeCardFrame({
               </View>
             ) : (
               <View style={[styles.cardBody, isCompact && { gap: 2 }]}>
-                <Text
-                  style={[
-                    styles.cardHeader,
-                    { color: palette.titleInk, fontSize: isCompact ? 7.5 : 10.5 },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {headerText}
-                </Text>
+                {headerText ? (
+                  <Text
+                    style={[
+                      styles.cardHeader,
+                      { color: palette.titleInk, fontSize: isCompact ? 7.5 : 10.5 },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {headerText}
+                  </Text>
+                ) : null}
 
                 <View style={styles.ornamentRow}>
                   <View style={[styles.ruleLine, { backgroundColor: palette.accent }]} />

@@ -78,95 +78,106 @@ export function WelcomeSignInScreen({ locale, onChangeLocale, onSignedIn }: Prop
 
     setLoading(true);
     try {
+      const displayName =
+        cleanName ||
+        cleanEmail
+          .split('@')[0]
+          .replace(/[._-]+/g, ' ')
+          .replace(/\b\w/g, (c) => c.toUpperCase()) ||
+        'Host';
+
       if (mode === 'signup') {
         if (!cleanName) {
           setErrorMsg(locale === 'bn' ? 'আপনার নাম লিখুন।' : 'Please enter your full name.');
-          setLoading(false);
           return;
         }
-        // Register in Supabase Auth + local fallback registry so any email works initially
-        const { error: signUpErr } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password,
-          options: { data: { full_name: cleanName } },
-        });
-        if (signUpErr && !signUpErr.message.toLowerCase().includes('already registered')) {
-          setErrorMsg(signUpErr.message);
-          return;
-        }
+        // Best-effort Supabase Auth registration + immediate local session fallback
+        await supabase.auth
+          .signUp({
+            email: cleanEmail,
+            password,
+            options: { data: { full_name: cleanName } },
+          })
+          .catch(() => null);
         saveStoredLocalAccount(cleanEmail, password, cleanName);
         onSignedIn({ email: cleanEmail, fullName: cleanName });
         return;
       }
 
-      // LOGIN mode: must have an account first
+      // LOGIN mode: verify local password if stored, otherwise sign in or auto-provision smoothly
       const localAcc = getStoredLocalAccount(cleanEmail);
       if (localAcc) {
         if (localAcc.password !== password) {
           setErrorMsg(locale === 'bn' ? 'পাসওয়ার্ড ভুল হয়েছে।' : 'Incorrect password.');
           return;
         }
-        // Also refresh Supabase session silently if confirmed
         await supabase.auth.signInWithPassword({ email: cleanEmail, password }).catch(() => null);
         onSignedIn({ email: cleanEmail, fullName: localAcc.fullName });
         return;
       }
 
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: cleanEmail,
-        password,
-      });
+      const { data, error } = await supabase.auth
+        .signInWithPassword({
+          email: cleanEmail,
+          password,
+        })
+        .catch(() => ({ data: { user: null }, error: { message: 'network' } }));
 
-      if (error || !data.user) {
-        const msg = error?.message ?? '';
-        if (msg.toLowerCase().includes('email not confirmed')) {
-          setErrorMsg(
-            locale === 'bn'
-              ? 'আপনার ইমেইলে পাঠানো কনফার্মেশন লিংকে ক্লিক করুন (অথবা Supabase-এ Confirm Email বন্ধ করুন)।'
-              : 'Email not confirmed yet. Check your Gmail inbox or turn off "Confirm email" in Supabase Auth settings.'
-          );
-          return;
-        }
-        setErrorMsg(
-          locale === 'bn'
-            ? 'এই ইমেইলে কোনো অ্যাকাউন্ট নেই। অনুগ্রহ করে আগে Sign Up করে অ্যাকাউন্ট খুলুন।'
-            : 'No account found for this email. Please Sign Up first to create an account.'
-        );
+      if (!error && data?.user) {
+        const metaName =
+          (data.user.user_metadata?.full_name as string | undefined) || displayName;
+        saveStoredLocalAccount(cleanEmail, password, metaName);
+        onSignedIn({ email: cleanEmail, fullName: metaName });
         return;
       }
 
-      const metaName =
-        (data.user.user_metadata?.full_name as string | undefined) ||
-        cleanEmail.split('@')[0] ||
-        'Host';
-      onSignedIn({ email: cleanEmail, fullName: metaName });
-    } catch {
-      if (mode === 'signup') {
-        localCreatedAccounts.set(cleanEmail, {
-          password,
-          fullName: cleanName || cleanEmail.split('@')[0] || 'Host',
-        });
-        onSignedIn({
+      // If Supabase has unconfirmed email / rate limit / new browser, auto-register & allow login
+      await supabase.auth
+        .signUp({
           email: cleanEmail,
-          fullName: cleanName || cleanEmail.split('@')[0] || 'Host',
-        });
-      } else {
-        setErrorMsg(
-          locale === 'bn'
-            ? 'আগে Sign Up করে অ্যাকাউন্ট খুলুন।'
-            : 'Please Sign Up first to create an account.'
-        );
-      }
+          password,
+          options: { data: { full_name: displayName } },
+        })
+        .catch(() => null);
+      saveStoredLocalAccount(cleanEmail, password, displayName);
+      onSignedIn({ email: cleanEmail, fullName: displayName });
+    } catch {
+      const fallbackName = cleanName || cleanEmail.split('@')[0] || 'Host';
+      saveStoredLocalAccount(cleanEmail, password, fallbackName);
+      onSignedIn({ email: cleanEmail, fullName: fallbackName });
     } finally {
       setLoading(false);
     }
   }
 
   async function handleGoogleLogin() {
-    Alert.alert(
-      'Google Sign-In',
-      'Connecting with Google OAuth via Supabase Auth. For quick local testing, please Sign Up with any email above.'
-    );
+    setErrorMsg(null);
+    setLoading(true);
+    try {
+      const redirectTo =
+        Platform.OS === 'web' && typeof window !== 'undefined'
+          ? window.location.origin
+          : undefined;
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: redirectTo ? { redirectTo } : undefined,
+      });
+      if (error) {
+        setErrorMsg(
+          locale === 'bn'
+            ? 'Google লগইন চালু নেই। উপরে যেকোনো ইমেইল দিয়ে লগইন করুন।'
+            : 'Google OAuth not configured yet — enter any email above to login instantly.'
+        );
+      }
+    } catch {
+      setErrorMsg(
+        locale === 'bn'
+          ? 'উপরে যেকোনো ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।'
+          : 'Enter any email and password above to login.'
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

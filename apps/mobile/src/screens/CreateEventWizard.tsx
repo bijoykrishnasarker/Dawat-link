@@ -86,23 +86,120 @@ const CEREMONIES_BY_CATEGORY: Record<
 const TEMPLATE_CARDS: Array<{
   id: string;
   templateId?: string;
+  animKey: AnimationStyleKey;
   title: string;
   subtitle: string;
   tier: 'Free' | 'Premium';
   variant: FrameVariant;
 }> = [
-  { id: 'emerald-floral', templateId: 'tpl-01', title: 'Emerald & Rose Floral', subtitle: 'Nikah · Reception', tier: 'Free', variant: 'emerald' },
-  { id: 'frosted-blush', templateId: 'tpl-02', title: 'Frosted Acrylic Blush', subtitle: 'Modern Ribbon', tier: 'Premium', variant: 'blush' },
-  { id: 'royal-indigo', templateId: 'tpl-03', title: 'Royal Indigo Arabesque', subtitle: 'Mughal Foil Border', tier: 'Premium', variant: 'indigo' },
-  { id: 'palace-botanical', templateId: 'tpl-04', title: 'Palace Botanical Gold', subtitle: 'Heritage Crest', tier: 'Premium', variant: 'botanical' },
-  { id: 'midnight-navy', templateId: 'tpl-05', title: 'Midnight Navy & Gold', subtitle: 'Royal Reception', tier: 'Premium', variant: 'midnight' },
-  { id: 'powder-floral', templateId: 'tpl-06', title: 'Powder Blue & Silver', subtitle: 'Floral Envelope', tier: 'Premium', variant: 'powder' },
-  { id: 'meadow-wreath', templateId: 'tpl-07', title: 'Meadow Wildflower Wreath', subtitle: 'Garden Reception', tier: 'Free', variant: 'botanical' },
-  { id: 'sage-roses', templateId: 'tpl-08', title: 'Sage & Ivory Roses', subtitle: 'Gold Foil Script', tier: 'Premium', variant: 'blush' },
-  { id: 'pastel-arch', templateId: 'tpl-09', title: 'Pastel Mughal Arch', subtitle: 'Mint & Peach Floral', tier: 'Premium', variant: 'emerald' },
-  { id: 'olive-envelope', templateId: 'tpl-10', title: 'Olive Botanical Envelope', subtitle: 'Aqeeqah · Biye', tier: 'Free', variant: 'blush' },
-  { id: 'marigold', title: 'Marigold Alpana', subtitle: 'Gaye Holud', tier: 'Free', variant: 'marigold' },
-  { id: 'crimson', title: 'Crimson Jamdani Gold', subtitle: 'Walima · Reception', tier: 'Premium', variant: 'crimson' },
+  {
+    id: 'sacred-hands-temple',
+    templateId: 'sacred-hands-temple',
+    animKey: 'sacred_hands_temple',
+    title: 'Sacred Hands & Temple Parchment 🕉️',
+    subtitle: 'Divine Hands Joining · Om & Trishul · Parchment',
+    tier: 'Premium',
+    variant: 'marigold',
+  },
+  {
+    id: 'royal-crimson-palace',
+    templateId: 'royal-crimson-palace',
+    animKey: 'royal_crimson_palace',
+    title: 'Royal Crimson Palace & Scratch Reveal 👑',
+    subtitle: 'Palace Curtains · Scratch Card · Calendar',
+    tier: 'Premium',
+    variant: 'crimson',
+  },
+  {
+    id: 'crimson-tulip-olive',
+    templateId: 'crimson-tulip-olive',
+    animKey: 'crimson_tulip_olive',
+    title: 'Crimson Tulip & Olive Envelope 🌷',
+    subtitle: 'Olive Embroidered Envelope · Watercolor Tulips',
+    tier: 'Premium',
+    variant: 'botanical',
+  },
+  {
+    id: 'crimson-satin-curtain',
+    templateId: 'crimson-satin-curtain',
+    animKey: 'crimson_satin_curtain',
+    title: 'Crimson Satin Curtain & Ivory Arch 🎭',
+    subtitle: 'Parting Satin Curtains · Diamond Crest · Arch',
+    tier: 'Premium',
+    variant: 'crimson',
+  },
+  {
+    id: 'paper-cut-gazebo',
+    templateId: 'paper-cut-gazebo',
+    animKey: 'paper_cut_gazebo',
+    title: 'Paper-Cut Gazebo & Slate Bows 🏛️',
+    subtitle: '3D Layered Arch · Ivory Gazebo · Slate Bows',
+    tier: 'Premium',
+    variant: 'powder',
+  },
+  {
+    id: 'bangla-illustrated',
+    templateId: 'bangla-illustrated',
+    animKey: 'bangla_illustrated',
+    title: 'Bangla Illustrated & Wax Seal 🇧🇩',
+    subtitle: 'একটা দাওয়াত আছে · ক্রিমি খাম ও হার্টবিট লাইন',
+    tier: 'Free',
+    variant: 'crimson',
+  },
+  {
+    id: 'rose-gold-mughal',
+    templateId: 'rose-gold',
+    animKey: 'rose_gold',
+    title: 'Rose Gold Mughal Tassel 🎀',
+    subtitle: 'Dusty-Pink Pocketfold · Hanging Tassels',
+    tier: 'Premium',
+    variant: 'blush',
+  },
+  {
+    id: 'ever-after-burgundy',
+    templateId: 'ever-after',
+    animKey: 'ever_after',
+    title: 'Ever After Burgundy & Gold 🍷',
+    subtitle: 'Maroon Velvet Pocketfold · Gold Arch',
+    tier: 'Premium',
+    variant: 'crimson',
+  },
+  {
+    id: 'pearl-arch-linen',
+    templateId: 'pearl-arch',
+    animKey: 'pearl_arch',
+    title: 'Pearl Arch & Floral Linen 🦪',
+    subtitle: 'Embroidered Pearl Envelope · Blush Elephants',
+    tier: 'Premium',
+    variant: 'crimson',
+  },
+  {
+    id: 'botanical-curtain-olive',
+    templateId: 'botanical-curtain',
+    animKey: 'botanical_curtain',
+    title: 'Botanical Curtain & Olive Seal 🌿',
+    subtitle: 'Blush Envelope · Chandelier · Olive Arch',
+    tier: 'Premium',
+    variant: 'botanical',
+  },
+  {
+    id: 'royal-lotus-nikkah',
+    templateId: 'royal-lotus',
+    animKey: 'royal_lotus',
+    title: 'Royal Lotus Nikkah 🪷',
+    subtitle: 'Scalloped Gate · Silk Ribbon · Animated',
+    tier: 'Premium',
+    variant: 'blush',
+  },
+  {
+    id: 'lavender-cloud',
+    templateId: 'lavender-cloud',
+    animKey: 'dreamy_lavender',
+    title: 'Lavender Cloud & Wax Seal ☁️',
+    subtitle: 'Painted Sky · Flying Birds · Animated',
+    tier: 'Premium',
+    variant: 'indigo',
+  },
 ];
 
 function slugifyTitle(raw: string): string {
@@ -133,9 +230,9 @@ export function CreateEventWizard({
   // Step 2: Template / Design
   const [designSource, setDesignSource] = useState<'template' | 'ai_custom' | 'uploaded_own'>('template');
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(initialVariant);
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string | undefined>('tpl-01');
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | undefined>('royal-lotus');
   const [previewSide, setPreviewSide] = useState<'cover' | 'inside'>('inside');
-  const [animStyle, setAnimStyle] = useState<AnimationStyleKey>('dreamy_lavender');
+  const [animStyle, setAnimStyle] = useState<AnimationStyleKey>('royal_lotus');
   const [showAnimPreview, setShowAnimPreview] = useState(false);
   const [hideCardTextOverlay, setHideCardTextOverlay] = useState(false);
 
@@ -155,6 +252,7 @@ export function CreateEventWizard({
 
   const [honoreeEn, setHonoreeEn] = useState('');
   const [honoreeBn, setHonoreeBn] = useState('');
+  const [religiousHeader, setReligiousHeader] = useState('');
   const [titleEn, setTitleEn] = useState('');
   const [titleBn, setTitleBn] = useState('');
   const [parentsEn, setParentsEn] = useState('');
@@ -427,6 +525,7 @@ export function CreateEventWizard({
                         onPress={() => {
                           setSelectedVariant(tpl.variant);
                           setSelectedTemplateId(tpl.templateId);
+                          setAnimStyle(tpl.animKey);
                         }}
                         style={[styles.tplGridItem, isSelected && styles.tplGridItemActive]}
                       >
@@ -473,7 +572,29 @@ export function CreateEventWizard({
                     {ANIMATION_STYLES.map((st) => {
                       const active = animStyle === st.id;
                       const previewImg =
-                        st.id === 'dreamy_lavender'
+                        st.id === 'sacred_hands_temple'
+                          ? require('../../assets/themes/sacred-hands-temple/cover.png')
+                          : st.id === 'royal_crimson_palace'
+                          ? require('../../assets/themes/royal-crimson-palace/cover.png')
+                          : st.id === 'crimson_tulip_olive'
+                          ? require('../../assets/themes/crimson-tulip-olive/cover.png')
+                          : st.id === 'crimson_satin_curtain'
+                          ? require('../../assets/themes/crimson-satin-curtain/cover.png')
+                          : st.id === 'paper_cut_gazebo'
+                          ? require('../../assets/themes/paper-cut-gazebo/cover.png')
+                          : st.id === 'bangla_illustrated'
+                          ? require('../../assets/themes/bangla-illustrated/cover.png')
+                          : st.id === 'rose_gold'
+                          ? require('../../assets/themes/rose-gold-mughal/cover.png')
+                          : st.id === 'ever_after'
+                          ? require('../../assets/themes/ever-after/cover.png')
+                          : st.id === 'pearl_arch'
+                          ? require('../../assets/themes/pearl-arch/envelope.jpg')
+                          : st.id === 'botanical_curtain'
+                          ? require('../../assets/themes/botanical-curtain/envelope.jpg')
+                          : st.id === 'royal_lotus'
+                          ? require('../../assets/themes/royal-lotus/gate-cover.jpg')
+                          : st.id === 'dreamy_lavender'
                           ? require('../../assets/themes/dreamy-lavender/sky-clouds-bg.jpg')
                           : st.id === 'royal_emerald'
                           ? require('../../assets/templates/tpl-01-emerald-floral.jpg')
@@ -791,6 +912,16 @@ export function CreateEventWizard({
                 </View>
               </View>
 
+              <Text style={styles.inputLabel}>
+                Blessing / Religious Header (Optional — blank by default)
+              </Text>
+              <TextInput
+                value={religiousHeader}
+                onChangeText={setReligiousHeader}
+                placeholder="e.g. বিসমিল্লাহির রাহমানির রাহিম or ॐ (optional)"
+                style={styles.input}
+              />
+
               <Text style={styles.inputLabel}>Venue &amp; Address</Text>
               <TextInput value={venueStr} onChangeText={setVenueStr} style={styles.input} />
 
@@ -919,10 +1050,7 @@ export function CreateEventWizard({
                 cardSide={previewSide}
                 allowFlip
                 previewData={{
-                  headerText:
-                    editLang === 'bn'
-                      ? 'বিসমিল্লাহির রাহমানির রাহিম'
-                      : 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                  headerText: religiousHeader.trim() || undefined,
                   coupleNames:
                     (editLang === 'bn' ? combinedNamesBn : combinedNamesEn) ||
                     combinedNamesEn ||
@@ -1121,7 +1249,31 @@ export function CreateEventWizard({
                   // ignore if offline
                 }
 
-                const previewUrl = `http://localhost:3005/i/${cleanSlug}`;
+                const tplQuery =
+                  animStyle === 'sacred_hands_temple'
+                    ? '?tpl=sacred-hands-temple'
+                    : animStyle === 'royal_crimson_palace'
+                    ? '?tpl=royal-crimson-palace'
+                    : animStyle === 'crimson_tulip_olive'
+                    ? '?tpl=crimson-tulip-olive'
+                    : animStyle === 'crimson_satin_curtain'
+                    ? '?tpl=crimson-satin-curtain'
+                    : animStyle === 'paper_cut_gazebo'
+                    ? '?tpl=paper-cut-gazebo'
+                    : animStyle === 'bangla_illustrated'
+                    ? '?tpl=bangla-illustrated'
+                    : animStyle === 'rose_gold'
+                    ? '?tpl=rose-gold-mughal'
+                    : animStyle === 'ever_after'
+                    ? '?tpl=ever-after-burgundy'
+                    : animStyle === 'pearl_arch'
+                    ? '?tpl=pearl-arch-linen'
+                    : animStyle === 'botanical_curtain'
+                    ? '?tpl=botanical-curtain-olive'
+                    : animStyle === 'royal_lotus'
+                    ? '?tpl=royal-lotus-nikkah'
+                    : '?tpl=lavender-cloud';
+                const previewUrl = `http://localhost:3005/e/${cleanSlug}${tplQuery}`;
                 if (Platform.OS === 'web' && typeof window !== 'undefined') {
                   window.open(previewUrl, '_blank', 'noopener,noreferrer');
                 } else {

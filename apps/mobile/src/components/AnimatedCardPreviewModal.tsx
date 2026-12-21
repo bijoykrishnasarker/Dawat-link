@@ -12,8 +12,33 @@ import {
 
 const DREAMY_ENVELOPE_IMG = require('../../assets/themes/dreamy-lavender/envelope-bg.jpg');
 const DREAMY_SKY_IMG = require('../../assets/themes/dreamy-lavender/sky-clouds-bg.jpg');
+const LOTUS_GATE_IMG = require('../../assets/themes/royal-lotus/gate-cover.jpg');
+const LOTUS_DETAILS_IMG = require('../../assets/themes/royal-lotus/scene4-details.jpg');
+const CURTAIN_ENV_IMG = require('../../assets/themes/botanical-curtain/envelope.jpg');
+const CURTAIN_HERO_IMG = require('../../assets/themes/botanical-curtain/hero-curtain.jpg');
+const PEARL_ENV_IMG = require('../../assets/themes/pearl-arch/envelope.jpg');
+const PEARL_HERO_IMG = require('../../assets/themes/pearl-arch/hero-arch.jpg');
+const EVER_AFTER_COVER_IMG = require('../../assets/themes/ever-after/cover.png');
+const ROSE_GOLD_COVER_IMG = require('../../assets/themes/rose-gold-mughal/cover.png');
+const BANGLA_COVER_IMG = require('../../assets/themes/bangla-illustrated/cover.png');
+const GAZEBO_COVER_IMG = require('../../assets/themes/paper-cut-gazebo/cover.png');
+const CRIMSON_CURTAIN_COVER_IMG = require('../../assets/themes/crimson-satin-curtain/cover.png');
+const CRIMSON_TULIP_COVER_IMG = require('../../assets/themes/crimson-tulip-olive/cover.png');
+const ROYAL_PALACE_COVER_IMG = require('../../assets/themes/royal-crimson-palace/cover.png');
+const SACRED_HANDS_COVER_IMG = require('../../assets/themes/sacred-hands-temple/cover.png');
 
 export type AnimationStyleKey =
+  | 'sacred_hands_temple'
+  | 'royal_crimson_palace'
+  | 'crimson_tulip_olive'
+  | 'crimson_satin_curtain'
+  | 'paper_cut_gazebo'
+  | 'bangla_illustrated'
+  | 'rose_gold'
+  | 'ever_after'
+  | 'pearl_arch'
+  | 'botanical_curtain'
+  | 'royal_lotus'
   | 'dreamy_lavender'
   | 'royal_emerald'
   | 'marigold_holud'
@@ -34,6 +59,160 @@ export const ANIMATION_STYLES: Array<{
   particle: string;
 }> = [
   {
+    id: 'sacred_hands_temple',
+    label: 'Sacred Hands & Temple Parchment 🕉️',
+    desc: 'Divine hands joining, Om & Trishul on antique sandalwood parchment',
+    envBg: '#E7D4B6',
+    flapBg: '#D9C09A',
+    sealBg: '#6E1420',
+    sealInk: '#F4E9D6',
+    skyTop: '#F2E6D2',
+    skyBottom: '#D9C09A',
+    ink: '#4A2C1D',
+    accent: '#6E1420',
+    particle: '🪷',
+  },
+  {
+    id: 'royal_crimson_palace',
+    label: 'Royal Crimson Palace & Scratch Reveal 👑',
+    desc: 'Palace curtains, interactive scratch-to-reveal & monthly calendar',
+    envBg: '#42050B',
+    flapBg: '#6B0B14',
+    sealBg: '#E8C574',
+    sealInk: '#4A050C',
+    skyTop: '#7A0D18',
+    skyBottom: '#42050B',
+    ink: '#FAF0E1',
+    accent: '#E8C574',
+    particle: '✦',
+  },
+  {
+    id: 'crimson_tulip_olive',
+    label: 'Crimson Tulip & Olive Envelope 🌷',
+    desc: 'Olive embroidered envelope, watercolor tulips & taper candles',
+    envBg: '#98A776',
+    flapBg: '#839362',
+    sealBg: '#4F5E34',
+    sealInk: '#F7F9F1',
+    skyTop: '#FCF8F4',
+    skyBottom: '#F3EEE4',
+    ink: '#4B3A40',
+    accent: '#8B2645',
+    particle: '🌷',
+  },
+  {
+    id: 'crimson_satin_curtain',
+    label: 'Crimson Satin Curtain & Ivory Arch 🎭',
+    desc: 'Parting crimson satin curtains, diamond crest & ivory arch',
+    envBg: '#4B0516',
+    flapBg: '#6B0C23',
+    sealBg: '#FAF3E9',
+    sealInk: '#6B0C23',
+    skyTop: '#FAF3E9',
+    skyBottom: '#EFE2D2',
+    ink: '#6B0C23',
+    accent: '#D6AE68',
+    particle: '🌹',
+  },
+  {
+    id: 'paper_cut_gazebo',
+    label: 'Paper-Cut Gazebo & Slate Bows 🏛️',
+    desc: '3D layered paper-cut arch, ivory gazebo & slate satin bows',
+    envBg: '#E5D7C9',
+    flapBg: '#EFE5DA',
+    sealBg: '#5A6F88',
+    sealInk: '#FAF5EE',
+    skyTop: '#EFE5DA',
+    skyBottom: '#E5D7C9',
+    ink: '#4B382D',
+    accent: '#9D674B',
+    particle: '✦',
+  },
+  {
+    id: 'bangla_illustrated',
+    label: 'Bangla Illustrated & Wax Seal 🇧🇩',
+    desc: 'একটা দাওয়াত আছে · ক্রিমি খাম, ওয়াক্স সিল ও হার্টবিট লাইন',
+    envBg: '#FBF7F2',
+    flapBg: '#F4EDE3',
+    sealBg: '#8B2230',
+    sealInk: '#FDF3E7',
+    skyTop: '#FBF7F2',
+    skyBottom: '#F5EDE2',
+    ink: '#7A1F2B',
+    accent: '#C49A45',
+    particle: '❀',
+  },
+  {
+    id: 'rose_gold',
+    label: 'Rose Gold Mughal Tassel 🎀',
+    desc: 'Dusty-pink pocketfold, hanging tassels & jewelry timeline',
+    envBg: '#C96878',
+    flapBg: '#E38D9C',
+    sealBg: '#F0C8B8',
+    sealInk: '#9E3E50',
+    skyTop: '#E38D9C',
+    skyBottom: '#9E3E50',
+    ink: '#FBF3F0',
+    accent: '#F0C8B8',
+    particle: '🌸',
+  },
+  {
+    id: 'ever_after',
+    label: 'Ever After Burgundy & Gold 🍷',
+    desc: 'Maroon velvet pocketfold, gold arch & Holud/Nikah',
+    envBg: '#4A1C24',
+    flapBg: '#2F1016',
+    sealBg: '#D4AF7A',
+    sealInk: '#3A141B',
+    skyTop: '#4A1C24',
+    skyBottom: '#2F1016',
+    ink: '#F4ECE6',
+    accent: '#D4AF7A',
+    particle: '✦',
+  },
+  {
+    id: 'pearl_arch',
+    label: 'Pearl Arch & Floral Linen 🦪',
+    desc: 'Embroidered pearl envelope, rose arch & blush elephants',
+    envBg: '#F6F1EA',
+    flapBg: '#EFE7DC',
+    sealBg: '#9E3B47',
+    sealInk: '#FFFFFF',
+    skyTop: '#F6F1EA',
+    skyBottom: '#F6F1EA',
+    ink: '#9E3B47',
+    accent: '#C97A84',
+    particle: '🌸',
+  },
+  {
+    id: 'botanical_curtain',
+    label: 'Botanical Curtain & Olive Seal 🌿',
+    desc: 'Blush envelope, olive heart seal, curtains & chandelier',
+    envBg: '#F4E7E9',
+    flapBg: '#EDE0E2',
+    sealBg: '#6E7A4B',
+    sealInk: '#FFFFFF',
+    skyTop: '#F6ECEA',
+    skyBottom: '#F6ECEA',
+    ink: '#4A3B3D',
+    accent: '#5B7044',
+    particle: '🌿',
+  },
+  {
+    id: 'royal_lotus',
+    label: 'Royal Lotus Nikkah 🪷',
+    desc: 'Watercolor lotus gatefold, silk ribbon & falling petals',
+    envBg: '#F5F1EB',
+    flapBg: '#EDE6DC',
+    sealBg: '#B8925A',
+    sealInk: '#FFFDF7',
+    skyTop: '#F5F1EB',
+    skyBottom: '#F5F1EB',
+    ink: '#8B3A3A',
+    accent: '#B8925A',
+    particle: '🌸',
+  },
+  {
     id: 'dreamy_lavender',
     label: 'Dreamy Clouds ✨',
     desc: 'Lavender wax-seal envelope, floating clouds & dove',
@@ -46,48 +225,6 @@ export const ANIMATION_STYLES: Array<{
     ink: '#2B1F47',
     accent: '#6B4EAE',
     particle: '🕊️',
-  },
-  {
-    id: 'royal_emerald',
-    label: 'Emerald Wax Seal',
-    desc: 'Deep emerald & gold seal with falling rose petals',
-    envBg: '#0B4D38',
-    flapBg: '#126349',
-    sealBg: '#C59B27',
-    sealInk: '#18221E',
-    skyTop: '#0B4D38',
-    skyBottom: '#FFFDF7',
-    ink: '#18221E',
-    accent: '#0F5C44',
-    particle: '🌸',
-  },
-  {
-    id: 'marigold_holud',
-    label: 'Marigold Petals',
-    desc: 'Warm saffron envelope with drifting marigold petals',
-    envBg: '#B45309',
-    flapBg: '#D97706',
-    sealBg: '#FEF3C7',
-    sealInk: '#78350F',
-    skyTop: '#FDE68A',
-    skyBottom: '#FFFBEB',
-    ink: '#451A03',
-    accent: '#B45309',
-    particle: '🌼',
-  },
-  {
-    id: 'midnight_shimmer',
-    label: 'Midnight Shimmer',
-    desc: 'Navy & gold crest with sparkling starlight reveal',
-    envBg: '#0F172A',
-    flapBg: '#1E293B',
-    sealBg: '#D4AF37',
-    sealInk: '#0F172A',
-    skyTop: '#0F172A',
-    skyBottom: '#1E293B',
-    ink: '#F8FAFC',
-    accent: '#D4AF37',
-    particle: '✦',
   },
 ];
 
@@ -207,11 +344,46 @@ export function AnimatedCardPreviewModal({
           </View>
 
           {!opened ? (
-            /* Scene 1: Animated Wax-Seal Envelope */
+            /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'dreamy_lavender' ? (
+              {animStyle === 'dreamy_lavender' ||
+              animStyle === 'royal_lotus' ||
+              animStyle === 'botanical_curtain' ||
+              animStyle === 'pearl_arch' ||
+              animStyle === 'ever_after' ||
+              animStyle === 'rose_gold' ||
+              animStyle === 'bangla_illustrated' ||
+              animStyle === 'paper_cut_gazebo' ||
+              animStyle === 'crimson_satin_curtain' ||
+              animStyle === 'crimson_tulip_olive' ||
+              animStyle === 'royal_crimson_palace' ||
+              animStyle === 'sacred_hands_temple' ? (
                 <Image
-                  source={DREAMY_ENVELOPE_IMG}
+                  source={
+                    animStyle === 'sacred_hands_temple'
+                      ? SACRED_HANDS_COVER_IMG
+                      : animStyle === 'royal_crimson_palace'
+                      ? ROYAL_PALACE_COVER_IMG
+                      : animStyle === 'crimson_tulip_olive'
+                      ? CRIMSON_TULIP_COVER_IMG
+                      : animStyle === 'crimson_satin_curtain'
+                      ? CRIMSON_CURTAIN_COVER_IMG
+                      : animStyle === 'paper_cut_gazebo'
+                      ? GAZEBO_COVER_IMG
+                      : animStyle === 'bangla_illustrated'
+                      ? BANGLA_COVER_IMG
+                      : animStyle === 'rose_gold'
+                      ? ROSE_GOLD_COVER_IMG
+                      : animStyle === 'ever_after'
+                      ? EVER_AFTER_COVER_IMG
+                      : animStyle === 'pearl_arch'
+                      ? PEARL_ENV_IMG
+                      : animStyle === 'botanical_curtain'
+                      ? CURTAIN_ENV_IMG
+                      : animStyle === 'royal_lotus'
+                      ? LOTUS_GATE_IMG
+                      : DREAMY_ENVELOPE_IMG
+                  }
                   style={StyleSheet.absoluteFillObject}
                   resizeMode="cover"
                 />
@@ -224,18 +396,105 @@ export function AnimatedCardPreviewModal({
                 onPress={() => setOpened(true)}
                 style={styles.envelopeTapArea}
               >
-                <Animated.View
-                  style={[
-                    styles.waxSeal,
-                    {
-                      backgroundColor: theme.sealBg,
-                      transform: [{ scale: sealScale }],
-                    },
-                  ]}
-                >
-                  <Text style={[styles.waxInitials, { color: theme.sealInk }]}>{initials}</Text>
-                </Animated.View>
-                {animStyle !== 'dreamy_lavender' && (
+                {animStyle !== 'royal_lotus' &&
+                  animStyle !== 'botanical_curtain' &&
+                  animStyle !== 'pearl_arch' &&
+                  animStyle !== 'ever_after' &&
+                  animStyle !== 'rose_gold' &&
+                  animStyle !== 'bangla_illustrated' &&
+                  animStyle !== 'paper_cut_gazebo' &&
+                  animStyle !== 'crimson_satin_curtain' &&
+                  animStyle !== 'crimson_tulip_olive' &&
+                  animStyle !== 'royal_crimson_palace' &&
+                  animStyle !== 'sacred_hands_temple' && (
+                  <Animated.View
+                    style={[
+                      styles.waxSeal,
+                      {
+                        backgroundColor: theme.sealBg,
+                        transform: [{ scale: sealScale }],
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.waxInitials, { color: theme.sealInk }]}>{initials}</Text>
+                  </Animated.View>
+                )}
+                {(animStyle === 'royal_lotus' ||
+                  animStyle === 'botanical_curtain' ||
+                  animStyle === 'pearl_arch' ||
+                  animStyle === 'ever_after' ||
+                  animStyle === 'rose_gold' ||
+                  animStyle === 'bangla_illustrated' ||
+                  animStyle === 'paper_cut_gazebo' ||
+                  animStyle === 'crimson_satin_curtain' ||
+                  animStyle === 'crimson_tulip_olive' ||
+                  animStyle === 'royal_crimson_palace' ||
+                  animStyle === 'sacred_hands_temple') && (
+                  <View
+                    style={{
+                      marginTop: 140,
+                      backgroundColor:
+                        animStyle === 'ever_after'
+                          ? 'rgba(58,20,27,0.92)'
+                          : animStyle === 'rose_gold'
+                          ? 'rgba(158,62,80,0.92)'
+                          : 'rgba(246,241,234,0.92)',
+                      paddingHorizontal: 14,
+                      paddingVertical: 6,
+                      borderRadius: 999,
+                      borderWidth: 1,
+                      borderColor:
+                        animStyle === 'ever_after'
+                          ? '#D4AF7A'
+                          : animStyle === 'rose_gold'
+                          ? '#F0C8B8'
+                          : animStyle === 'bangla_illustrated'
+                          ? '#8B2230'
+                          : animStyle === 'pearl_arch'
+                          ? '#9E3B47'
+                          : animStyle === 'botanical_curtain'
+                          ? '#5B7044'
+                          : '#B8925A',
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontWeight: '700',
+                        color:
+                          animStyle === 'ever_after'
+                            ? '#D4AF7A'
+                            : animStyle === 'rose_gold'
+                            ? '#FBF3F0'
+                            : animStyle === 'bangla_illustrated'
+                            ? '#7A1F2B'
+                            : animStyle === 'pearl_arch'
+                            ? '#9E3B47'
+                            : animStyle === 'botanical_curtain'
+                            ? '#5B7044'
+                            : '#8B3A3A',
+                      }}
+                    >
+                      {animStyle === 'bangla_illustrated'
+                        ? 'সিলটা ছুঁয়ে খুলুন ✦'
+                        : animStyle === 'royal_lotus'
+                        ? 'Tap Lotus Seal to Open ✦'
+                        : 'TAP THE SEAL TO OPEN'}
+                    </Text>
+                  </View>
+                )}
+                {animStyle !== 'dreamy_lavender' &&
+                  animStyle !== 'royal_lotus' &&
+                  animStyle !== 'botanical_curtain' &&
+                  animStyle !== 'pearl_arch' &&
+                  animStyle !== 'ever_after' &&
+                  animStyle !== 'rose_gold' &&
+                  animStyle !== 'bangla_illustrated' &&
+                  animStyle !== 'paper_cut_gazebo' &&
+                  animStyle !== 'crimson_satin_curtain' &&
+                  animStyle !== 'crimson_tulip_olive' &&
+                  animStyle !== 'royal_crimson_palace' &&
+                  animStyle !== 'sacred_hands_temple' && (
                   <>
                     <Text style={[styles.envCouple, { color: '#FFFFFF' }]}>
                       {gDisplay} &amp; {bDisplay}
@@ -248,11 +507,22 @@ export function AnimatedCardPreviewModal({
               </TouchableOpacity>
             </View>
           ) : (
-            /* Scene 2: Painted Sky Clouds / Petals + Sequential Custom Info Reveal */
+            /* Scene 2: Painted Sky / Lotus / Curtain / Pearl Arch Hero */
             <View style={{ flex: 1, position: 'relative' }}>
-              {animStyle === 'dreamy_lavender' && (
+              {(animStyle === 'dreamy_lavender' ||
+                animStyle === 'royal_lotus' ||
+                animStyle === 'botanical_curtain' ||
+                animStyle === 'pearl_arch') && (
                 <Image
-                  source={DREAMY_SKY_IMG}
+                  source={
+                    animStyle === 'pearl_arch'
+                      ? PEARL_HERO_IMG
+                      : animStyle === 'botanical_curtain'
+                      ? CURTAIN_HERO_IMG
+                      : animStyle === 'royal_lotus'
+                      ? LOTUS_DETAILS_IMG
+                      : DREAMY_SKY_IMG
+                  }
                   style={StyleSheet.absoluteFillObject}
                   resizeMode="cover"
                 />
@@ -262,12 +532,20 @@ export function AnimatedCardPreviewModal({
                   styles.cardStage,
                   {
                     backgroundColor:
-                      animStyle === 'dreamy_lavender' ? 'transparent' : theme.skyBottom,
+                      animStyle === 'dreamy_lavender' ||
+                      animStyle === 'royal_lotus' ||
+                      animStyle === 'botanical_curtain' ||
+                      animStyle === 'pearl_arch'
+                        ? 'transparent'
+                        : theme.skyBottom,
                   },
                 ]}
                 contentContainerStyle={styles.cardStageContent}
               >
-                {animStyle !== 'dreamy_lavender' && (
+                {animStyle !== 'dreamy_lavender' &&
+                  animStyle !== 'royal_lotus' &&
+                  animStyle !== 'botanical_curtain' &&
+                  animStyle !== 'pearl_arch' && (
                   <Animated.View
                     style={[
                       styles.cloudBlob,
