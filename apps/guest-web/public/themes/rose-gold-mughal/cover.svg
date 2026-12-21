@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" fill="none">
+  <defs>
+    <linearGradient id="roseBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E89CA8"/>
+      <stop offset="52%" stop-color="#C96878"/>
+      <stop offset="100%" stop-color="#9E3E50"/>
+    </linearGradient>
+    <linearGradient id="roseGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBF3F0"/>
+      <stop offset="50%" stop-color="#F0C8B8"/>
+      <stop offset="100%" stop-color="#D49B8C"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="560" fill="url(#roseBg)"/>
+  <!-- Mughal Frame & Center Vertical Flaps -->
+  <rect x="20" y="20" width="360" height="520" rx="14" stroke="url(#roseGold)" stroke-width="1.3" opacity="0.7"/>
+  <line x1="200" y1="20" x2="200" y2="540" stroke="url(#roseGold)" stroke-width="1.2" opacity="0.55"/>
+  <!-- Faint Mughal Dome Silhouette at Bottom Left -->
+  <path d="M34 540 V470 Q65 425 96 470 V540 Z" fill="#8C3143" opacity="0.28"/>
+  <!-- Corner Floral Reliefs -->
+  <g opacity="0.82">
+    <circle cx="58" cy="64" r="22" fill="#FBF3F0" opacity="0.35"/>
+    <circle cx="58" cy="64" r="13" fill="#F7D5DC" opacity="0.78"/>
+    <circle cx="92" cy="48" r="12" fill="#FBF3F0" opacity="0.55"/>
+    <circle cx="342" cy="496" r="22" fill="#FBF3F0" opacity="0.35"/>
+    <circle cx="342" cy="496" r="13" fill="#F7D5DC" opacity="0.78"/>
+  </g>
+  <!-- Decorative Garland String -->
+  <path d="M62 230 Q130 270 200 245 Q270 270 338 230" stroke="url(#roseGold)" stroke-width="1.4" fill="none" opacity="0.8"/>
+  <!-- Centered Ornate Scalloped Medallion -->
+  <circle cx="200" cy="245" r="44" fill="#B85265" stroke="url(#roseGold)" stroke-width="2.2"/>
+  <circle cx="200" cy="245" r="35" stroke="#FBF3F0" stroke-width="1" stroke-dasharray="3 3" fill="none" opacity="0.75"/>
+  <!-- Heart Motif inside Medallion -->
+  <path d="M200 258 C186 248 182 236 190 232 C195 229 200 234 200 237 C200 234 205 229 210 232 C218 236 214 248 200 258 Z" stroke="#FBF3F0" stroke-width="1.8" fill="none"/>
+  <!-- Twin Hanging Silk Tassels -->
+  <line x1="196" y1="289" x2="188" y2="335" stroke="url(#roseGold)" stroke-width="2"/>
+  <line x1="204" y1="289" x2="212" y2="335" stroke="url(#roseGold)" stroke-width="2"/>
+  <path d="M188 335 L176 392 H198 Z" fill="#9A3649" stroke="url(#roseGold)" stroke-width="1"/>
+  <path d="M212 335 L202 392 H224 Z" fill="#9A3649" stroke="url(#roseGold)" stroke-width="1"/>
+</svg>

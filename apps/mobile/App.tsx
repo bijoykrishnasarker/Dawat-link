@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { tokens } from '@dawatlink/design-tokens';
@@ -25,25 +25,91 @@ const TABS: Array<{ key: TabKey; labelKey: 'tab.home' | 'tab.templates' | 'tab.c
   { key: 'profile', labelKey: 'tab.profile', icon: '○' },
 ];
 
+const SESSION_STORAGE_KEY = 'dawatlink_mobile_session_v1';
+
+interface PersistedSessionState {
+  authUser: { email: string; fullName: string } | null;
+  locale: AppLocale;
+  darkMode: boolean;
+  activeTab: TabKey;
+  stackScreen: StackScreen;
+  wizardStartStep: 1 | 2 | 3 | 4;
+  selectedVariant: FrameVariant;
+  activeEvent: PublishedEventDraft;
+  publishedEvents: HomeEventItem[];
+}
+
+function loadPersistedSession(): Partial<PersistedSessionState> {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as Partial<PersistedSessionState>;
+  } catch {
+    return {};
+  }
+}
+
 export default function App() {
-  const [authUser, setAuthUser] = useState<{ email: string; fullName: string } | null>(null);
-  const [locale, setLocale] = useState<AppLocale>('en');
-  const [darkMode, setDarkMode] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabKey>('home');
-  const [stackScreen, setStackScreen] = useState<StackScreen>('tabs');
-  const [wizardStartStep, setWizardStartStep] = useState<1 | 2 | 3 | 4>(1);
-  const [selectedVariant, setSelectedVariant] = useState<FrameVariant>('emerald');
-  const [activeEvent, setActiveEvent] = useState<PublishedEventDraft>({
-    slug: '',
-    category: 'wedding',
-    titleEn: '',
-    titleBn: '',
-    hostNamesEn: '',
-    hostNamesBn: '',
-    subEventCount: 1,
-    variant: 'emerald',
-  });
-  const [publishedEvents, setPublishedEvents] = useState<HomeEventItem[]>([]);
+  const [saved] = useState<Partial<PersistedSessionState>>(() => loadPersistedSession());
+  const [authUser, setAuthUser] = useState<{ email: string; fullName: string } | null>(
+    saved.authUser ?? null
+  );
+  const [locale, setLocale] = useState<AppLocale>(saved.locale ?? 'en');
+  const [darkMode, setDarkMode] = useState(saved.darkMode ?? false);
+  const [activeTab, setActiveTab] = useState<TabKey>(saved.activeTab ?? 'home');
+  const [stackScreen, setStackScreen] = useState<StackScreen>(saved.stackScreen ?? 'tabs');
+  const [wizardStartStep, setWizardStartStep] = useState<1 | 2 | 3 | 4>(
+    saved.wizardStartStep ?? 1
+  );
+  const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(
+    saved.selectedVariant ?? 'emerald'
+  );
+  const [activeEvent, setActiveEvent] = useState<PublishedEventDraft>(
+    saved.activeEvent ?? {
+      slug: '',
+      category: 'wedding',
+      titleEn: '',
+      titleBn: '',
+      hostNamesEn: '',
+      hostNamesBn: '',
+      subEventCount: 1,
+      variant: 'emerald',
+    }
+  );
+  const [publishedEvents, setPublishedEvents] = useState<HomeEventItem[]>(
+    saved.publishedEvents ?? []
+  );
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    try {
+      const payload: PersistedSessionState = {
+        authUser,
+        locale,
+        darkMode,
+        activeTab,
+        stackScreen,
+        wizardStartStep,
+        selectedVariant,
+        activeEvent,
+        publishedEvents,
+      };
+      window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [
+    authUser,
+    locale,
+    darkMode,
+    activeTab,
+    stackScreen,
+    wizardStartStep,
+    selectedVariant,
+    activeEvent,
+    publishedEvents,
+  ]);
 
   return (
     <SafeAreaProvider>
@@ -66,7 +132,11 @@ export default function App() {
           <CreateEventWizard
             initialStep={wizardStartStep}
             initialVariant={selectedVariant}
-            onCancel={() => setStackScreen('tabs')}
+            onStepChange={(s) => setWizardStartStep(s)}
+            onCancel={() => {
+              setWizardStartStep(1);
+              setStackScreen('tabs');
+            }}
             onOpenAiStudio={() => setStackScreen('ai_studio')}
             onPublished={(evt) => {
               setActiveEvent(evt);
@@ -172,7 +242,12 @@ export default function App() {
                   locale={locale}
                   darkMode={darkMode}
                   onOpenCredits={() => setActiveTab('credits')}
-                  onSignOut={() => setAuthUser(null)}
+                  onSignOut={() => {
+                    setAuthUser(null);
+                    setStackScreen('tabs');
+                    setActiveTab('home');
+                    setWizardStartStep(1);
+                  }}
                 />
               )}
             </View>

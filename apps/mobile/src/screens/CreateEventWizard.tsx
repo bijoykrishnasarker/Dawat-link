@@ -37,6 +37,7 @@ export interface PublishedEventDraft {
 interface Props {
   initialStep?: 1 | 2 | 3 | 4;
   initialVariant?: FrameVariant;
+  onStepChange?: (step: 1 | 2 | 3 | 4) => void;
   onCancel: () => void;
   onPublished: (evt: PublishedEventDraft) => void;
   onOpenAiStudio: () => void;
@@ -218,12 +219,20 @@ function slugifyTitle(raw: string): string {
 export function CreateEventWizard({
   initialStep = 1,
   initialVariant = 'emerald',
+  onStepChange,
   onCancel,
   onPublished,
   onOpenAiStudio,
 }: Props) {
   // 1 = Event & Ceremonies, 2 = Choose Template/Design, 3 = Event Details (Whose event), 4 = Preview & Publish
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(initialStep);
+  const [step, setStepState] = useState<1 | 2 | 3 | 4>(initialStep);
+  function setStep(next: React.SetStateAction<1 | 2 | 3 | 4>) {
+    setStepState((prev) => {
+      const resolved = typeof next === 'function' ? next(prev) : next;
+      onStepChange?.(resolved);
+      return resolved;
+    });
+  }
   const [category, setCategory] = useState('wedding');
   const [selectedCeremonies, setSelectedCeremonies] = useState<string[]>(['holud', 'nikah', 'walima']);
 

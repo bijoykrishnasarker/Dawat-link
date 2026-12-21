@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" fill="none">
+  <defs>
+    <linearGradient id="velvet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#531F29"/>
+      <stop offset="50%" stop-color="#3F151D"/>
+      <stop offset="100%" stop-color="#2A0D13"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EAD2A5"/>
+      <stop offset="50%" stop-color="#D4AF7A"/>
+      <stop offset="100%" stop-color="#9E7944"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="560" fill="url(#velvet)"/>
+  <!-- Outer Gold Hairline Frame -->
+  <rect x="18" y="18" width="364" height="524" rx="10" stroke="url(#gold)" stroke-width="1.2" opacity="0.7"/>
+  <!-- Pocketfold Center Seam & Vertical Gold-Edged Ribbon -->
+  <rect x="176" y="0" width="48" height="560" fill="#320E15" opacity="0.92"/>
+  <line x1="176" y1="0" x2="176" y2="560" stroke="url(#gold)" stroke-width="1.6"/>
+  <line x1="224" y1="0" x2="224" y2="560" stroke="url(#gold)" stroke-width="1.6"/>
+  <!-- Top-Left Blush Floral Cluster -->
+  <g opacity="0.88">
+    <circle cx="58" cy="64" r="24" fill="#D9A0A8" opacity="0.5"/>
+    <circle cx="58" cy="64" r="15" fill="#F2D7DC" opacity="0.78"/>
+    <circle cx="88" cy="46" r="14" fill="#E8BDC4" opacity="0.7"/>
+    <circle cx="44" cy="96" r="13" fill="#E8BDC4" opacity="0.6"/>
+    <path d="M28 112 Q52 86 92 74" stroke="#9AA88D" stroke-width="2" fill="none"/>
+  </g>
+  <!-- Bottom-Right Blush Floral Cluster -->
+  <g opacity="0.88">
+    <circle cx="342" cy="496" r="24" fill="#D9A0A8" opacity="0.5"/>
+    <circle cx="342" cy="496" r="15" fill="#F2D7DC" opacity="0.78"/>
+    <circle cx="312" cy="514" r="14" fill="#E8BDC4" opacity="0.7"/>
+    <circle cx="356" cy="464" r="13" fill="#E8BDC4" opacity="0.6"/>
+    <path d="M372 448 Q348 474 308 486" stroke="#9AA88D" stroke-width="2" fill="none"/>
+  </g>
+  <!-- Embossed Champagne-Gold Wax Seal -->
+  <circle cx="200" cy="280" r="48" fill="url(#gold)" opacity="0.96"/>
+  <circle cx="200" cy="280" r="39" stroke="#4A1C24" stroke-width="1.2" fill="none" opacity="0.6"/>
+  <path d="M200 256 L207 273 L224 280 L207 287 L200 304 L193 287 L176 280 L193 273 Z" fill="#4A1C24" opacity="0.78"/>
+</svg>

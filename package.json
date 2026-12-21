@@ -9,6 +9,7 @@
     "dev": "turbo run dev --parallel",
     "dev:api": "pnpm --filter @dawatlink/api dev",
     "dev:worker": "pnpm --filter @dawatlink/api dev:worker",
+    "dev:web": "pnpm --filter @dawatlink/guest-web dev",
     "dev:mobile": "pnpm --filter @dawatlink/mobile start",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
