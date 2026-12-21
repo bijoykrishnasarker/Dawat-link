@@ -287,7 +287,7 @@ export function DecorativeCardFrame({
 
   const isTemplatePlaceholder = !previewData;
   const showRawTemplatePhoto =
-    Boolean(templateImg) && isTemplatePlaceholder && !children && !isMini && activeSide === 'inside';
+    Boolean(templateImg) && isTemplatePlaceholder && !children && !isMini;
 
   const headerText = previewData?.headerText?.trim() || '';
   const coupleNames = previewData?.coupleNames || 'Groom & Bride';
@@ -334,20 +334,21 @@ export function DecorativeCardFrame({
             ? palette.coverBg
             : palette.outerBg,
           borderColor: palette.border,
-          ...(width ? { width } : {}),
-          ...(height ? { height } : {}),
-          padding: showRawTemplatePhoto ? 4 : isMini ? 4 : 10,
+          ...(width ? { width } : { width: '100%' }),
+          ...(height ? { height } : { aspectRatio: 5 / 7 }),
+          padding: showRawTemplatePhoto ? 0 : isMini ? 4 : 10,
           borderRadius: isMini ? 10 : 14,
+          overflow: 'hidden',
         },
       ]}
     >
-      {/* Template photo: full-view contain in template gallery, cover background when overlaid */}
+      {/* Template photo: full-view 5:7 in template gallery, cover background when overlaid */}
       {templateImg && !isMini && (
         <Image
           source={templateImg}
           style={
             showRawTemplatePhoto
-              ? { width: '100%', height: '100%', borderRadius: 10 }
+              ? { width: '100%', height: '100%' }
               : StyleSheet.absoluteFillObject
           }
           resizeMode={showRawTemplatePhoto ? 'contain' : 'cover'}

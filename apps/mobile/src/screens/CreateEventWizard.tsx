@@ -532,7 +532,6 @@ export function CreateEventWizard({
                         <DecorativeCardFrame
                           variant={tpl.variant}
                           templateId={tpl.templateId}
-                          height={175}
                           badge={tpl.tier}
                           cardSide={previewSide}
                         />
@@ -612,7 +611,7 @@ export function CreateEventWizard({
                         >
                           <View
                             style={{
-                              height: 150,
+                              aspectRatio: 5 / 7,
                               width: '100%',
                               backgroundColor: st.envBg,
                               position: 'relative',
@@ -622,7 +621,7 @@ export function CreateEventWizard({
                             <Image
                               source={previewImg}
                               style={{ width: '100%', height: '100%' }}
-                              resizeMode="cover"
+                              resizeMode="contain"
                             />
                             <View
                               style={{

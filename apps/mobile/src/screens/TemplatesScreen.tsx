@@ -239,7 +239,6 @@ export function TemplatesScreen({
             <DecorativeCardFrame
               variant={tpl.variant}
               templateId={tpl.templateId}
-              height={195}
               badge={tpl.tier}
               cardSide={previewSide}
             />
