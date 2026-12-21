@@ -3,7 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { BANGLADESH_THEME_PRESETS, type PublicInviteResponse } from '@dawatlink/contracts';
 
-const DATA_DIR = path.resolve(process.cwd(), '.local-data');
+const DATA_DIR =
+  process.env.VERCEL === '1'
+    ? path.join('/tmp', '.local-data')
+    : path.resolve(process.cwd(), '.local-data');
 const DATA_FILE = path.join(DATA_DIR, 'invites.json');
 
 export interface LocalRsvpRecord {
@@ -58,6 +61,10 @@ export interface DemoPublishInput {
   landmarkEn?: string;
   googleMapsUrl?: string | null;
   startsAt?: string;
+  dateDisplay?: string;
+  timeDisplay?: string;
+  religiousHeader?: string;
+  hostFamilyLine?: string;
   themeKey?: string;
   couplePhotoUrl?: string | null;
   groomPhotoUrl?: string | null;
@@ -124,7 +131,11 @@ export function saveLocalPublishedInvite(input: DemoPublishInput): PublicInviteR
       .map((r) => ({ id: r.id, guestName: r.guestName, wishMessage: r.wishMessage! })),
     version: (store.invites[cleanSlug]?.version ?? 0) + 1,
     updatedAt: new Date().toISOString(),
-  };
+    ...(input.dateDisplay ? { dateDisplay: input.dateDisplay } : {}),
+    ...(input.timeDisplay ? { timeDisplay: input.timeDisplay } : {}),
+    ...(input.religiousHeader ? { religiousHeader: input.religiousHeader } : {}),
+    ...(input.hostFamilyLine ? { hostFamilyLine: input.hostFamilyLine } : {}),
+  } as PublicInviteResponse;
 
   store.invites[cleanSlug] = invite;
   if (!store.rsvps[cleanSlug]) store.rsvps[cleanSlug] = [];

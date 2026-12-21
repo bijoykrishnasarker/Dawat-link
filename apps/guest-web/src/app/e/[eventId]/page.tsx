@@ -62,17 +62,25 @@ export default function GuestEventPage() {
           brideName: names.bride,
           eventTitle: data.title?.en || 'Wedding Celebration',
           eventTitleBn: data.title?.bn || 'শুভ বিবাহ',
+          religiousHeader: data.religiousHeader || undefined,
+          hostFamilyLine:
+            data.hostFamilyLine ||
+            SEEDED_EVENTS[0].hostFamilyLine,
           dateIso,
-          dateDisplay: new Intl.DateTimeFormat('en-GB', {
-            weekday: 'short',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          }).format(new Date(dateIso)),
-          timeDisplay: new Intl.DateTimeFormat('en-US', {
-            hour: '2-digit',
-            minute: '2-digit',
-          }).format(new Date(dateIso)),
+          dateDisplay:
+            data.dateDisplay ||
+            new Intl.DateTimeFormat('en-GB', {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            }).format(new Date(dateIso)),
+          timeDisplay:
+            data.timeDisplay ||
+            new Intl.DateTimeFormat('en-US', {
+              hour: '2-digit',
+              minute: '2-digit',
+            }).format(new Date(dateIso)),
           venueName: firstSub?.venueName?.en || 'Dhaka',
           venueAddress: firstSub?.landmarkNote?.en || 'Dhaka, Bangladesh',
           mapsQuery: firstSub?.googleMapsUrl || firstSub?.venueName?.en || 'Dhaka',

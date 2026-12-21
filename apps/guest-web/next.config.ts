@@ -1,7 +1,11 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
 
-const API_UPSTREAM_URL = process.env.API_UPSTREAM_URL;
+const API_UPSTREAM_URL =
+  process.env.API_UPSTREAM_URL ||
+  (process.env.NODE_ENV === 'development' && process.env.VERCEL !== '1'
+    ? 'http://127.0.0.1:4000'
+    : undefined);
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, '../../'),

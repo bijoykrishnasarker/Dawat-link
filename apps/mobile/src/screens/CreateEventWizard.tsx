@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Image,
@@ -231,14 +231,10 @@ export function CreateEventWizard({
   onOpenAiStudio,
 }: Props) {
   // 1 = Event & Ceremonies, 2 = Choose Template/Design, 3 = Event Details (Whose event), 4 = Preview & Publish
-  const [step, setStepState] = useState<1 | 2 | 3 | 4>(initialStep);
-  function setStep(next: React.SetStateAction<1 | 2 | 3 | 4>) {
-    setStepState((prev) => {
-      const resolved = typeof next === 'function' ? next(prev) : next;
-      onStepChange?.(resolved);
-      return resolved;
-    });
-  }
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(initialStep);
+  useEffect(() => {
+    onStepChange?.(step);
+  }, [step, onStepChange]);
   const [category, setCategory] = useState('wedding');
   const [selectedCeremonies, setSelectedCeremonies] = useState<string[]>(['holud', 'nikah', 'walima']);
 
@@ -343,6 +339,10 @@ export function CreateEventWizard({
           venueEn: venueStr.trim() || 'Dhaka',
           landmarkEn: landmarkStr.trim() || '',
           googleMapsUrl: mapsUrl.trim() || null,
+          dateDisplay: dateStr.trim() || undefined,
+          timeDisplay: timeStr.trim() || undefined,
+          religiousHeader: religiousHeader.trim() || undefined,
+          hostFamilyLine: parentsEn.trim() || undefined,
           couplePhotoUrl,
           groomPhotoUrl,
           bridePhotoUrl,
@@ -648,6 +648,18 @@ export function CreateEventWizard({
                           templateId={tpl.templateId}
                           badge={tpl.tier}
                           cardSide={previewSide}
+                          previewData={
+                            combinedNamesEn || venueStr.trim() || dateStr.trim()
+                              ? {
+                                  coupleNames: combinedNamesEn || undefined,
+                                  eventTitle: titleEn.trim() || undefined,
+                                  dateText:
+                                    [dateStr.trim(), timeStr.trim()].filter(Boolean).join(' · ') ||
+                                    undefined,
+                                  venueText: venueStr.trim() || undefined,
+                                }
+                              : undefined
+                          }
                         />
                         <View style={{ padding: 10 }}>
                           <Text style={styles.tplTitle} numberOfLines={1}>
@@ -1430,46 +1442,7 @@ export function CreateEventWizard({
                 const finalTitleEn = titleEn.trim() || `${finalHostEn}'s ${category}`;
                 const finalTitleBn = titleBn.trim() || finalTitleEn;
 
-                try {
-                  const apiBase = API_BASE_URL;
-                  const themeMap: Record<FrameVariant, string> = {
-                    emerald: 'royal_emerald',
-                    marigold: 'marigold_holud',
-                    crimson: 'crimson_walima',
-                    blush: 'blush_sage',
-                    midnight: 'midnight_corporate',
-                    indigo: 'royal_emerald',
-                    powder: 'blush_sage',
-                    botanical: 'blush_sage',
-                  };
-                  await fetch(`${apiBase}/api/v1/public/demo-publish`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                      slug: cleanSlug,
-                      category,
-                      titleEn: finalTitleEn,
-                      titleBn: finalTitleBn,
-                      hostNamesEn: finalHostEn,
-                      hostNamesBn: finalHostBn,
-                      venueEn: venueStr.trim() || 'Dhaka',
-                      landmarkEn: landmarkStr.trim() || '',
-                      googleMapsUrl: mapsUrl.trim() || null,
-                      couplePhotoUrl,
-                      groomPhotoUrl,
-                      bridePhotoUrl,
-                      themeKey: themeMap[selectedVariant],
-                      ceremonies: selectedCeremonies.map((c) => ({
-                        id: c,
-                        titleEn: c.toUpperCase(),
-                        titleBn: c.toUpperCase(),
-                      })),
-                    }),
-                  });
-                } catch {
-                  // ignore if offline
-                }
-
+                await syncPreviewToApi(cleanSlug);
                 const previewUrl = getShareableLink(cleanSlug);
                 if (Platform.OS === 'web' && typeof window !== 'undefined') {
                   window.open(previewUrl, '_blank', 'noopener,noreferrer');
