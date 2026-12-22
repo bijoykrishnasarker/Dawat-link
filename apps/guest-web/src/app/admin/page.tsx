@@ -1,7 +1,27 @@
 'use client';
 
-import React, { useState } from 'react';
-import { RefreshCw, Check, ShieldAlert, Plus, Search } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { RefreshCw, Check, ShieldAlert, Plus, Search, ExternalLink } from 'lucide-react';
+
+const ADMIN_STORAGE_KEY = 'dawatlink_admin_state_v1';
+
+interface LiveAppEventRow {
+  id: string;
+  slug: string;
+  category: string;
+  title: { en: string; bn: string };
+  hostNames: { en: string; bn: string };
+  rsvpCount: number;
+  attendingHeads: number;
+  updatedAt: string;
+}
+
+interface CreditGrantRow {
+  id: string;
+  email: string;
+  credits: number;
+  grantedAt: string;
+}
 
 type AdminTab =
   | 'overview'
@@ -168,6 +188,10 @@ export default function AdminDashboardPage() {
   const [grantEmail, setGrantEmail] = useState('');
   const [grantCredits, setGrantCredits] = useState('5');
   const [flags, setFlags] = useState(INITIAL_FLAGS);
+  const [creditGrants, setCreditGrants] = useState<CreditGrantRow[]>([]);
+  const [liveEvents, setLiveEvents] = useState<LiveAppEventRow[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+  const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([
     {
       id: 'a1',
@@ -178,6 +202,91 @@ export default function AdminDashboardPage() {
     },
   ]);
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    try {
+      const raw = window.localStorage.getItem(ADMIN_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          jobs?: DeadLetterJob[];
+          templates?: TemplateRow[];
+          moderation?: ModerationItem[];
+          payments?: PaymentRow[];
+          flags?: typeof INITIAL_FLAGS;
+          creditGrants?: CreditGrantRow[];
+          auditLogs?: AuditEntry[];
+        };
+        if (parsed.jobs) setJobs(parsed.jobs);
+        if (parsed.templates) setTemplates(parsed.templates);
+        if (parsed.moderation) setModeration(parsed.moderation);
+        if (parsed.flags) setFlags(parsed.flags);
+        if (parsed.creditGrants) setCreditGrants(parsed.creditGrants);
+        if (parsed.auditLogs) setAuditLogs(parsed.auditLogs);
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    fetch('/api/v1/public/admin/state')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!active || !json?.data) return;
+        const s = json.data.state as {
+          jobs?: DeadLetterJob[];
+          templates?: TemplateRow[];
+          moderation?: ModerationItem[];
+          flags?: typeof INITIAL_FLAGS;
+          creditGrants?: CreditGrantRow[];
+          auditLogs?: AuditEntry[];
+        } | null;
+        if (s) {
+          if (Array.isArray(s.jobs)) setJobs(s.jobs);
+          if (Array.isArray(s.templates)) setTemplates(s.templates);
+          if (Array.isArray(s.moderation)) setModeration(s.moderation);
+          if (Array.isArray(s.flags)) setFlags(s.flags);
+          if (Array.isArray(s.creditGrants)) setCreditGrants(s.creditGrants);
+          if (Array.isArray(s.auditLogs)) setAuditLogs(s.auditLogs);
+        }
+        if (Array.isArray(json.data.events)) {
+          setLiveEvents(json.data.events);
+        }
+      })
+      .catch(() => null)
+      .finally(() => {
+        if (active) setHydrated(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const payload = {
+      jobs,
+      templates,
+      moderation,
+      payments,
+      flags,
+      creditGrants,
+      auditLogs,
+    };
+    try {
+      window.localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage quota errors
+    }
+    setSaveState('saving');
+    fetch('/api/v1/public/admin/state', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+      .then(() => setSaveState('saved'))
+      .catch(() => setSaveState('saved'));
+  }, [hydrated, jobs, templates, moderation, payments, flags, creditGrants, auditLogs]);
 
   function addAudit(action: string, target: string) {
     setAuditLogs((prev) => [
@@ -268,8 +377,19 @@ export default function AdminDashboardPage() {
   function handleGrantCredits(e: React.FormEvent) {
     e.preventDefault();
     if (!grantEmail.trim()) return;
-    addAudit('GRANT_AI_CREDITS', `${grantEmail.trim()} (+${grantCredits})`);
-    showToast(`Granted +${grantCredits} AI Credits to ${grantEmail.trim()}.`);
+    const amount = Math.max(1, Number(grantCredits) || 1);
+    const email = grantEmail.trim();
+    setCreditGrants((prev) => [
+      {
+        id: `cg-${Date.now()}`,
+        email,
+        credits: amount,
+        grantedAt: new Date().toLocaleString(),
+      },
+      ...prev,
+    ]);
+    addAudit('GRANT_AI_CREDITS', `${email} (+${amount})`);
+    showToast(`Granted +${amount} AI Credits to ${email} (saved).`);
     setGrantEmail('');
   }
 
@@ -371,7 +491,7 @@ export default function AdminDashboardPage() {
           </div>
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F2EE] px-3.5 py-1.5 text-xs font-bold text-[#0F5C44]">
-              • All Services Healthy
+              • {saveState === 'saving' ? 'Saving...' : 'All Changes Saved'}
             </span>
             <button
               type="button"
@@ -513,6 +633,62 @@ export default function AdminDashboardPage() {
                   Guest LCP: <strong className="text-[#18221E]">1.14s</strong>
                 </p>
               </div>
+            </section>
+
+            <section className="rounded-[18px] border border-[#E2DFD7] bg-white p-5 shadow-2xs">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-bold text-[#18221E]">
+                    Live Published Events from App ({liveEvents.length})
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#55635D]">
+                    Real events saved from Mobile App &amp; Studio with live RSVP counts
+                  </p>
+                </div>
+              </div>
+              {liveEvents.length === 0 ? (
+                <p className="text-xs text-[#55635D]">
+                  No published events yet. Create &amp; publish an event from the app to see it here.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[#E2DFD7] text-[11px] font-bold text-[#55635D]">
+                        <th className="py-2.5 pr-4">SLUG</th>
+                        <th className="py-2.5 pr-4">HOSTS</th>
+                        <th className="py-2.5 pr-4">CATEGORY</th>
+                        <th className="py-2.5 pr-4">RSVPS / HEADS</th>
+                        <th className="py-2.5 text-right">LINK</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {liveEvents.map((ev) => (
+                        <tr key={ev.slug} className="border-b border-[#F1EFEA]">
+                          <td className="py-2.5 pr-4 font-mono font-semibold text-[#0F5C44]">
+                            {ev.slug}
+                          </td>
+                          <td className="py-2.5 pr-4 font-semibold">{ev.hostNames.en}</td>
+                          <td className="py-2.5 pr-4 capitalize text-[#55635D]">{ev.category}</td>
+                          <td className="py-2.5 pr-4">
+                            {ev.rsvpCount} RSVPs · {ev.attendingHeads} Guests
+                          </td>
+                          <td className="py-2.5 text-right">
+                            <a
+                              href={`/e/${ev.slug}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#D4CFC3] px-2.5 py-1 text-[11px] font-bold text-[#18221E] hover:border-[#0F5C44]"
+                            >
+                              Open <ExternalLink className="h-3 w-3" />
+                            </a>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </section>
 
             <section className="rounded-[18px] border border-[#E2DFD7] bg-white p-5 shadow-2xs">

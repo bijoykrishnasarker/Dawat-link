@@ -192,3 +192,46 @@ export function getLocalRsvps(slug: string): LocalRsvpRecord[] {
   const store = loadStore();
   return store.rsvps[slug.toLowerCase()] ?? [];
 }
+
+const ADMIN_FILE = path.join(DATA_DIR, 'admin-state.json');
+
+export interface PersistedAdminState {
+  jobs: unknown[];
+  templates: unknown[];
+  moderation: unknown[];
+  payments: unknown[];
+  flags: unknown[];
+  creditGrants: Array<{ id: string; email: string; credits: number; grantedAt: string }>;
+  auditLogs: unknown[];
+  updatedAt: string;
+}
+
+export function getAdminState(): PersistedAdminState | null {
+  try {
+    if (fs.existsSync(ADMIN_FILE)) {
+      const raw = fs.readFileSync(ADMIN_FILE, 'utf8');
+      return JSON.parse(raw) as PersistedAdminState;
+    }
+  } catch {
+    // ignore corrupt cache
+  }
+  return null;
+}
+
+export function saveAdminState(
+  input: Omit<PersistedAdminState, 'updatedAt'>
+): PersistedAdminState {
+  const next: PersistedAdminState = {
+    ...input,
+    updatedAt: new Date().toISOString(),
+  };
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(ADMIN_FILE, JSON.stringify(next, null, 2), 'utf8');
+  } catch {
+    // ignore disk errors
+  }
+  return next;
+}

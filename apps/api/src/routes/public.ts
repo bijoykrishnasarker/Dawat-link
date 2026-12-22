@@ -26,11 +26,14 @@ import {
 } from '../services/rsvpService.js';
 import {
   addLocalRsvp,
+  getAdminState,
   getLocalPublishedInvite,
   getLocalRsvps,
   listLocalPublishedInvites,
+  saveAdminState,
   saveLocalPublishedInvite,
   type DemoPublishInput,
+  type PersistedAdminState,
 } from '../services/localPreviewStore.js';
 
 async function resolveVisibleGroups(eventId: string, groupToken?: string | null) {
@@ -113,6 +116,26 @@ export async function publicRoutes(app: FastifyInstance) {
   app.get('/public/demo-events', async (request) => {
     return { data: listLocalPublishedInvites(), meta: { requestId: request.id } };
   });
+
+  // GET /api/v1/public/admin/state (Loads persisted admin config, templates, flags, audit logs & live events)
+  app.get('/public/admin/state', async (request) => {
+    return {
+      data: {
+        state: getAdminState(),
+        events: listLocalPublishedInvites(),
+      },
+      meta: { requestId: request.id },
+    };
+  });
+
+  // PUT /api/v1/public/admin/state (Persists all admin panel changes)
+  app.put<{ Body: Omit<PersistedAdminState, 'updatedAt'> }>(
+    '/public/admin/state',
+    async (request) => {
+      const saved = saveAdminState(request.body);
+      return { data: saved, meta: { requestId: request.id } };
+    }
+  );
 
   // GET /api/v1/public/demo-events/:slug/rsvps
   app.get<{ Params: { slug: string } }>('/public/demo-events/:slug/rsvps', async (request) => {
