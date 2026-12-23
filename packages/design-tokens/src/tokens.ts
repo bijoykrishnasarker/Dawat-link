@@ -1,41 +1,78 @@
+// Values come from the design canvas (spec 012). Source: docs/design/screens/.
 export const tokens = {
   colors: {
-    canvas: '#FAF8F3',
+    canvas: '#FFFFFF',
     surface: '#FFFFFF',
-    surfaceElevated: '#FFFDF9',
-    ink: '#18221E',           // 15.8:1 on #FFFFFF (AAA)
-    muted: '#55635D',         // 6.1:1 on #FFFFFF (AA+)
+    surfaceElevated: '#FFFFFF',
+    surfaceMuted: '#F6F3F0',
+    surfaceTint: '#FFFBFB',
+    ink: '#1B1714',
+    muted: '#5B534D',
+    faint: '#7A716A',
 
-    brand: '#0F5C44',         // 8.1:1 on #FFFFFF (AAA)
-    brandHover: '#0A4231',
-    brandSoft: '#E6F2EE',
+    brand: '#B8252B',
+    brandHover: '#8E1A1F',
+    brandSoft: '#FCEEEE',
+    header: '#5A0F18',
+    headerDeep: '#4A0E14',
+    headerInk: '#F7EBD3',
+    headerAccent: '#E9C98A',
+    selected: '#7A1420',
 
-    // Split gold tokens to guarantee WCAG 2.2 AA compliance
-    goldAccent: '#C59B27',    // Decorative borders, dividers, icons ONLY (never body text)
-    goldText: '#8A6200',      // 5.3:1 on #FFFFFF (AA safe for readable labels/badges)
-    goldSoft: '#FBF4E2',
+    goldAccent: '#D9A441',
+    goldText: '#7A5200',
+    goldSoft: '#FFF4D6',
+    onGold: '#3B2A06',
+    cream: '#FBF5EA',
 
-    maroon: '#7A1C33',        // 9.4:1 on #FFFFFF (AAA)
-    maroonSoft: '#FAEBF0',
+    maroon: '#7A1420',
+    maroonSoft: '#FCEEEE',
 
-    border: '#E2DFD7',
-    controlBorder: '#7C8B84',
-    success: '#137333',       // 5.9:1 on #FFFFFF (AA)
-    warning: '#9A5200',       // 5.4:1 on #FFFFFF (AA)
-    danger: '#B42318',        // 6.4:1 on #FFFFFF (AA)
-    dangerSoft: '#FFF0EE',
-    focus: '#0F5C44',
+    border: '#ECE8E4',
+    controlBorder: '#E2DDD8',
+    radioBorder: '#CFC8C1',
+    success: '#1D6B43',
+    successSoft: '#E7F5EC',
+    successBar: '#2F8A57',
+    warning: '#7A5200',
+    warningBar: '#E3A21A',
+    info: '#1F5E78',
+    infoSoft: '#E6F1F5',
+    danger: '#B8252B',
+    dangerSoft: '#FCEEEE',
+    focus: '#B8252B',
+    facebook: '#1877F2',
   },
-  spacing: { 1: 4, 2: 8, 3: 12, 4: 16, 6: 24, 8: 32 },
-  radii: { control: 12, card: 18, pill: 999 },
+  // Colours of the four printed card designs.
+  cards: {
+    jamdani: { ground: '#7A1420', line: '#D9A441', title: '#E9C98A', name: '#F7EBD3', date: '#F7EBD3' },
+    holud: { ground: '#F2B630', line: '#3F5A2A', title: '#4C3B0E', name: '#2E2207', date: '#2E2207' },
+    mughal: { ground: '#173D32', line: '#C9A45C', title: '#D9BE85', name: '#F3EBD8', date: '#F3EBD8' },
+    shapla: { ground: '#FBEFEF', line: '#B23A55', title: '#8E2D45', name: '#4A1A26', date: '#4A1A26' },
+  },
+  fonts: {
+    body: 'Figtree_400Regular',
+    bodyMedium: 'Figtree_500Medium',
+    bodySemiBold: 'Figtree_600SemiBold',
+    bodyBold: 'Figtree_700Bold',
+    bangla: 'AnekBangla_400Regular',
+    banglaMedium: 'AnekBangla_500Medium',
+    banglaSemiBold: 'AnekBangla_600SemiBold',
+    banglaBold: 'AnekBangla_700Bold',
+    cardBangla: 'TiroBangla_400Regular',
+    cardName: 'CormorantGaramond_600SemiBold_Italic',
+    cardScript: 'CormorantGaramond_500Medium_Italic',
+  },
+  spacing: { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32 },
+  radii: { control: 14, button: 16, card: 18, sheet: 22, pill: 999 },
   touchTargetMin: 44,
   shadows: {
     card: {
-      shadowColor: '#18221E',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.06,
-      shadowRadius: 16,
-      elevation: 3, // Android elevation
+      shadowColor: '#3A080E',
+      shadowOffset: { width: 0, height: 12 },
+      shadowOpacity: 0.14,
+      shadowRadius: 24,
+      elevation: 6,
     },
   },
   typographyMobilePx: {
@@ -45,7 +82,7 @@ export const tokens = {
     lg: 18,
     xl: 22,
     h2: 26,
-    h1: 32,
+    h1: 28,
   },
 } as const;
 

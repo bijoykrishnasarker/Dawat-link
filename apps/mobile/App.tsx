@@ -14,6 +14,8 @@ import { CreateEventWizard, type PublishedEventDraft } from './src/screens/Creat
 import { ShareSheetScreen } from './src/screens/ShareSheetScreen';
 import type { FrameVariant } from './src/components/DecorativeCardFrame';
 import { m, type AppLocale } from './src/lib/i18n';
+import { readPreview } from './src/preview/readPreview';
+import { useAppFonts } from './src/shared/useAppFonts';
 
 type TabKey = 'home' | 'templates' | 'credits' | 'profile';
 type StackScreen = 'tabs' | 'create_wizard' | 'ai_studio' | 'dashboard' | 'share_sheet';
@@ -51,6 +53,21 @@ function loadPersistedSession(): Partial<PersistedSessionState> {
 }
 
 export default function App() {
+  const areFontsReady = useAppFonts();
+  if (!areFontsReady) return null;
+
+  const preview = readPreview();
+  if (!preview) return <HostApp />;
+  return (
+    <SafeAreaProvider>
+      <View style={styles.preview}>
+        <preview.Component locale={preview.locale} />
+      </View>
+    </SafeAreaProvider>
+  );
+}
+
+function HostApp() {
   const [saved] = useState<Partial<PersistedSessionState>>(() => loadPersistedSession());
   const [authUser, setAuthUser] = useState<{ email: string; fullName: string } | null>(
     saved.authUser ?? null
@@ -301,6 +318,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  preview: { flex: 1, width: '100%', maxWidth: 430, alignSelf: 'center' },
   safeArea: {
     flex: 1,
     backgroundColor: tokens.colors.canvas,

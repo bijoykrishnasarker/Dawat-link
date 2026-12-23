@@ -75,3 +75,9 @@ export type MobileStringKey = keyof typeof MOBILE_STRINGS;
 export function m(key: MobileStringKey, locale: AppLocale): string {
   return MOBILE_STRINGS[key][locale];
 }
+
+export type Strings = Record<string, Record<AppLocale, string>>;
+
+export function translate<Table extends Strings>(table: Table, locale: AppLocale) {
+  return (key: keyof Table): string => table[key][locale];
+}
