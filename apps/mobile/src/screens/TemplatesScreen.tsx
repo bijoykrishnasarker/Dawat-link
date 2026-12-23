@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { tokens } from '@dawatlink/design-tokens';
 import type { FrameVariant } from '../components/DecorativeCardFrame';
 import { translate, type AppLocale } from '../lib/i18n';
@@ -18,8 +18,6 @@ import { CardTile } from './CardTile';
 
 const FILTERS = ['all', 'holud', 'nikah', 'walima'] as const;
 const CARD_RATIO = 211 / 169;
-const MAX_WIDTH = 430;
-const SIDE_PADDING = 20;
 const COLUMN_GAP = 12;
 
 interface Props {
@@ -35,8 +33,9 @@ export function TemplatesScreen({ locale = 'en', personalization, onOpenAiStudio
   const t = translate(TEMPLATE_STRINGS, locale);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
   const [query, setQuery] = useState('');
-  const screenWidth = Math.min(useWindowDimensions().width, MAX_WIDTH);
-  const cardWidth = (screenWidth - SIDE_PADDING * 2 - COLUMN_GAP) / 2;
+  // Measured, not taken from the window: a desktop scrollbar narrows the page.
+  const [gridWidth, setGridWidth] = useState(0);
+  const cardWidth = Math.floor((gridWidth - COLUMN_GAP) / 2);
   const cardHeight = cardWidth * CARD_RATIO;
 
   const matches = (title: string) => title.toLowerCase().includes(query.trim().toLowerCase());
@@ -82,8 +81,8 @@ export function TemplatesScreen({ locale = 'en', personalization, onOpenAiStudio
         </Pressable>
       )}
 
-      <View style={styles.grid}>
-        {printed.map((card) => (
+      <View style={styles.grid} onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
+        {gridWidth > 0 && printed.map((card) => (
           <CardTile key={card.design} width={cardWidth} title={card.title} {...printedTier(card)} onPress={() => onSelectTemplate(card.variant, card.design)}>
             <CardArt design={card.design} width={cardWidth} height={cardHeight} radius={16} title={card.greeting} names={['Nusrat', 'Fahim']} date="15 · 01 · 2027" label={card.title} style={styles.thumb} />
           </CardTile>
@@ -98,7 +97,7 @@ export function TemplatesScreen({ locale = 'en', personalization, onOpenAiStudio
 const styles = StyleSheet.create({
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 242 },
   header: { paddingTop: 62 },
-  summary: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 30, marginTop: 6 },
+  summary: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, marginTop: 6 },
   filters: { marginTop: 40, flexGrow: 0 },
   filterRow: { gap: 8 },
   ai: { marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: tokens.radii.card, backgroundColor: tokens.colors.brandSoft },
