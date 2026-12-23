@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', gap: 16 },
   text: { flex: 1, minWidth: 0, gap: 6, paddingTop: 2 },
   start: { alignItems: 'flex-start' },
-  headline: { maxWidth: 170 },
+  headline: { maxWidth: 150 },
   replies: { gap: 10 },
   bar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', gap: 2 },
   totals: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 4 },

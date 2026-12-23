@@ -25,10 +25,9 @@ interface Props {
   /** Password reset is not built yet; the product passes nothing. */
   onForgot?: () => void;
   onBack: () => void;
-  onChangeLocale: () => void;
 }
 
-export function SignInForm({ form, update, error, isLoading, onSubmit, onGoogle, onFacebook, onForgot, onBack, onChangeLocale }: Props) {
+export function SignInForm({ form, update, error, isLoading, onSubmit, onGoogle, onFacebook, onForgot, onBack }: Props) {
   const t = translate(AUTH_STRINGS, form.locale);
   const [isShown, setIsShown] = useState(false);
   const isSignUp = form.mode === 'signup';
@@ -38,7 +37,7 @@ export function SignInForm({ form, update, error, isLoading, onSubmit, onGoogle,
       <Screen
         contentStyle={styles.fill}
         backdrop={<><Ornament name="signInRosette" width={320} height={320} style={styles.watermark} /><HeaderStrip /></>}
-        top={<TopBar title="" backLabel={t('back')} onBack={onBack} right={<TextLink label={form.locale === 'en' ? 'বাংলা' : 'EN'} onPress={onChangeLocale} />} />}
+        top={<TopBar title="" backLabel={t('back')} onBack={onBack} />}
       >
         <AppText accessibilityRole="header" size={28} lineHeight={32} weight="700" style={styles.title}>{isSignUp ? t('createTitle') : t('signIn')}</AppText>
         <AppText size={16} lineHeight={22} color={tokens.colors.muted} style={styles.lead}>{isSignUp ? t('createHelp') : t('welcomeBack')}</AppText>
@@ -71,7 +70,6 @@ export function SignInForm({ form, update, error, isLoading, onSubmit, onGoogle,
           <AppText size={15} color={tokens.colors.muted}>{isSignUp ? t('haveAccount') : t('newHere')}</AppText>
           <TextLink size={15} label={isSignUp ? t('signIn') : t('createTitle')} onPress={() => update({ mode: isSignUp ? 'login' : 'signup' })} />
         </View>
-        <AppText size={13} lineHeight={18} color={tokens.colors.faint} align="center" style={styles.terms}>{t('terms')}</AppText>
       </Screen>
     </KeyboardAvoidingView>
   );
@@ -94,5 +92,4 @@ const styles = StyleSheet.create({
   providers: { flexDirection: 'row', gap: 10, marginTop: 20 },
   grow: { flex: 1 },
   switch: { marginTop: 20, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 2 },
-  terms: { marginTop: 12 },
 });

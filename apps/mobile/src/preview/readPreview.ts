@@ -6,8 +6,8 @@ import { PREVIEW_SCREENS } from './previewScreens';
 export function readPreview() {
   if (!__DEV__ || Platform.OS !== 'web' || typeof window === 'undefined') return null;
   const params = new URLSearchParams(window.location.search);
-  const Component = PREVIEW_SCREENS[params.get('preview') ?? ''];
-  if (!Component) return null;
+  const start = params.get('preview') ?? '';
+  if (!PREVIEW_SCREENS[start]) return null;
   const locale: AppLocale = params.get('locale') === 'bn' ? 'bn' : 'en';
-  return { Component, locale };
+  return { start, locale };
 }

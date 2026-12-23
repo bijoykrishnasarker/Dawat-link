@@ -12,7 +12,7 @@ Source of truth: https://claude.ai/artifact/FHNEWeU8w9qWDvBXopXw9M (version 1798
 3. Given the public web app (`apps/guest-web`), when the three RSVP pages are shown, then each matches its artboard. They are not part of the host app.
 4. Given any ornament, when it is rendered, then it uses the SVG from the canvas unchanged. No style is added that the canvas does not have.
 5. Given a screen or control whose behaviour is not built yet (personalization, guest list, add family, print export, one-QR RSVP, AI generation), when a host or guest uses the product, then they cannot reach it. It is viewable with sample data in a development-only preview.
-6. Given anything the app can do today, when the redesign is applied, then it still works, including controls not drawn. Two exceptions are removed: the dark mode toggle, and the one-time pass screen with store purchase buttons, replaced by Plans.
+6. Given a host screen, when compared with its artboard, then it has no control the artboard does not draw, even where the app had one before (owner's decision, 2026-12-23). The one exception is the share rows of criterion 10. Sheets and panels opened by tapping a drawn control may remain.
 7. Given any screen, when shown in Bangla or English at 360 px width, then no text is cut off or overlaps.
 8. Given any text, when its contrast is below 4.5:1 (3:1 for large text), then it is reported to the owner with a proposed fix, and the canvas colour is kept until the owner decides.
 9. Given the screen code, when inspected, then colours and type come from the shared design tokens.
@@ -70,6 +70,7 @@ UI first. Behaviour for new screens comes in later specs.
 - [x] Welcome, sign in, home, profile, plans, AI studio
 
 ## Handoff
+- 2026-12-23: every screen now matches its artboard (criterion 6); the preview is clickable (`?preview=welcome`). Removed from the app: event types, parents' names and photos, Maps link, music, link-name editing, card animation, upload own card, animated templates, catering totals, wish moderation, language switch outside Home and Profile.
 - Done: all screens and the three RSVP pages built and committed; verify passed (design tests, type-check, build; web screenshots in English and Bangla).
 - Next: the owner accepts or rejects the open security risks below, then 07-finish (G3).
 - Not tested: Android (no emulator on the build machine). The owner checks on a phone.

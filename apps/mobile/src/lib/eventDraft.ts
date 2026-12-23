@@ -51,7 +51,7 @@ export function createDraft(variant: FrameVariant, design: CardDesign | undefine
     animStyle: 'royal_lotus',
     designSource: 'template',
     hideCardTextOverlay: false,
-    editLang: 'en',
+    editLang: locale,
     cardLang: locale,
     groomNameEn: '', groomNameBn: '', groomParentsEn: '', groomParentsBn: '', groomPhotoUrl: null,
     brideNameEn: '', brideNameBn: '', brideParentsEn: '', brideParentsBn: '', bridePhotoUrl: null,

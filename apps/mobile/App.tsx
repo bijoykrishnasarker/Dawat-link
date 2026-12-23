@@ -14,6 +14,7 @@ import type { CardDesign } from './src/shared/CardArt';
 import { ShareSheetScreen } from './src/screens/ShareSheetScreen';
 import type { FrameVariant } from './src/components/DecorativeCardFrame';
 import { m, type AppLocale } from './src/lib/i18n';
+import { PreviewHost } from './src/preview/PreviewHost';
 import { readPreview } from './src/preview/readPreview';
 import { TabBar } from './src/shared/TabBar';
 import { useAppFonts } from './src/shared/useAppFonts';
@@ -63,7 +64,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <View style={styles.preview}>
-        <preview.Component locale={preview.locale} />
+        <PreviewHost start={preview.start} locale={preview.locale} />
       </View>
     </SafeAreaProvider>
   );
@@ -83,7 +84,6 @@ function HostApp() {
   const [wizardStartStep, setWizardStartStep] = useState<WizardStep>(
     typeof saved.wizardStartStep === 'string' ? saved.wizardStartStep : 'details'
   );
-  const [isUploadingOwn, setIsUploadingOwn] = useState(false);
   const [selectedDesign, setSelectedDesign] = useState<CardDesign | undefined>(saved.selectedDesign);
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(
     saved.selectedVariant ?? 'emerald'
@@ -143,7 +143,6 @@ function HostApp() {
         {!authUser ? (
           <WelcomeSignInScreen
             locale={locale}
-            onChangeLocale={setLocale}
             onSignedIn={(user) => setAuthUser(user)}
           />
         ) : stackScreen === 'create_wizard' ? (
@@ -151,9 +150,7 @@ function HostApp() {
             initialStep={wizardStartStep}
             initialVariant={selectedVariant}
             initialDesign={selectedDesign}
-            initialSource={isUploadingOwn ? 'uploaded_own' : 'template'}
             locale={locale}
-            onChangeLocale={setLocale}
             onStepChange={(s) => setWizardStartStep(s)}
             onCancel={() => {
               setWizardStartStep('details');
@@ -180,13 +177,8 @@ function HostApp() {
         ) : stackScreen === 'dashboard' ? (
           <DashboardScreen
             activeSlug={activeEvent.slug}
-            activeTitle={activeEvent.hostNamesEn || activeEvent.titleEn}
             locale={locale}
             onBack={() => setStackScreen('tabs')}
-            onUnlockAll={() => {
-              setStackScreen('tabs');
-              setActiveTab('credits');
-            }}
           />
         ) : stackScreen === 'share_sheet' ? (
           <ShareSheetScreen
@@ -217,7 +209,6 @@ function HostApp() {
                   onOpenProfile={() => setActiveTab('profile')}
                   onOpenCreateWizard={() => {
                     setSelectedDesign(undefined);
-                    setIsUploadingOwn(false);
                     setWizardStartStep('details');
                     setStackScreen('create_wizard');
                   }}
@@ -235,16 +226,9 @@ function HostApp() {
               {activeTab === 'templates' && (
                 <TemplatesScreen
                   locale={locale}
-                  onUploadOwn={() => {
-                    setSelectedDesign(undefined);
-                    setIsUploadingOwn(true);
-                    setWizardStartStep('design');
-                    setStackScreen('create_wizard');
-                  }}
                   onSelectTemplate={(variant, design) => {
                     setSelectedVariant(variant);
                     setSelectedDesign(design);
-                    setIsUploadingOwn(false);
                     setWizardStartStep('details');
                     setStackScreen('create_wizard');
                   }}

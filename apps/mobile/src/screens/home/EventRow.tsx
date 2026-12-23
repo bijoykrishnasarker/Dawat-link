@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { tokens } from '@dawatlink/design-tokens';
 import { m, type AppLocale } from '../../lib/i18n';
 import { AppText } from '../../shared/AppText';
-import { TextLink } from '../../shared/TextLink';
 import { EventThumb } from './EventThumb';
 import { homeText } from './homeText';
 import type { HomeEventItem } from './useHomeEvents';
@@ -18,10 +17,9 @@ interface Props {
   index: number;
   locale: AppLocale;
   onOpen: () => void;
-  onShare: () => void;
 }
 
-export function EventRow({ event, index, locale, onOpen, onShare }: Props) {
+export function EventRow({ event, index, locale, onOpen }: Props) {
   const text = homeText(locale);
   const title = text.title(event);
   const tone = BADGE_TONES[index % BADGE_TONES.length]!;
@@ -45,8 +43,6 @@ export function EventRow({ event, index, locale, onOpen, onShare }: Props) {
           <AppText size={12} lineHeight={16} color={tokens.colors.faint}>{text.coming}</AppText>
         </View>
       </Pressable>
-      {/* Events with a date are the artboard's rows; the rest keep their share link. */}
-      {!event.date && <View style={styles.share}><TextLink label={m('home.share', locale)} onPress={onShare} /></View>}
     </View>
   );
 }
@@ -57,5 +53,4 @@ const styles = StyleSheet.create({
   badge: { width: 48, height: 56, paddingTop: 4, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderBottomLeftRadius: 12, borderBottomRightRadius: 12, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, minWidth: 0, gap: 2 },
   total: { alignItems: 'flex-end' },
-  share: { alignItems: 'flex-end', borderTopWidth: 1, borderTopColor: tokens.colors.border },
 });

@@ -13,39 +13,36 @@ import { Segmented } from '../shared/Segmented';
 import { TopBar } from '../shared/TopBar';
 import { GuestRow } from './guests/GuestRow';
 import { ManualGuestSheet } from './guests/ManualGuestSheet';
-import { useRsvps } from './guests/useRsvps';
+import { useRsvps, type RsvpItem } from './guests/useRsvps';
 
 interface Props {
   activeSlug?: string;
-  activeTitle?: string;
   locale?: AppLocale;
   /** Per-ceremony tabs; hidden until the guest list is stored per event. */
   eventTabs?: string[];
   /** The Add family screen; until it is built, "Add family" opens the manual guest sheet. */
   onAddFamily?: () => void;
   onBack?: () => void;
-  onUnlockAll?: () => void;
+  /** Sample list and totals for the development preview. */
+  sample?: { guests: RsvpItem[]; coming: number; declined: number; waiting: number };
 }
 
-const CEREMONY_TOTALS = [
-  { name: 'Gaye Holud', adults: 64, kids: 14 },
-  { name: 'Akd & Walima', adults: 92, kids: 16 },
-];
-
-export function DashboardScreen({ activeSlug = 'rafi-weds-nusrat', activeTitle = 'Rafiul & Nusrat', locale = 'en', eventTabs, onAddFamily, onBack, onUnlockAll }: Props) {
+export function DashboardScreen({ activeSlug = 'rafi-weds-nusrat', locale = 'en', eventTabs, onAddFamily, onBack, sample }: Props) {
   const t = translate(GUEST_STRINGS, locale);
-  const { rsvps, toggleWish, addGuest } = useRsvps(activeSlug);
+  const { rsvps, addGuest } = useRsvps(activeSlug);
   const [search, setSearch] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [eventTab, setEventTab] = useState(eventTabs?.[0] ?? '');
 
   const query = search.toLowerCase();
-  const filtered = rsvps.filter((r) => r.guestName.toLowerCase().includes(query) || r.meta.toLowerCase().includes(query));
+  const list = sample?.guests ?? rsvps;
+  const filtered = list.filter((r) => r.guestName.toLowerCase().includes(query) || r.meta.toLowerCase().includes(query));
+  const totals = sample ?? { coming: list.reduce((sum, guest) => sum + guest.plates, 0), declined: 0, waiting: 0 };
   const stats = [
-    { value: 94, label: t('replies'), color: tokens.colors.successBar },
-    { value: 186 + (rsvps.length - 2) * 4, label: t('plates'), color: tokens.colors.warningBar },
-    { value: 12, label: t('declined'), color: tokens.colors.radioBorder },
+    { value: totals.coming, label: t('comingCount'), color: tokens.colors.successBar },
+    { value: totals.declined, label: t('declined'), color: tokens.colors.switchOff },
+    { value: totals.waiting, label: t('waiting'), color: tokens.colors.warningBar },
   ];
   const searchButton = (
     <Pressable accessibilityRole="button" accessibilityLabel={t('search')} aria-expanded={isSearching} onPress={() => { setIsSearching(!isSearching); setSearch(''); }} style={styles.round}>
@@ -65,13 +62,12 @@ export function DashboardScreen({ activeSlug = 'rafi-weds-nusrat', activeTitle =
       }
     >
       <View style={styles.intro}>
-        <AppText size={13} color={tokens.colors.muted}>{activeTitle}</AppText>
         {eventTabs && <Segmented label={t('title')} options={eventTabs.map((name) => ({ key: name, label: name }))} value={eventTab} onChange={setEventTab} />}
         {isSearching && <Input label={t('search')} placeholder={t('searchHint')} value={search} onChangeText={setSearch} autoFocus />}
       </View>
 
       <View style={styles.bar} aria-hidden>
-        {stats.map((stat) => <View key={stat.label} style={{ flex: stat.value, backgroundColor: stat.color }} />)}
+        {stats.map((stat) => <View key={stat.label} style={{ flex: stat.value || 0.001, backgroundColor: stat.color }} />)}
       </View>
       <View style={styles.stats}>
         {stats.map((stat) => (
@@ -85,25 +81,9 @@ export function DashboardScreen({ activeSlug = 'rafi-weds-nusrat', activeTitle =
         ))}
       </View>
 
-      <View style={styles.catering}>
-        <AppText size={15} weight="700">{t('catering')}</AppText>
-        {CEREMONY_TOTALS.map((ceremony) => (
-          <View key={ceremony.name} style={styles.cateringRow}>
-            <AppText size={13} color={tokens.colors.muted} style={styles.grow}>{ceremony.name}</AppText>
-            <AppText size={13} weight="600">{`${ceremony.adults} ${t('adults')} + ${ceremony.kids} ${t('kids')} = ${ceremony.adults + ceremony.kids}`}</AppText>
-          </View>
-        ))}
-      </View>
-
       {filtered.map((guest, index) => (
-        <GuestRow key={guest.id} guest={guest} index={index} locale={locale} onToggleWish={() => toggleWish(guest.id)} />
+        <GuestRow key={guest.id} guest={guest} index={index} locale={locale} />
       ))}
-
-      <View style={styles.redacted}>
-        <Ornament name="lock" width={16} height={16} color={tokens.colors.brand} />
-        <AppText size={13} style={styles.grow}>{t('redacted')}</AppText>
-        <Button variant="outline" label={t('unlock')} onPress={() => onUnlockAll?.()} />
-      </View>
 
       <ManualGuestSheet locale={locale} visible={isAdding} onClose={() => setIsAdding(false)} onSave={(guest) => { addGuest(guest); setIsAdding(false); }} />
     </Screen>
@@ -121,7 +101,4 @@ const styles = StyleSheet.create({
   stat: { flex: 1, gap: 2 },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  catering: { marginTop: 14, gap: 6, padding: 14, borderWidth: 1, borderColor: tokens.colors.border, borderRadius: tokens.radii.card },
-  cateringRow: { flexDirection: 'row', gap: 8 },
-  redacted: { marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: tokens.radii.card, backgroundColor: tokens.colors.brandSoft },
 });

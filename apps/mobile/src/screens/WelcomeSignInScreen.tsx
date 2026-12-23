@@ -6,11 +6,10 @@ import { Welcome } from './auth/Welcome';
 
 interface Props {
   locale: AppLocale;
-  onChangeLocale: (loc: AppLocale) => void;
   onSignedIn: (user: { email: string; fullName: string }) => void;
 }
 
-export function WelcomeSignInScreen({ locale, onChangeLocale, onSignedIn }: Props) {
+export function WelcomeSignInScreen({ locale, onSignedIn }: Props) {
   const [isOnForm, setIsOnForm] = useState(false);
   const [fields, setFields] = useState({ mode: 'login' as AuthForm['mode'], email: '', password: '', fullName: '' });
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -23,10 +22,9 @@ export function WelcomeSignInScreen({ locale, onChangeLocale, onSignedIn }: Prop
     setIsOnForm(true);
   };
   const google = () => signInWithGoogle(locale, handlers);
-  const toggleLocale = () => onChangeLocale(locale === 'en' ? 'bn' : 'en');
 
   if (!isOnForm) {
-    return <Welcome locale={locale} error={errorMsg} onChangeLocale={toggleLocale} onGoogle={google} onSignUp={() => open('signup')} onSignIn={() => open('login')} />;
+    return <Welcome locale={locale} error={errorMsg} onGoogle={google} onSignUp={() => open('signup')} onSignIn={() => open('login')} />;
   }
   return (
     <SignInForm
@@ -40,7 +38,6 @@ export function WelcomeSignInScreen({ locale, onChangeLocale, onSignedIn }: Prop
       onSubmit={() => submitAuth({ ...fields, locale }, handlers)}
       onGoogle={google}
       onBack={() => setIsOnForm(false)}
-      onChangeLocale={toggleLocale}
     />
   );
 }

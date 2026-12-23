@@ -17,7 +17,6 @@ const HERO_HEIGHT = 470;
 interface Props {
   locale: AppLocale;
   error: string | null;
-  onChangeLocale: () => void;
   onGoogle: () => void;
   /** Facebook sign-in is not built yet; the product passes nothing. */
   onFacebook?: () => void;
@@ -31,7 +30,7 @@ function HeroCard({ design, title, width, height }: { design: CardDesign; title:
   );
 }
 
-export function Welcome({ locale, error, onChangeLocale, onGoogle, onFacebook, onSignUp, onSignIn }: Props) {
+export function Welcome({ locale, error, onGoogle, onFacebook, onSignUp, onSignIn }: Props) {
   const t = translate(AUTH_STRINGS, locale);
   const top = useSafeAreaInsets().top;
 
@@ -41,9 +40,6 @@ export function Welcome({ locale, error, onChangeLocale, onGoogle, onFacebook, o
         <MaroonHeader height={HERO_HEIGHT} ground={tokens.colors.welcomeGround} jali="welcomeJali" rosette={{ name: 'welcomeRosette', size: 420, top: 40, right: -15, opacity: 0.32 }} hasArch arch="welcomeArch" />
         <View style={[styles.brandRow, { top: Math.max(top + 10, 64) }]}>
           <AppText size={22} weight="700" color={tokens.colors.headerInk}>{t('brand')}</AppText>
-        </View>
-        <View style={[styles.locale, { top: Math.max(top + 4, 58) }]}>
-          <TextLink label={locale === 'en' ? 'বাংলা' : 'EN'} color={tokens.colors.headerAccent} onPress={onChangeLocale} />
         </View>
         <View style={styles.fan}>
           <View style={[styles.card, styles.left]}><HeroCard design="holud" title="গায়ে হলুদ" width={150} height={210} /></View>
@@ -72,7 +68,6 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: 24 },
   hero: { height: HERO_HEIGHT, width: '100%', maxWidth: 390, alignSelf: 'center' },
   brandRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  locale: { position: 'absolute', right: 16 },
   fan: { position: 'absolute', top: 0, left: 0, right: 0, height: HERO_HEIGHT },
   card: { position: 'absolute', ...tokens.shadows.invitation },
   left: { left: 30, top: 168, transform: [{ rotate: '-9deg' }] },

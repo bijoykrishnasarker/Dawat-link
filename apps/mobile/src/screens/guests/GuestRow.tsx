@@ -5,16 +5,16 @@ import { translate, type AppLocale } from '../../lib/i18n';
 import { GUEST_STRINGS } from '../../lib/strings/guests';
 import { AppText } from '../../shared/AppText';
 import { Pill } from '../../shared/Pill';
-import { TextLink } from '../../shared/TextLink';
 import type { RsvpItem } from './useRsvps';
 
 const AVATAR_TONES = [
   { background: tokens.colors.brandSoft, color: tokens.colors.brand },
   { background: tokens.colors.infoSoft, color: tokens.colors.info },
   { background: tokens.colors.goldSoft, color: tokens.colors.goldText },
+  { background: tokens.colors.successSoft, color: tokens.colors.success },
 ];
 
-export function GuestRow({ guest, index, locale, onToggleWish }: { guest: RsvpItem; index: number; locale: AppLocale; onToggleWish: () => void }) {
+export function GuestRow({ guest, index, locale }: { guest: RsvpItem; index: number; locale: AppLocale }) {
   const t = translate(GUEST_STRINGS, locale);
   const tone = AVATAR_TONES[index % AVATAR_TONES.length]!;
   return (
@@ -25,18 +25,13 @@ export function GuestRow({ guest, index, locale, onToggleWish }: { guest: RsvpIt
       <View style={styles.body}>
         <View style={styles.head}>
           <AppText size={15} lineHeight={20} weight="600" style={styles.grow}>{guest.guestName}</AppText>
-          <Pill tone={guest.badge === 'Attending' ? 'success' : 'neutral'} label={guest.badge === 'Attending' ? t('coming') : t('addedByHost')} />
+          <Pill tone={guest.badge === 'Attending' ? 'success' : 'neutral'} label={t(guest.badge === 'Attending' ? 'coming' : guest.badge === 'Declined' ? 'cantCome' : 'addedByHost')} />
         </View>
         <AppText size={13} lineHeight={18} color={tokens.colors.muted}>{guest.meta}</AppText>
         {guest.wish ? (
-          <>
-            <View style={styles.wish}>
-              <AppText size={14} lineHeight={20} color={tokens.colors.muted}>“{guest.wish}”</AppText>
-            </View>
-            <View style={styles.toggle}>
-              <TextLink label={guest.wishPublic ? t('wishPublic') : t('wishHidden')} onPress={onToggleWish} />
-            </View>
-          </>
+          <View style={styles.wish}>
+            <AppText size={14} lineHeight={20} color={tokens.colors.muted}>“{guest.wish}”</AppText>
+          </View>
         ) : null}
       </View>
     </View>
@@ -50,5 +45,4 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   grow: { flex: 1 },
   wish: { marginTop: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: tokens.colors.surfaceMuted },
-  toggle: { alignSelf: 'flex-start' },
 });

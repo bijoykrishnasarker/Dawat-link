@@ -5,15 +5,14 @@ export interface RsvpItem {
   id: string;
   guestName: string;
   meta: string;
-  badge: 'Attending' | 'Host Manual';
+  badge: 'Attending' | 'Declined' | 'Host Manual';
   wish?: string;
-  wishPublic?: boolean;
   plates: number;
 }
 
 const INITIAL_RSVPS: RsvpItem[] = [
-  { id: '1', guestName: 'Tanvir Ahmed & Family', meta: '+880 1711-223344 · Holud (2A), Walima (2A+1K)', badge: 'Attending', wish: 'Mubarak! Wishing you both happiness.', wishPublic: true, plates: 5 },
-  { id: '2', guestName: 'Abdul Karim (Chacha)', meta: 'No phone recorded · Walima (3A + 0K)', badge: 'Host Manual', plates: 3 },
+  { id: '1', guestName: 'Tanvir Ahmed & Family', meta: '5 seats · replied by link', badge: 'Attending', wish: 'Mubarak! Wishing you both happiness.', plates: 5 },
+  { id: '2', guestName: 'Abdul Karim (Chacha)', meta: '3 seats', badge: 'Host Manual', plates: 3 },
 ];
 
 export interface ManualGuest {
@@ -52,10 +51,9 @@ export function useRsvps(activeSlug: string) {
             list.map((item) => ({
               id: item.id,
               guestName: item.guestName,
-              meta: `${item.guestPhone ?? 'No phone recorded'} · ${item.adultsCount}A + ${item.kidsCount}K`,
+              meta: `${item.adultsCount + item.kidsCount} seats`,
               badge: item.source === 'host_manual' ? 'Host Manual' : 'Attending',
               wish: item.wishMessage ?? undefined,
-              wishPublic: !item.isWishHidden,
               plates: item.adultsCount + item.kidsCount,
             }))
           );
@@ -64,14 +62,7 @@ export function useRsvps(activeSlug: string) {
       .catch(() => null);
   }, [activeSlug]);
 
-  const toggleWish = (id: string) =>
-    setRsvps((prev) => prev.map((item) => (item.id === id ? { ...item, wishPublic: !item.wishPublic } : item)));
-
   const addGuest = async (guest: ManualGuest) => {
-    const phonePart = guest.phone.trim() || 'No phone recorded';
-    const parts: string[] = [];
-    if (guest.isWalima) parts.push(`Walima (${guest.adults}A+${guest.kids}K)`);
-    if (guest.isHolud) parts.push('Holud (2A)');
     try {
       await fetch(`${API_BASE_URL}/api/v1/public/demo-events/${activeSlug}/rsvps`, {
         method: 'POST',
@@ -87,10 +78,10 @@ export function useRsvps(activeSlug: string) {
       // ignore if offline
     }
     setRsvps((prev) => [
-      { id: String(Date.now()), guestName: guest.name.trim(), meta: `${phonePart} · ${parts.join(', ') || 'Declined'}`, badge: 'Host Manual', plates: platesFor(guest) },
+      { id: String(Date.now()), guestName: guest.name.trim(), meta: `${platesFor(guest)} seats`, badge: 'Host Manual', plates: platesFor(guest) },
       ...prev,
     ]);
   };
 
-  return { rsvps, toggleWish, addGuest };
+  return { rsvps, addGuest };
 }

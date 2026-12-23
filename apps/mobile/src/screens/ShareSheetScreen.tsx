@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
-import { sanitizePersonalizedGreeting } from '@dawatlink/contracts';
 import { tokens } from '@dawatlink/design-tokens';
 import { translate, type AppLocale } from '../lib/i18n';
 import { copyTextSafe, openUrl, sendInvite, type ShareChannel } from '../lib/shareInvite';
@@ -9,7 +8,6 @@ import { WEB_SITE_ORIGIN } from '../lib/supabase';
 import { AppText } from '../shared/AppText';
 import { Button } from '../shared/Button';
 import { CardArt, type CardDesign } from '../shared/CardArt';
-import { Input } from '../shared/Input';
 import { MaroonHeader } from '../shared/MaroonHeader';
 import { Pill } from '../shared/Pill';
 import { Ornament } from '../shared/Ornament';
@@ -33,6 +31,8 @@ interface Props {
   familyPlan?: string;
   cardDate?: string;
   onBack: () => void;
+  /** Where "Done" goes; the back button's target when not given. */
+  onDone?: () => void;
 }
 
 const CHANNELS: Array<{ channel: ShareChannel; label: 'whatsapp' | 'imo' | 'messenger' | 'sms' | 'more'; icon?: OrnamentName; background: string; color: string }> = [
@@ -52,16 +52,13 @@ function IconTile({ icon, background, color }: { icon?: OrnamentName; background
   );
 }
 
-export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'jamdani', familyPlan, cardDate = '', onPrint, onBack }: Props) {
+export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'jamdani', familyPlan = 'Plus plan', cardDate = '', onPrint, onBack, onDone = onBack }: Props) {
   const t = translate(SHARE_STRINGS, locale);
-  const [guestName, setGuestName] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [showsPrivateLinks, setShowsPrivateLinks] = useState(false);
   const [familyToken, setFamilyToken] = useState(INITIAL_FAMILY_TOKEN);
 
   const liveUrl = `${WEB_SITE_ORIGIN}/i/${slug}`;
-  const safeGuest = sanitizePersonalizedGreeting(guestName);
-  const personalUrl = safeGuest ? `${liveUrl}?to=${encodeURIComponent(safeGuest)}` : liveUrl;
   const names = (hostNamesBn || slug).split(/ & | ও /);
 
   const showNotice = (message: string) => {
@@ -77,7 +74,7 @@ export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'j
     await Share.share({ message: url });
   };
   const send = async (channel: ShareChannel) => {
-    const url = guestName.trim() ? personalUrl : liveUrl;
+    const url = liveUrl;
     const result = await sendInvite(channel, hostNamesBn, url);
     if (result === 'copied') showNotice(t('messageCopied'));
     if (result === 'failed') showNotice(`${t('linkReady')} ${url}`);
@@ -90,7 +87,7 @@ export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'j
         <MaroonHeader height={384} jali="shareJali" rosette={{ name: 'shareRosette', size: 300, top: 26, right: 45, opacity: 0.42 }} hasArch />
       </View>
       <View style={styles.bleed}>
-        <TopBar title={t('title')} backLabel={t('back')} onBack={onBack} onDark right={<TextLink size={15} color={tokens.colors.headerInk} label={t('done')} onPress={onBack} />} />
+        <TopBar title={t('title')} backLabel={t('back')} onBack={onBack} onDark right={<TextLink size={15} color={tokens.colors.headerInk} label={t('done')} onPress={onDone} />} />
       </View>
       <View style={styles.hero}>
         <View>
@@ -126,15 +123,6 @@ export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'j
         </RowGroup>
         {showsPrivateLinks && <PrivateLinks locale={locale} publicUrl={liveUrl} familyToken={familyToken} onRenewToken={setFamilyToken} onCopy={copyLink} onNotice={showNotice} />}
       </View>
-
-      <View style={styles.greeting}>
-        <Input label={t('greetingLabel')} maxLength={40} value={guestName} onChangeText={setGuestName} />
-        <AppText size={13} lineHeight={18} color={tokens.colors.muted}>{safeGuest ? `${t('greetingReady')} ${safeGuest}` : t('greetingHint')}</AppText>
-        <Button variant="secondary" label={t('copy')} onPress={() => copyLink(personalUrl)} />
-      </View>
-      <View style={styles.center}>
-        <TextLink label={t('openLive')} onPress={() => openUrl(liveUrl)} />
-      </View>
     </Screen>
   );
 }
@@ -152,6 +140,4 @@ const styles = StyleSheet.create({
   notice: { marginTop: 8 },
   block: { marginTop: 14 },
   iconTile: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  greeting: { marginTop: 24, gap: 8 },
-  center: { alignItems: 'center', marginTop: 8 },
 });

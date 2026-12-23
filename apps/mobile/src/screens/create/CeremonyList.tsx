@@ -22,7 +22,20 @@ function dateParts(value: string) {
   return { month: parsed.toLocaleString('en-GB', { month: 'short' }).toUpperCase(), day: String(parsed.getDate()) };
 }
 
-export function CeremonyList({ draft, update, locale }: Omit<StepProps, 'onBack'>) {
+export interface CeremonyRow {
+  title: string;
+  when: string;
+  month: string;
+  day: string;
+}
+
+/** "Biye / Wedding (বিয়ে)" is shown as one name in the host's language. */
+function shortTitle(title: string, locale: string): string {
+  const [en, bn] = title.replace(/\)$/, '').split(' (');
+  return locale === 'bn' && bn ? bn : en!.split(' / ').pop()!;
+}
+
+export function CeremonyList({ draft, update, locale, rows }: Omit<StepProps, 'onBack'> & { rows?: CeremonyRow[] }) {
   const t = translate(CREATE_STRINGS, locale);
   const [isAdding, setIsAdding] = useState(false);
   const all = CEREMONIES_BY_CATEGORY[draft.category] ?? CEREMONIES_BY_CATEGORY.wedding!;
@@ -47,23 +60,32 @@ export function CeremonyList({ draft, update, locale }: Omit<StepProps, 'onBack'
         {shown.map((ceremony, index) => {
           const isOn = draft.ceremonies.includes(ceremony.id);
           const tone = BADGE_TONES[index % BADGE_TONES.length]!;
+          const row = isAdding ? undefined : rows?.[index];
+          const badge = row ?? date;
+          const icon = !isAdding ? 'pencil' : isOn ? 'check' : 'plus';
           return (
-            <Pressable key={ceremony.id} accessibilityRole="checkbox" aria-checked={isOn} onPress={() => toggle(ceremony.id)} style={[styles.row, index > 0 && styles.divider]}>
+            <Pressable
+              key={ceremony.id}
+              accessibilityRole={isAdding ? 'checkbox' : 'button'}
+              aria-checked={isAdding ? isOn : undefined}
+              onPress={() => (isAdding ? toggle(ceremony.id) : setIsAdding(true))}
+              style={[styles.row, index > 0 && styles.divider]}
+            >
               <View style={[styles.badge, { backgroundColor: tone.background }]}>
-                {date ? (
+                {badge ? (
                   <>
-                    <AppText size={10} lineHeight={12} weight="700" color={tone.text}>{date.month}</AppText>
-                    <AppText size={17} lineHeight={20} weight="700" color={tone.text}>{date.day}</AppText>
+                    <AppText size={10} lineHeight={12} weight="700" color={tone.text}>{badge.month}</AppText>
+                    <AppText size={17} lineHeight={20} weight="700" color={tone.text}>{badge.day}</AppText>
                   </>
                 ) : (
                   <Ornament name="calendar" width={20} height={20} color={tone.text} />
                 )}
               </View>
               <View style={styles.text}>
-                <AppText size={15} lineHeight={20} weight="600">{ceremony.title}</AppText>
-                <AppText size={13} lineHeight={18} color={tokens.colors.muted}>{when || ceremony.desc || ceremony.badge}</AppText>
+                <AppText size={15} lineHeight={20} weight="600">{row?.title ?? shortTitle(ceremony.title, locale)}</AppText>
+                {(row?.when ?? when) ? <AppText size={13} lineHeight={18} color={tokens.colors.muted}>{row?.when ?? when}</AppText> : null}
               </View>
-              <Ornament name={isOn ? 'check' : 'plus'} width={18} height={18} color={isOn ? tokens.colors.brand : tokens.colors.muted} />
+              <Ornament name={icon} width={18} height={18} color={icon === 'check' ? tokens.colors.brand : tokens.colors.muted} />
             </Pressable>
           );
         })}

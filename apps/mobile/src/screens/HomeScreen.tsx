@@ -73,7 +73,7 @@ export function HomeScreen(props: Props) {
       </View>
       <View style={styles.rows}>
         {others.map((event, index) => (
-          <EventRow key={event.slug} event={event} index={index} locale={locale} onOpen={() => onOpenDashboard(event)} onShare={() => onOpenShareSheet(event)} />
+          <EventRow key={event.slug} event={event} index={index} locale={locale} onOpen={() => onOpenDashboard(event)} />
         ))}
       </View>
     </Screen>

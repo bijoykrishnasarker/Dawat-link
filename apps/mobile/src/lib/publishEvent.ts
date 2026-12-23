@@ -50,7 +50,7 @@ export async function syncPreview(draft: EventDraft, slug: string) {
     dateDisplay: draft.dateStr.trim() || undefined,
     timeDisplay: draft.timeStr.trim() || undefined,
     religiousHeader: draft.religiousHeader.trim() || undefined,
-    hostFamilyLine: draft.parentsEn.trim() || undefined,
+    hostFamilyLine: draft.parentsEn.trim() || draft.parentsBn.trim() || undefined,
   });
 }
 

@@ -19,7 +19,7 @@ export function InvitationPreview({ draft, side }: { draft: EventDraft; side: 'c
   const printed = PRINTED_CARDS.find((card) => card.design === draft.design);
   const names = cardNames(draft, draft.cardLang);
   if (printed && side === 'inside') {
-    const when = [draft.dateStr.trim(), draft.timeStr.trim()].filter(Boolean).join(' · ');
+    const when = [draft.dateStr.trim(), draft.timeStr.trim()].filter(Boolean).join(draft.cardLang === 'bn' ? '\n' : ' · ');
     return (
       <View style={styles.shadow}>
         <CardArt design={printed.design} width={WIDTH} height={HEIGHT} radius={15} title={draft.religiousHeader.trim() || printed.greeting} names={names} date={when} details={[draft.venueStr, draft.landmarkStr].map((line) => line.trim()).filter(Boolean)} label={names.join(' & ')} />
