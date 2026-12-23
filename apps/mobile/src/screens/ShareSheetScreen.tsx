@@ -35,16 +35,19 @@ interface Props {
   onBack: () => void;
 }
 
-const CHANNELS: Array<{ channel: ShareChannel; label: 'whatsapp' | 'messenger' | 'sms'; icon: OrnamentName; background: string; color: string; notice: 'whatsappCopied' | 'messengerCopied' | 'smsCopied' }> = [
-  { channel: 'WhatsApp', label: 'whatsapp', icon: 'whatsapp', background: tokens.colors.successSoft, color: tokens.colors.success, notice: 'whatsappCopied' },
-  { channel: 'Messenger', label: 'messenger', icon: 'messenger', background: tokens.colors.facebookSoft, color: tokens.colors.facebookInk, notice: 'messengerCopied' },
-  { channel: 'SMS', label: 'sms', icon: 'mail', background: tokens.colors.surfaceMuted, color: tokens.colors.ink, notice: 'smsCopied' },
+const CHANNELS: Array<{ channel: ShareChannel; label: 'whatsapp' | 'imo' | 'messenger' | 'sms' | 'more'; icon?: OrnamentName; background: string; color: string }> = [
+  { channel: 'WhatsApp', label: 'whatsapp', icon: 'whatsapp', background: tokens.colors.successSoft, color: tokens.colors.success },
+  // The canvas has no imo drawing, so its tile carries the name.
+  { channel: 'imo', label: 'imo', background: tokens.colors.infoSoft, color: tokens.colors.info },
+  { channel: 'Messenger', label: 'messenger', icon: 'messenger', background: tokens.colors.facebookSoft, color: tokens.colors.facebookInk },
+  { channel: 'SMS', label: 'sms', icon: 'mail', background: tokens.colors.surfaceMuted, color: tokens.colors.ink },
+  { channel: 'More', label: 'more', icon: 'more', background: tokens.colors.surfaceMuted, color: tokens.colors.ink },
 ];
 
-function IconTile({ icon, background, color }: { icon: OrnamentName; background: string; color: string }) {
+function IconTile({ icon, background, color }: { icon?: OrnamentName; background: string; color: string }) {
   return (
     <View style={[styles.iconTile, { backgroundColor: background }]}>
-      <Ornament name={icon} width={20} height={20} color={color} />
+      {icon ? <Ornament name={icon} width={20} height={20} color={color} /> : <AppText size={13} weight="700" color={color}>imo</AppText>}
     </View>
   );
 }
@@ -73,9 +76,11 @@ export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'j
     }
     await Share.share({ message: url });
   };
-  const send = async (channel: ShareChannel, message: string) => {
-    await sendInvite(channel, hostNamesBn, guestName.trim() ? personalUrl : liveUrl);
-    if (Platform.OS === 'web') showNotice(message);
+  const send = async (channel: ShareChannel) => {
+    const url = guestName.trim() ? personalUrl : liveUrl;
+    const result = await sendInvite(channel, hostNamesBn, url);
+    if (result === 'copied') showNotice(t('messageCopied'));
+    if (result === 'failed') showNotice(`${t('linkReady')} ${url}`);
   };
   const chevron = <Ornament name="chevron" width={18} height={18} color={tokens.colors.faint} />;
 
@@ -108,7 +113,7 @@ export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'j
       <View style={styles.block}>
         <RowGroup>
           {CHANNELS.map((item) => (
-            <GroupRow key={item.channel} title={t(item.label)} leading={<IconTile icon={item.icon} background={item.background} color={item.color} />} trailing={chevron} onPress={() => send(item.channel, t(item.notice))} />
+            <GroupRow key={item.channel} title={t(item.label)} leading={<IconTile icon={item.icon} background={item.background} color={item.color} />} trailing={chevron} onPress={() => send(item.channel)} />
           ))}
           <GroupRow title={t('qr')} leading={<IconTile icon="qr" background={tokens.colors.surfaceMuted} color={tokens.colors.ink} />} trailing={chevron} onPress={() => openUrl(`${liveUrl}/qr`)} />
           {onPrint && <GroupRow title={t('print')} subtitle={t('printHelp')} leading={<IconTile icon="print" background={tokens.colors.goldSoft} color={tokens.colors.goldText} />} trailing={chevron} onPress={onPrint} />}

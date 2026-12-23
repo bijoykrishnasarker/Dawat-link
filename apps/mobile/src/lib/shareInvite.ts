@@ -1,6 +1,7 @@
 import { Linking, Platform, Share } from 'react-native';
 
-export type ShareChannel = 'WhatsApp' | 'Messenger' | 'SMS';
+export type ShareChannel = 'WhatsApp' | 'imo' | 'Messenger' | 'SMS' | 'More';
+export type ShareResult = 'opened' | 'shared' | 'copied' | 'failed';
 
 export function openUrl(url: string) {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
@@ -42,26 +43,34 @@ export function inviteMessage(hostNames: string, url: string): string {
   return `পরম করুণাময় আল্লাহর অশেষ রহমতে ${hostNames}-এর শুভ অনুষ্ঠানে আপনার সাদর আমন্ত্রণ রইল।\n${url}`;
 }
 
-/** Sends the invitation; on web it returns once the message is on the clipboard. */
-export async function sendInvite(channel: ShareChannel, hostNames: string, url: string) {
+/** The phone's or browser's own share list, which includes every installed app. */
+async function openShareList(title: string, text: string): Promise<ShareResult> {
+  if (Platform.OS !== 'web') {
+    await Share.share({ title, message: text });
+    return 'shared';
+  }
+  if (typeof navigator !== 'undefined' && navigator.share) {
+    // Closing the list rejects; that is not an error.
+    await navigator.share({ title, text }).catch(() => null);
+    return 'shared';
+  }
+  return (await copyTextSafe(text)) ? 'copied' : 'failed';
+}
+
+export async function sendInvite(channel: ShareChannel, hostNames: string, url: string): Promise<ShareResult> {
   const text = inviteMessage(hostNames, url);
   const title = `${hostNames} — DawatLink`;
   const encoded = encodeURIComponent(text);
 
-  if (Platform.OS === 'web') {
-    await copyTextSafe(text);
-    if (channel === 'WhatsApp') openUrl(`https://wa.me/?text=${encoded}`);
-    else if (channel === 'Messenger') openUrl('https://www.messenger.com/');
-    else if (typeof window !== 'undefined') window.location.href = `sms:?body=${encoded}`;
-    return;
-  }
   if (channel === 'WhatsApp') {
-    Linking.openURL(`whatsapp://send?text=${encoded}`).catch(() => Linking.openURL(`https://wa.me/?text=${encoded}`));
-    return;
+    if (Platform.OS === 'web') openUrl(`https://wa.me/?text=${encoded}`);
+    else await Linking.openURL(`whatsapp://send?text=${encoded}`).catch(() => Linking.openURL(`https://wa.me/?text=${encoded}`));
+    return 'opened';
   }
-  if (channel === 'Messenger') {
-    await Share.share({ title, message: text });
-    return;
+  if (channel === 'SMS') {
+    if (Platform.OS !== 'web') await Linking.openURL(`sms:?body=${encoded}`).catch(() => Share.share({ title, message: text }));
+    else if (typeof window !== 'undefined') window.location.href = `sms:?body=${encoded}`;
+    return 'opened';
   }
-  Linking.openURL(`sms:?body=${encoded}`).catch(() => Share.share({ title, message: text }));
+  return openShareList(title, text);
 }

@@ -16,6 +16,7 @@ Source of truth: https://claude.ai/artifact/FHNEWeU8w9qWDvBXopXw9M (version 1798
 7. Given any screen, when shown in Bangla or English at 360 px width, then no text is cut off or overlaps.
 8. Given any text, when its contrast is below 4.5:1 (3:1 for large text), then it is reported to the owner with a proposed fix, and the canvas colour is kept until the owner decides.
 9. Given the screen code, when inspected, then colours and type come from the shared design tokens.
+10. Given a published invitation, when the host opens Share, then there are rows for WhatsApp, imo, Messenger, SMS and "More apps". WhatsApp and SMS open that app with the message filled in. imo, Messenger and "More apps" open the phone's share list, where the host picks the app; where a browser has no share list, the message and link are copied and the screen says so.
 
 The new cards reach guests only once the invitation page spec ships, so both release together.
 
