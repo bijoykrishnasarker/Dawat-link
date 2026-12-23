@@ -10,6 +10,12 @@ export const EventCategorySchema = z.enum([
   'annaprashan',
   'aqeeqah',
   'corporate',
+  'engagement',
+  'milad',
+  'anniversary',
+  'ashirbad',
+  'upanayan',
+  'griha_pravesh',
 ]);
 
 export const EventTierSchema = z.enum(['free', 'standard', 'signature']);
@@ -32,6 +38,13 @@ export const SubEventTypeSchema = z.enum([
   'khatna',
   'annaprashan',
   'corporate',
+  'aqeeqah',
+  'engagement',
+  'milad',
+  'anniversary',
+  'ashirbad',
+  'upanayan',
+  'griha_pravesh',
   'custom',
 ]);
 

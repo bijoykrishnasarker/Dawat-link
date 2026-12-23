@@ -54,12 +54,21 @@ export const tokens = {
     hairline: 'rgba(27,23,20,0.06)',
     lineOnHeader: 'rgba(233,201,138,0.5)',
   },
-  // Colours of the four printed card designs.
+  // Card design colours: four palettes from the canvas, reused for the other events.
   cards: {
     jamdani: { ground: '#7A1420', line: '#D9A441', title: '#E9C98A', name: '#F7EBD3', date: '#F7EBD3' },
     holud: { ground: '#F2B630', line: '#3F5A2A', title: '#4C3B0E', name: '#2E2207', date: '#2E2207' },
     mughal: { ground: '#173D32', line: '#C9A45C', title: '#D9BE85', name: '#F3EBD8', date: '#F3EBD8' },
     shapla: { ground: '#FBEFEF', line: '#B23A55', title: '#8E2D45', name: '#4A1A26', date: '#4A1A26' },
+    angti: { ground: '#7A1420', line: '#D9A441', title: '#E9C98A', name: '#F7EBD3', date: '#F7EBD3' },
+    noor: { ground: '#173D32', line: '#C9A45C', title: '#D9BE85', name: '#F3EBD8', date: '#F3EBD8' },
+    phool: { ground: '#FBEFEF', line: '#B23A55', title: '#8E2D45', name: '#4A1A26', date: '#4A1A26' },
+    mahfil: { ground: '#173D32', line: '#C9A45C', title: '#D9BE85', name: '#F3EBD8', date: '#F3EBD8' },
+    shonali: { ground: '#7A1420', line: '#D9A441', title: '#E9C98A', name: '#F7EBD3', date: '#F7EBD3' },
+    dhaan: { ground: '#F2B630', line: '#3F5A2A', title: '#4C3B0E', name: '#2E2207', date: '#2E2207' },
+    payesh: { ground: '#FBEFEF', line: '#B23A55', title: '#8E2D45', name: '#4A1A26', date: '#4A1A26' },
+    poite: { ground: '#7A1420', line: '#D9A441', title: '#E9C98A', name: '#F7EBD3', date: '#F7EBD3' },
+    griha: { ground: '#173D32', line: '#C9A45C', title: '#D9BE85', name: '#F3EBD8', date: '#F3EBD8' },
   },
   fonts: {
     body: 'Figtree_400Regular',

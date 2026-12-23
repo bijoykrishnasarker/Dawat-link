@@ -8,7 +8,7 @@ const list = (path) => (existsSync(new URL(path, root)) ? readdirSync(new URL(pa
 
 const SHARED = ['Button', 'Input', 'Chip', 'Pill', 'ListRow', 'TabBar', 'TopBar', 'MaroonHeader', 'CardArt'];
 const SCREENS = [
-  'PersonalizeCountryScreen', 'PersonalizeTraditionScreen', 'PersonalizeOccasionScreen', 'TemplatesScreen',
+  'TemplatesScreen',
   'DetailsScreen', 'VenueScreen', 'PreviewScreen', 'ShareSheetScreen', 'PrintScreen', 'DashboardScreen',
   'AddFamilyScreen', 'WelcomeSignInScreen', 'HomeScreen', 'ProfileScreen', 'PlansScreen', 'AiStudioScreen',
 ];

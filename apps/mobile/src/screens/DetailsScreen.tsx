@@ -1,8 +1,8 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { tokens } from '@dawatlink/design-tokens';
-import { CEREMONIES_BY_CATEGORY } from '../lib/eventCatalog';
 import { isCoupleEvent } from '../lib/eventDraft';
+import { eventKind } from '../lib/eventKinds';
 import { translate } from '../lib/i18n';
 import { CREATE_STRINGS } from '../lib/strings/createEvent';
 import { AppText } from '../shared/AppText';
@@ -15,8 +15,6 @@ import { StepLayout } from './create/StepLayout';
 import type { StepProps } from './create/types';
 
 interface Props extends StepProps {
-  /** Country and tradition chosen while personalizing; not saved yet. */
-  context?: { event: string; details: string[] };
   onChangeCard: () => void;
   onNext: () => void;
 }
@@ -29,7 +27,7 @@ export function DetailsScreen(props: Props) {
     const key = `${field}${lang}` as const;
     return { value: draft[key], onChangeText: (value: string) => update({ [key]: value }) };
   };
-  const eventName = props.context?.event ?? CEREMONIES_BY_CATEGORY[draft.category]?.[0]?.title.replace(/ \(.*\)$/, '') ?? draft.category;
+  const eventName = eventKind(draft.event)[locale];
 
   return (
     <StepLayout
@@ -43,7 +41,6 @@ export function DetailsScreen(props: Props) {
     >
       <View style={styles.context}>
         <Pill tone="brand" label={eventName} />
-        {props.context?.details.map((detail) => <Pill key={detail} label={detail} />)}
         <View style={styles.push}><TextLink label={t('change')} onPress={props.onChangeCard} /></View>
       </View>
 
@@ -57,7 +54,7 @@ export function DetailsScreen(props: Props) {
       </View>
 
       <View style={styles.fields}>
-        {isCoupleEvent(draft.category) ? (
+        {isCoupleEvent(draft) ? (
           <View style={styles.row}>
             <Input label={t('brideName')} containerStyle={styles.half} {...text('brideName')} />
             <Input label={t('groomName')} containerStyle={styles.half} {...text('groomName')} />

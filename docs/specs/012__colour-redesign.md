@@ -18,6 +18,12 @@ Source of truth: https://claude.ai/artifact/FHNEWeU8w9qWDvBXopXw9M (version 1798
 9. Given the screen code, when inspected, then colours and type come from the shared design tokens.
 10. Given a published invitation, when the host opens Share, then there are rows for WhatsApp, imo, Messenger, SMS and "More apps". WhatsApp and SMS open that app with the message filled in. imo, Messenger and "More apps" open the phone's share list, where the host picks the app; where a browser has no share list, the message and link are copied and the screen says so.
 
+**Change approved 2026-12-23.** These override criteria 2, 5 and 6 where they differ.
+11. Given any host, when Cards or the "Change card" picker is shown, then every design is available. There is no country or tradition line, and Personalize is removed from the app.
+12. Given the Cards screen, when the host opens the event drop-down (in place of the filter chips), then it lists All events, Gaye Holud, Akd / Nikah, Biye reception, Walima, Engagement, Aqiqah, Birthday, Milad mahfil, Anniversary, Ashirbad, Biye, Bou Bhat, Annaprashan, Upanayan and Griha Pravesh, and choosing one shows only its designs.
+13. Given a chosen event and card, when the invitation is created, then it has that event type (under "All events", the card's own) and asks for the matching names.
+14. Given each listed event, when chosen, then at least one design shows. New designs, for events the four cards do not cover, use the existing colours, fonts and ornaments, and the owner reviews them.
+
 The new cards reach guests only once the invitation page spec ships, so both release together.
 
 ## Out of Scope

@@ -1,24 +1,36 @@
 import type { FrameVariant } from '../components/DecorativeCardFrame';
 import type { CardDesign } from '../shared/CardArt';
-
-export type CardCategory = 'holud' | 'nikah' | 'walima' | 'wedding' | 'birthday' | 'aqiqah';
+import type { EventId } from './eventKinds';
 
 export interface PrintedCard {
   design: CardDesign;
   title: string;
-  greeting: string;
   tier: 'Free' | 'Basic';
-  categories: CardCategory[];
+  /** The first is used when the card is picked under "All events". */
+  events: EventId[];
   /** Guest page style used until the invitation page draws these designs. */
   variant: FrameVariant;
 }
 
 export const PRINTED_CARDS: PrintedCard[] = [
-  { design: 'jamdani', title: 'Jamdani Biye', greeting: 'শুভ বিবাহ', tier: 'Free', categories: ['wedding', 'walima'], variant: 'crimson' },
-  { design: 'holud', title: 'Genda Holud', greeting: 'গায়ে হলুদ', tier: 'Free', categories: ['holud'], variant: 'marigold' },
-  { design: 'mughal', title: 'Mughal Nikah', greeting: 'শুভ নিকাহ', tier: 'Basic', categories: ['nikah'], variant: 'emerald' },
-  { design: 'shapla', title: 'Shapla Bloom', greeting: 'শুভ বিবাহ', tier: 'Free', categories: ['wedding', 'walima'], variant: 'blush' },
+  { design: 'jamdani', title: 'Jamdani Biye', tier: 'Free', events: ['biye', 'reception', 'walima', 'boubhat'], variant: 'crimson' },
+  { design: 'holud', title: 'Genda Holud', tier: 'Free', events: ['holud'], variant: 'marigold' },
+  { design: 'mughal', title: 'Mughal Nikah', tier: 'Basic', events: ['nikah'], variant: 'emerald' },
+  { design: 'shapla', title: 'Shapla Bloom', tier: 'Free', events: ['reception', 'biye', 'walima', 'boubhat'], variant: 'blush' },
+  { design: 'angti', title: 'Angti Engagement', tier: 'Free', events: ['engagement'], variant: 'crimson' },
+  { design: 'noor', title: 'Noor Aqiqah', tier: 'Free', events: ['aqiqah'], variant: 'emerald' },
+  { design: 'phool', title: 'Phool Birthday', tier: 'Free', events: ['birthday'], variant: 'blush' },
+  { design: 'mahfil', title: 'Mahfil Green', tier: 'Free', events: ['milad'], variant: 'emerald' },
+  { design: 'shonali', title: 'Shonali Bochor', tier: 'Free', events: ['anniversary'], variant: 'crimson' },
+  { design: 'dhaan', title: 'Dhaan Ashirbad', tier: 'Free', events: ['ashirbad'], variant: 'marigold' },
+  { design: 'payesh', title: 'Payesh Annaprashan', tier: 'Free', events: ['annaprashan'], variant: 'blush' },
+  { design: 'poite', title: 'Poite Upanayan', tier: 'Free', events: ['upanayan'], variant: 'crimson' },
+  { design: 'griha', title: 'Notun Ghor', tier: 'Free', events: ['griha_pravesh'], variant: 'emerald' },
 ];
+
+export function cardsFor(event: EventId): PrintedCard[] {
+  return PRINTED_CARDS.filter((card) => card.events.includes(event));
+}
 
 export interface GuestTemplate {
   id: string;

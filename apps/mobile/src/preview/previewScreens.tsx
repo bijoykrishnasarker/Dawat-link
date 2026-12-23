@@ -1,7 +1,4 @@
 import React, { useState } from 'react';
-import { PersonalizeCountryScreen, type CardLanguage, type Country } from '../screens/PersonalizeCountryScreen';
-import { PersonalizeOccasionScreen, type Occasion } from '../screens/PersonalizeOccasionScreen';
-import { PersonalizeTraditionScreen, type Tradition } from '../screens/PersonalizeTraditionScreen';
 import { AddFamilyScreen } from '../screens/AddFamilyScreen';
 import { DashboardScreen } from '../screens/DashboardScreen';
 import { PrintScreen } from '../screens/PrintScreen';
@@ -28,30 +25,13 @@ interface PreviewProps {
 }
 const to = (go: Go, name: string) => () => go(name);
 
-function Country1({ locale, go }: PreviewProps) {
-  const [country, setCountry] = useState<Country>('bangladesh');
-  const [cardLanguage, setCardLanguage] = useState<CardLanguage>('bn');
-  return <PersonalizeCountryScreen locale={locale} country={country} cardLanguage={cardLanguage} onChangeCountry={setCountry} onChangeCardLanguage={setCardLanguage} onBack={to(go, 'signin')} onSkip={to(go, 'cards')} onContinue={to(go, 'personalize2')} />;
-}
-
-function Tradition2({ locale, go }: PreviewProps) {
-  const [tradition, setTradition] = useState<Tradition>('muslim');
-  return <PersonalizeTraditionScreen locale={locale} tradition={tradition} onChangeTradition={setTradition} onBack={to(go, 'personalize1')} onSkip={to(go, 'cards')} onContinue={to(go, 'personalize3')} />;
-}
-
-function Occasion3({ locale, go }: PreviewProps) {
-  const [occasions, setOccasions] = useState<Occasion[]>(['holud', 'nikah', 'walima']);
-  const toggle = (event: Occasion) => setOccasions((current) => (current.includes(event) ? current.filter((item) => item !== event) : [...current, event]));
-  return <PersonalizeOccasionScreen locale={locale} summary={['Bangladesh', 'Muslim', 'বাংলা']} occasions={occasions} onToggleOccasion={toggle} onBack={to(go, 'personalize2')} onChange={to(go, 'personalize1')} onContinue={to(go, 'cards')} />;
-}
-
 function Cards({ locale, go }: PreviewProps) {
-  return <TemplatesScreen locale={locale} personalization={{ summary: 'For Bangladesh · Muslim · 3 events', onEdit: to(go, 'personalize1') }} onOpenAiStudio={to(go, 'ai')} onSelectTemplate={to(go, 'details')} />;
+  return <TemplatesScreen locale={locale} onOpenAiStudio={to(go, 'ai')} onSelectTemplate={to(go, 'details')} />;
 }
 
 function useSampleDraft(locale: AppLocale, onBack: () => void) {
   const [draft, setDraft] = useState<EventDraft>(() => ({
-    ...createDraft('crimson', 'jamdani', locale),
+    ...createDraft('crimson', 'jamdani', locale, 'biye'),
     cardLang: 'bn',
     brideNameEn: 'Nusrat', brideNameBn: 'নুসরাত', groomNameEn: 'Fahim', groomNameBn: 'ফাহিম',
     dateStr: '15 January 2027', timeStr: '7:30 pm', parentsEn: 'Daughter of Mr. and Mrs. Rahman', parentsBn: 'Daughter of Mr. and Mrs. Rahman',
@@ -62,7 +42,7 @@ function useSampleDraft(locale: AppLocale, onBack: () => void) {
 }
 
 function Details({ locale, go }: PreviewProps) {
-  return <DetailsScreen {...useSampleDraft(locale, to(go, 'cards'))} context={{ event: 'Akd / Nikah', details: ['Bangladesh', 'Muslim'] }} onChangeCard={to(go, 'cards')} onNext={to(go, 'venue')} />;
+  return <DetailsScreen {...useSampleDraft(locale, to(go, 'cards'))} onChangeCard={to(go, 'cards')} onNext={to(go, 'venue')} />;
 }
 
 function Venue({ locale, go }: PreviewProps) {
@@ -109,7 +89,7 @@ function Home({ locale, go }: PreviewProps) {
     { ...base, id: '2', slug: 'holud', titleEn: 'Gaye Holud', titleBn: 'গায়ে হলুদ', attendingHeads: 96, when: 'Thursday 14 January', date: { month: 'JAN', day: '14' } },
     { ...base, id: '3', slug: 'walima', titleEn: 'Walima', titleBn: 'ওয়ালিমা', attendingHeads: 210, when: 'Saturday 16 January', date: { month: 'JAN', day: '16' } },
   ];
-  return <HomeScreen hostName="Nusrat" locale={locale} publishedEvents={events} onSeeAll={to(go, 'guests')} onChangeLocale={nothing} onOpenDashboard={to(go, 'guests')} onOpenProfile={to(go, 'profile')} onOpenCreateWizard={to(go, 'personalize1')} onOpenShareSheet={to(go, 'share')} />;
+  return <HomeScreen hostName="Nusrat" locale={locale} publishedEvents={events} onSeeAll={to(go, 'guests')} onChangeLocale={nothing} onOpenDashboard={to(go, 'guests')} onOpenProfile={to(go, 'profile')} onOpenCreateWizard={to(go, 'cards')} onOpenShareSheet={to(go, 'share')} />;
 }
 
 function Profile({ locale, go }: PreviewProps) {
@@ -144,9 +124,6 @@ const GUESTS = {
 };
 
 export const PREVIEW_SCREENS: Record<string, (props: PreviewProps) => React.ReactElement> = {
-  personalize1: Country1,
-  personalize2: Tradition2,
-  personalize3: Occasion3,
   cards: Cards,
   details: Details,
   venue: Venue,

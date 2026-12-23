@@ -26,15 +26,36 @@ interface CardArtProps {
 
 type Scale = (drawn: number) => number;
 
-function Crest({ design, width, px }: { design: CardDesign; width: number; px: Scale }) {
-  if (design === 'jamdani') return <Ornament name="jamdaniCrest" width={px(37.6)} height={px(15)} />;
-  if (design === 'holud') return <Ornament name="holudFlower" width={px(26.3)} height={px(26.3)} />;
-  if (design === 'mughal') return <Ornament name="mughalCrest" width={px(37.6)} height={px(15)} />;
+type CrestName = 'jamdani' | 'flower' | 'mughal' | 'shapla';
+type FrameName = 'strips' | 'arch' | 'none';
+
+const ART: Record<CardDesign, { crest: CrestName; frame: FrameName }> = {
+  jamdani: { crest: 'jamdani', frame: 'strips' },
+  holud: { crest: 'flower', frame: 'none' },
+  mughal: { crest: 'mughal', frame: 'arch' },
+  shapla: { crest: 'shapla', frame: 'none' },
+  angti: { crest: 'mughal', frame: 'arch' },
+  noor: { crest: 'jamdani', frame: 'strips' },
+  phool: { crest: 'flower', frame: 'none' },
+  mahfil: { crest: 'mughal', frame: 'strips' },
+  shonali: { crest: 'jamdani', frame: 'arch' },
+  dhaan: { crest: 'shapla', frame: 'none' },
+  payesh: { crest: 'shapla', frame: 'strips' },
+  poite: { crest: 'mughal', frame: 'strips' },
+  griha: { crest: 'jamdani', frame: 'arch' },
+};
+
+function Crest({ design, px }: { design: CardDesign; px: Scale }) {
+  const { crest } = ART[design];
+  if (crest === 'jamdani') return <Ornament name="jamdaniCrest" width={px(37.6)} height={px(15)} />;
+  if (crest === 'flower') return <Ornament name="holudFlower" width={px(26.3)} height={px(26.3)} />;
+  if (crest === 'mughal') return <Ornament name="mughalCrest" width={px(37.6)} height={px(15)} />;
   return <Ornament name="shaplaCrest" width={px(37.6)} height={px(22.5)} />;
 }
 
 function Frame({ design, width, height, px }: { design: CardDesign; width: number; height: number; px: Scale }) {
-  if (design === 'jamdani') {
+  const { frame } = ART[design];
+  if (frame === 'strips') {
     const stripWidth = width - px(22.5);
     return (
       <>
@@ -43,7 +64,7 @@ function Frame({ design, width, height, px }: { design: CardDesign; width: numbe
       </>
     );
   }
-  if (design === 'mughal') {
+  if (frame === 'arch') {
     return <Ornament name="mughalFrame" width={width - px(30)} height={height - px(30)} style={{ position: 'absolute', left: px(15), top: px(15) }} />;
   }
   return null;
@@ -64,7 +85,7 @@ export function CardArt({ design, width, height, radius, title, names, date, det
       <View style={[styles.inset, { top: px(5.6), left: px(5.6), right: px(5.6), bottom: px(5.6), borderColor: look.line, borderRadius: radius * 0.3 }]} />
       <Frame design={design} width={width} height={height} px={px} />
       <View style={[StyleSheet.absoluteFill, styles.body, { gap: px(6.6), paddingVertical: px(20.7), paddingHorizontal: px(16.9) }]}>
-        <Crest design={design} width={width} px={px} />
+        <Crest design={design} px={px} />
         {showText && (
           <>
             <Text style={{ fontFamily: tokens.fonts.cardBangla, fontSize: px(10.8), lineHeight: px(15), color: look.title }}>{title}</Text>

@@ -37,6 +37,24 @@ export const CEREMONIES_BY_CATEGORY: Record<
   aqeeqah: [
     { id: 'aqeeqah', title: 'Aqeeqah & Dua Mahfil (আকিকা অনুষ্ঠান)', desc: 'Newborn naming ceremony & feast', badge: 'All Guests', badgeStyle: 'green' },
   ],
+  engagement: [
+    { id: 'engagement', title: 'Engagement (বাগদান)', desc: '', badge: 'All Guests', badgeStyle: 'green' },
+  ],
+  milad: [
+    { id: 'milad', title: 'Milad Mahfil (মিলাদ মাহফিল)', desc: '', badge: 'All Guests', badgeStyle: 'green' },
+  ],
+  anniversary: [
+    { id: 'anniversary', title: 'Anniversary (বিবাহ বার্ষিকী)', desc: '', badge: 'All Guests', badgeStyle: 'green' },
+  ],
+  ashirbad: [
+    { id: 'ashirbad', title: 'Ashirbad (আশীর্বাদ)', desc: '', badge: 'All Guests', badgeStyle: 'green' },
+  ],
+  upanayan: [
+    { id: 'upanayan', title: 'Upanayan (উপনয়ন)', desc: '', badge: 'All Guests', badgeStyle: 'green' },
+  ],
+  griha_pravesh: [
+    { id: 'griha_pravesh', title: 'Griha Pravesh (গৃহপ্রবেশ)', desc: '', badge: 'All Guests', badgeStyle: 'green' },
+  ],
   corporate: [
     { id: 'corporate', title: 'Corporate Event / Dinner (কর্পোরেট অনুষ্ঠান)', desc: 'Registration, keynote schedule & seating count', badge: 'All Guests', badgeStyle: 'green' },
   ],

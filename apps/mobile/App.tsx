@@ -7,8 +7,8 @@ import { WelcomeSignInScreen } from './src/screens/WelcomeSignInScreen';
 import { HomeScreen, type HomeEventItem } from './src/screens/HomeScreen';
 import { TemplatesScreen } from './src/screens/TemplatesScreen';
 import { AiStudioScreen } from './src/screens/AiStudioScreen';
-import { PersonalizeFlow } from './src/screens/PersonalizeFlow';
-import { PRINTED_CARDS } from './src/lib/templateCatalog';
+import { PRINTED_CARDS, type PrintedCard } from './src/lib/templateCatalog';
+import type { EventId } from './src/lib/eventKinds';
 import { DashboardScreen } from './src/screens/DashboardScreen';
 import { PlansScreen } from './src/screens/PlansScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
@@ -23,8 +23,8 @@ import { TabBar } from './src/shared/TabBar';
 import { useAppFonts } from './src/shared/useAppFonts';
 
 type TabKey = 'home' | 'templates' | 'credits' | 'profile';
-// 'ai' and 'personalize' are design only, so a reload does not restore them.
-type StackScreen = 'tabs' | 'create_wizard' | 'dashboard' | 'share_sheet' | 'ai' | 'personalize';
+// 'ai' is design only, so a reload does not restore it.
+type StackScreen = 'tabs' | 'create_wizard' | 'dashboard' | 'share_sheet' | 'ai';
 const STACK_SCREENS: readonly StackScreen[] = ['tabs', 'create_wizard', 'dashboard', 'share_sheet'];
 
 const TABS = [
@@ -43,6 +43,7 @@ interface PersistedSessionState {
   stackScreen: StackScreen;
   wizardStartStep: WizardStep;
   selectedDesign?: CardDesign;
+  selectedEvent?: EventId;
   selectedVariant: FrameVariant;
   activeEvent: PublishedEventDraft;
   publishedEvents: HomeEventItem[];
@@ -89,6 +90,7 @@ function HostApp() {
     typeof saved.wizardStartStep === 'string' ? saved.wizardStartStep : 'details'
   );
   const [selectedDesign, setSelectedDesign] = useState<CardDesign | undefined>(saved.selectedDesign);
+  const [selectedEvent, setSelectedEvent] = useState<EventId | undefined>(saved.selectedEvent);
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(
     saved.selectedVariant ?? 'emerald'
   );
@@ -118,6 +120,7 @@ function HostApp() {
         stackScreen,
         wizardStartStep,
         selectedDesign,
+        selectedEvent,
         selectedVariant,
         activeEvent,
         publishedEvents,
@@ -133,10 +136,19 @@ function HostApp() {
     stackScreen,
     wizardStartStep,
     selectedDesign,
+    selectedEvent,
     selectedVariant,
     activeEvent,
     publishedEvents,
   ]);
+
+  const startCard = (card: PrintedCard, event: EventId) => {
+    setSelectedVariant(card.variant);
+    setSelectedDesign(card.design);
+    setSelectedEvent(event);
+    setWizardStartStep('details');
+    setStackScreen('create_wizard');
+  };
 
   return (
     <SafeAreaProvider>
@@ -154,6 +166,7 @@ function HostApp() {
             initialStep={wizardStartStep}
             initialVariant={selectedVariant}
             initialDesign={selectedDesign}
+            initialEvent={selectedEvent}
             locale={locale}
             onStepChange={(s) => setWizardStartStep(s)}
             onCancel={() => {
@@ -184,14 +197,10 @@ function HostApp() {
             onAddPhoto={() => {}}
             onCreate={() => {}}
             onUseDesign={(design) => {
-              setSelectedDesign(design);
-              setSelectedVariant(PRINTED_CARDS.find((card) => card.design === design)?.variant ?? selectedVariant);
-              setWizardStartStep('details');
-              setStackScreen('create_wizard');
+              const card = PRINTED_CARDS.find((item) => item.design === design)!;
+              startCard(card, card.events[0]!);
             }}
           />
-        ) : stackScreen === 'personalize' ? (
-          <PersonalizeFlow locale={locale} onDone={() => setStackScreen('tabs')} />
         ) : stackScreen === 'dashboard' ? (
           <DashboardScreen
             activeSlug={activeEvent.slug}
@@ -225,11 +234,8 @@ function HostApp() {
                     setStackScreen('dashboard');
                   }}
                   onOpenProfile={() => setActiveTab('profile')}
-                  onOpenCreateWizard={() => {
-                    setSelectedDesign(undefined);
-                    setWizardStartStep('details');
-                    setStackScreen('create_wizard');
-                  }}
+                  // The host picks the event and card first.
+                  onOpenCreateWizard={() => setActiveTab('templates')}
                   onOpenShareSheet={(evt) => {
                     setActiveEvent((prev) => ({
                       ...prev,
@@ -244,15 +250,8 @@ function HostApp() {
               {activeTab === 'templates' && (
                 <TemplatesScreen
                   locale={locale}
-                  // Sample values until Personalize saves the host's choice (spec 012, criterion 5).
-                  personalization={{ summary: 'For Bangladesh · Muslim · 3 events', onEdit: () => setStackScreen('personalize') }}
                   onOpenAiStudio={() => setStackScreen('ai')}
-                  onSelectTemplate={(variant, design) => {
-                    setSelectedVariant(variant);
-                    setSelectedDesign(design);
-                    setWizardStartStep('details');
-                    setStackScreen('create_wizard');
-                  }}
+                  onSelectTemplate={startCard}
                 />
               )}
               {activeTab === 'credits' && <PlansScreen locale={locale} />}

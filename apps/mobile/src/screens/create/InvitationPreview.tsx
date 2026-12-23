@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { tokens } from '@dawatlink/design-tokens';
 import { DecorativeCardFrame } from '../../components/DecorativeCardFrame';
 import { combinedNames, type EventDraft } from '../../lib/eventDraft';
+import { eventKind } from '../../lib/eventKinds';
 import { PRINTED_CARDS } from '../../lib/templateCatalog';
 import { CardArt } from '../../shared/CardArt';
 import { cardNames } from './CardThumb';
@@ -22,7 +23,7 @@ export function InvitationPreview({ draft, side }: { draft: EventDraft; side: 'c
     const when = [draft.dateStr.trim(), draft.timeStr.trim()].filter(Boolean).join(draft.cardLang === 'bn' ? '\n' : ' · ');
     return (
       <View style={styles.shadow}>
-        <CardArt design={printed.design} width={WIDTH} height={HEIGHT} radius={15} title={draft.religiousHeader.trim() || printed.greeting} names={names} date={when} details={[draft.venueStr, draft.landmarkStr].map((line) => line.trim()).filter(Boolean)} label={names.join(' & ')} />
+        <CardArt design={printed.design} width={WIDTH} height={HEIGHT} radius={15} title={draft.religiousHeader.trim() || eventKind(draft.event).greeting} names={names} date={when} details={[draft.venueStr, draft.landmarkStr].map((line) => line.trim()).filter(Boolean)} label={names.join(' & ')} />
       </View>
     );
   }

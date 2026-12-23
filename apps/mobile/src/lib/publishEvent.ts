@@ -1,5 +1,6 @@
 import { TEMPLATE_ANIMATIONS, THEME_KEYS } from './eventCatalog';
 import { combinedNames, type EventDraft } from './eventDraft';
+import { eventKind } from './eventKinds';
 import { dawatApi } from './api';
 import { API_BASE_URL, supabase, WEB_SITE_ORIGIN } from './supabase';
 
@@ -11,7 +12,7 @@ export function shareableLink(draft: EventDraft, slug: string): string {
 export function eventNames(draft: EventDraft) {
   const hostNamesEn = combinedNames(draft, 'en') || draft.parentsEn.trim() || 'Host Family';
   const hostNamesBn = combinedNames(draft, 'bn') || draft.parentsBn.trim() || hostNamesEn;
-  const titleEn = draft.titleEn.trim() || `${hostNamesEn}'s ${draft.category}`;
+  const titleEn = draft.titleEn.trim() || `${hostNamesEn}'s ${eventKind(draft.event).en}`;
   const titleBn = draft.titleBn.trim() || titleEn;
   return { hostNamesEn, hostNamesBn, titleEn, titleBn };
 }

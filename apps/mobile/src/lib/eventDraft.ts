@@ -2,8 +2,10 @@ import { RESERVED_SLUGS, SLUG_REGEX } from '@dawatlink/contracts';
 import type { AnimationStyleKey } from '../components/AnimatedCardPreviewModal';
 import type { FrameVariant } from '../components/DecorativeCardFrame';
 import type { CardDesign } from '../shared/CardArt';
+import { eventKind, type EventId } from './eventKinds';
 
 export interface EventDraft {
+  event: EventId;
   category: string;
   ceremonies: string[];
   variant: FrameVariant;
@@ -41,10 +43,15 @@ export interface EventDraft {
   slug: string;
 }
 
-export function createDraft(variant: FrameVariant, design: CardDesign | undefined, locale: 'en' | 'bn'): EventDraft {
+/** The draft fields that follow from the chosen event. */
+export function eventFields(id: EventId) {
+  const kind = eventKind(id);
+  return { event: kind.id, category: kind.category as string, ceremonies: [kind.ceremony as string] };
+}
+
+export function createDraft(variant: FrameVariant, design: CardDesign | undefined, locale: 'en' | 'bn', event: EventId = 'biye'): EventDraft {
   return {
-    category: 'wedding',
-    ceremonies: ['holud', 'nikah', 'walima'],
+    ...eventFields(event),
     variant,
     templateId: 'royal-lotus',
     design,
@@ -60,12 +67,12 @@ export function createDraft(variant: FrameVariant, design: CardDesign | undefine
   };
 }
 
-export function isCoupleEvent(category: string): boolean {
-  return category === 'wedding' || category === 'holud';
+export function isCoupleEvent(draft: EventDraft): boolean {
+  return eventKind(draft.event).couple;
 }
 
 export function combinedNames(draft: EventDraft, lang: 'en' | 'bn'): string {
-  if (!isCoupleEvent(draft.category)) return (lang === 'bn' ? draft.honoreeBn : draft.honoreeEn).trim();
+  if (!isCoupleEvent(draft)) return (lang === 'bn' ? draft.honoreeBn : draft.honoreeEn).trim();
   const names = lang === 'bn' ? [draft.groomNameBn, draft.brideNameBn] : [draft.groomNameEn, draft.brideNameEn];
   return names.map((name) => name.trim()).filter(Boolean).join(lang === 'bn' ? ' ও ' : ' & ');
 }

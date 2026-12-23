@@ -85,7 +85,9 @@ export function CeremonyList({ draft, update, locale, rows }: Omit<StepProps, 'o
                 <AppText size={15} lineHeight={20} weight="600">{row?.title ?? shortTitle(ceremony.title, locale)}</AppText>
                 {(row?.when ?? when) ? <AppText size={13} lineHeight={18} color={tokens.colors.muted}>{row?.when ?? when}</AppText> : null}
               </View>
-              <Ornament name={icon} width={18} height={18} color={icon === 'check' ? tokens.colors.brand : tokens.colors.muted} />
+              {icon === 'check'
+                ? <View style={styles.tick}><Ornament name="check" width={14} height={14} /></View>
+                : <Ornament name={icon} width={18} height={18} color={tokens.colors.muted} />}
             </Pressable>
           );
         })}
@@ -101,4 +103,5 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: 1, borderTopColor: tokens.colors.border },
   badge: { width: 40, height: 48, paddingTop: 4, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderBottomLeftRadius: 10, borderBottomRightRadius: 10, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, minWidth: 0, gap: 2 },
+  tick: { width: 24, height: 24, borderRadius: 12, backgroundColor: tokens.colors.brand, alignItems: 'center', justifyContent: 'center' },
 });
