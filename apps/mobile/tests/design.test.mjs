@@ -10,7 +10,7 @@ const SHARED = ['Button', 'Input', 'Chip', 'Pill', 'ListRow', 'TabBar', 'TopBar'
 const SCREENS = [
   'PersonalizeCountryScreen', 'PersonalizeTraditionScreen', 'PersonalizeOccasionScreen', 'TemplatesScreen',
   'DetailsScreen', 'VenueScreen', 'PreviewScreen', 'ShareSheetScreen', 'PrintScreen', 'DashboardScreen',
-  'AddFamilyScreen', 'WelcomeSignInScreen', 'HomeScreen', 'ProfileScreen', 'CreditsScreen', 'AiStudioScreen',
+  'AddFamilyScreen', 'WelcomeSignInScreen', 'HomeScreen', 'ProfileScreen', 'PlansScreen', 'AiStudioScreen',
 ];
 
 test('every shared piece exists (criterion 1)', () => {

@@ -26,7 +26,8 @@ interface Props {
   locale?: AppLocale;
   /** What the host chose while personalizing; hidden until that is saved. */
   personalization?: { summary: string; onEdit: () => void };
-  onOpenAiStudio: () => void;
+  /** AI generation is not built yet, so the product passes nothing and no entry is shown. */
+  onOpenAiStudio?: () => void;
   onSelectTemplate: (variant: FrameVariant, design?: CardDesign) => void;
   onUploadOwn: () => void;
 }
@@ -74,14 +75,16 @@ export function TemplatesScreen({ locale = 'en', personalization, onOpenAiStudio
         {FILTERS.map((key) => <Chip key={key} label={t(key)} selected={filter === key} onPress={() => setFilter(key)} />)}
       </ScrollView>
 
-      <Pressable accessibilityRole="button" onPress={onOpenAiStudio} style={styles.ai}>
-        <Ornament name="sparkle" width={24} height={24} color={tokens.colors.brand} />
-        <View style={styles.aiText}>
-          <AppText size={15} lineHeight={20} weight="600">{t('aiTitle')}</AppText>
-          <AppText size={13} lineHeight={18} color={tokens.colors.muted}>{t('aiHelp')}</AppText>
-        </View>
-        <Ornament name="chevronRight" width={18} height={18} color={tokens.colors.brand} />
-      </Pressable>
+      {onOpenAiStudio && (
+        <Pressable accessibilityRole="button" onPress={onOpenAiStudio} style={styles.ai}>
+          <Ornament name="sparkle" width={24} height={24} color={tokens.colors.brand} />
+          <View style={styles.aiText}>
+            <AppText size={15} lineHeight={20} weight="600">{t('aiTitle')}</AppText>
+            <AppText size={13} lineHeight={18} color={tokens.colors.muted}>{t('aiHelp')}</AppText>
+          </View>
+          <Ornament name="chevronRight" width={18} height={18} color={tokens.colors.brand} />
+        </Pressable>
+      )}
 
       <View style={styles.grid}>
         {printed.map((card) => (

@@ -1,0 +1,47 @@
+export const AUTH_STRINGS = {
+  brand: { en: 'দাওয়াতলিংক', bn: 'দাওয়াতলিংক' },
+  headline: { en: 'Invitations your family will love', bn: 'যে দাওয়াত পরিবারের মন ছুঁয়ে যায়' },
+  google: { en: 'Continue with Google', bn: 'গুগল দিয়ে চালিয়ে যান' },
+  facebook: { en: 'Continue with Facebook', bn: 'ফেসবুক দিয়ে চালিয়ে যান' },
+  emailSignUp: { en: 'Sign up with email', bn: 'ইমেইল দিয়ে অ্যাকাউন্ট খুলুন' },
+  haveAccount: { en: 'Already have an account?', bn: 'আগেই অ্যাকাউন্ট আছে?' },
+  signIn: { en: 'Sign in', bn: 'সাইন ইন' },
+  welcomeBack: { en: 'Assalamu alaikum. Welcome back.', bn: 'আসসালামু আলাইকুম। আবার স্বাগতম।' },
+  createTitle: { en: 'Create an account', bn: 'অ্যাকাউন্ট খুলুন' },
+  createHelp: { en: 'Create your free account with any email.', bn: 'যেকোনো ইমেইল দিয়ে ফ্রি অ্যাকাউন্ট খুলুন।' },
+  fullName: { en: 'Full name', bn: 'পুরো নাম' },
+  email: { en: 'Email', bn: 'ইমেইল' },
+  password: { en: 'Password', bn: 'পাসওয়ার্ড' },
+  passwordHint: { en: 'Minimum 6 characters', bn: 'কমপক্ষে ৬ অক্ষর' },
+  showPassword: { en: 'Show password', bn: 'পাসওয়ার্ড দেখান' },
+  hidePassword: { en: 'Hide password', bn: 'পাসওয়ার্ড লুকান' },
+  forgot: { en: 'Forgot password?', bn: 'পাসওয়ার্ড ভুলে গেছেন?' },
+  wait: { en: 'Please wait...', bn: 'অপেক্ষা করুন...' },
+  or: { en: 'or', bn: 'অথবা' },
+  newHere: { en: 'New here?', bn: 'নতুন?' },
+  terms: { en: 'By continuing, you agree to DawatLink’s Terms & Privacy Policy.', bn: 'চালিয়ে গেলে আপনি দাওয়াতলিংকের শর্ত ও গোপনীয়তা নীতি মেনে নিচ্ছেন।' },
+  back: { en: 'Back', bn: 'ফিরে যান' },
+} as const;
+
+export const ACCOUNT_STRINGS = {
+  accountId: { en: 'Account ID', bn: 'অ্যাকাউন্ট আইডি' },
+  copy: { en: 'Copy', bn: 'কপি' },
+  language: { en: 'Language', bn: 'ভাষা' },
+  changePlan: { en: 'Renew or change plan', bn: 'প্ল্যান নবায়ন বা পরিবর্তন' },
+  help: { en: 'Help on WhatsApp', bn: 'হোয়াটসঅ্যাপে সাহায্য' },
+  privacy: { en: 'Privacy policy', bn: 'গোপনীয়তা নীতি' },
+  aiCredits: { en: 'AI credits', bn: 'এআই ক্রেডিট' },
+  plansTitle: { en: 'Plans', bn: 'প্ল্যান' },
+  plansPay: { en: 'Pay by WhatsApp or Facebook. We activate your plan.', bn: 'হোয়াটসঅ্যাপ বা ফেসবুকে পেমেন্ট করুন। আমরা প্ল্যান চালু করে দিই।' },
+  perMonth: { en: 'Prices are per month.', bn: 'মূল্য প্রতি মাসের।' },
+  onWhatsApp: { en: 'on WhatsApp', bn: 'হোয়াটসঅ্যাপে নিন' },
+  get: { en: 'Get', bn: 'নিন' },
+  onFacebook: { en: 'Message us on Facebook', bn: 'ফেসবুকে মেসেজ দিন' },
+} as const;
+
+export const PLANS = [
+  { name: 'Free', price: '৳0', en: '5 cards, 75 replies', bn: '৫টি কার্ড, ৭৫টি উত্তর' },
+  { name: 'Basic', price: '৳99', en: '15 cards, map, 5 AI credits', bn: '১৫টি কার্ড, ম্যাপ, ৫ এআই ক্রেডিট' },
+  { name: 'Plus', price: '৳299', en: '30 cards, guest list download, 20 credits', bn: '৩০টি কার্ড, অতিথি তালিকা ডাউনলোড, ২০ ক্রেডিট' },
+  { name: 'Pro', price: '৳499', en: '100 cards, unlimited events, 40 credits', bn: '১০০টি কার্ড, যত খুশি অনুষ্ঠান, ৪০ ক্রেডিট' },
+] as const;

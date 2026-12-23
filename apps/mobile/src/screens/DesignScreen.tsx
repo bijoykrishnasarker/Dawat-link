@@ -20,7 +20,7 @@ const SOURCES = [
 ] as const;
 
 interface Props extends StepProps {
-  onOpenAiStudio: () => void;
+  onOpenAiStudio?: () => void;
   onPreviewAnimation: () => void;
 }
 
@@ -32,7 +32,7 @@ export function DesignScreen(props: Props) {
   return (
     <StepLayout title={t('designTitle')} backLabel={t('back')} onBack={props.onBack} footer={<Button label={t('useDesign')} onPress={props.onBack} />}>
       <View style={styles.sources}>
-        {SOURCES.map((source) => (
+        {SOURCES.filter((source) => source.key !== 'ai_custom' || props.onOpenAiStudio).map((source) => (
           <Chip key={source.key} label={t(source.label)} selected={draft.designSource === source.key} onPress={() => update({ designSource: source.key, ...(source.key === 'uploaded_own' && { hideCardTextOverlay: true }) })} />
         ))}
       </View>
@@ -48,7 +48,7 @@ export function DesignScreen(props: Props) {
         </>
       )}
 
-      {draft.designSource === 'ai_custom' && (
+      {draft.designSource === 'ai_custom' && props.onOpenAiStudio && (
         <View style={styles.panel}>
           <AppText color={tokens.colors.muted}>{t('aiHelp')}</AppText>
           <Button variant="secondary" label={t('openAi')} onPress={props.onOpenAiStudio} />

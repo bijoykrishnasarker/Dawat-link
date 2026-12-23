@@ -1,142 +1,95 @@
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tokens } from '@dawatlink/design-tokens';
-import { m, type AppLocale } from '../lib/i18n';
+import { m, translate, type AppLocale } from '../lib/i18n';
+import { ACCOUNT_STRINGS } from '../lib/strings/account';
+import { AppText } from '../shared/AppText';
+import { Button } from '../shared/Button';
+import { MaroonHeader } from '../shared/MaroonHeader';
+import { Ornament } from '../shared/Ornament';
+import type { OrnamentName } from '../shared/ornaments';
+import { Pill } from '../shared/Pill';
+import { GroupRow, RowGroup } from '../shared/RowGroup';
+import { Screen } from '../shared/Screen';
 
 interface Props {
   hostName: string;
   hostEmail: string;
   locale?: AppLocale;
-  darkMode?: boolean;
+  onChangeLocale: () => void;
   onOpenCredits: () => void;
   onSignOut: () => void;
+  /** Not built yet: the product passes none of these (spec 012, criterion 5). */
+  account?: { id: string; planName: string; onCopyId: () => void; onHelp: () => void; onPrivacy: () => void };
 }
 
-export function ProfileScreen({
-  hostName,
-  hostEmail,
-  locale = 'en',
-  darkMode = false,
-  onOpenCredits,
-  onSignOut,
-}: Props) {
-  const bg = darkMode ? '#0D1713' : tokens.colors.canvas;
-  const cardBg = darkMode ? '#14261F' : tokens.colors.surface;
-  const cardBorder = darkMode ? '#223A31' : tokens.colors.border;
-  const ink = darkMode ? '#F4F6F5' : tokens.colors.ink;
-  const muted = darkMode ? '#A6BBB2' : tokens.colors.muted;
-  function handleNativeIap() {
-    Alert.alert(
-      'In-App Purchase (RevenueCat)',
-      'Native Event Passes & AI Credit packs are processed exclusively via Google Play Billing / Apple In-App Purchase.'
-    );
-  }
+const CREDITS = 6;
 
-  function handleDeleteAccount() {
-    Alert.alert(
-      'Delete Account',
-      'This calls DELETE /api/v1/me to permanently delete your events, RSVPs, and uploaded assets while retaining anonymized tax records.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Confirm Delete', style: 'destructive' },
-      ]
-    );
-  }
+function confirmDelete() {
+  Alert.alert('Delete Account', 'This calls DELETE /api/v1/me to permanently delete your events, RSVPs, and uploaded assets while retaining anonymized tax records.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Confirm Delete', style: 'destructive' },
+  ]);
+}
+
+const rowIcon = (name: OrnamentName, color: string = tokens.colors.muted) => <Ornament name={name} width={22} height={22} color={color} />;
+
+export function ProfileScreen({ hostName, hostEmail, locale = 'en', onChangeLocale, onOpenCredits, onSignOut, account }: Props) {
+  const t = translate(ACCOUNT_STRINGS, locale);
+  const top = useSafeAreaInsets().top;
+  const chevron = <Ornament name="chevron" width={18} height={18} color={tokens.colors.faint} />;
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: bg }]} contentContainerStyle={styles.content}>
-      <Text style={[styles.heading, { color: ink }]}>{m('profile.heading', locale)}</Text>
-
-      <View style={[styles.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
-        <Text style={[styles.name, { color: ink }]}>{hostName}</Text>
-        <Text style={[styles.meta, { color: muted }]}>{hostEmail} • {locale === 'bn' ? 'বাংলা' : 'English'}</Text>
-        <View style={[styles.balanceRow, { borderTopColor: cardBorder }]}>
-          <Text style={[styles.balanceLabel, { color: ink }]}>{m('profile.creditsLabel', locale)}</Text>
-          <Text style={[styles.balanceValue, darkMode && { color: '#7BE0B8' }]}>6</Text>
+    <Screen
+      backdrop={<View style={styles.backdrop}><MaroonHeader height={264} jali="profileJali" rosette={{ name: 'accountRosette', size: 330, top: -130, right: -120, opacity: 0.34 }} hasArch /></View>}
+    >
+      <AppText accessibilityRole="header" size={28} lineHeight={32} weight="700" color={tokens.colors.headerInk} style={{ paddingTop: Math.max(top + 14, 62) }}>{m('profile.heading', locale)}</AppText>
+      <View style={styles.identity}>
+        <View style={styles.avatar}>
+          <AppText size={24} weight="700" color={tokens.colors.header}>{(hostName.trim().charAt(0) || 'U').toUpperCase()}</AppText>
+        </View>
+        <View style={styles.grow}>
+          <AppText size={18} lineHeight={24} weight="700" color={tokens.colors.headerInk}>{hostName}</AppText>
+          <AppText size={14} lineHeight={20} color={tokens.colors.headerAccent}>{hostEmail}</AppText>
+          <View style={styles.pills}>
+            {account && <Pill tone="brand" label={account.planName} />}
+            <Pill tone="gold" label={`${CREDITS} ${t('aiCredits')}`} icon={<Ornament name="credit" width={13} height={13} color={tokens.colors.goldText} />} />
+          </View>
         </View>
       </View>
 
-      {/* Native IAP ONLY — Strictly zero outbound external web checkout links (App Store 3.1.1) */}
-      <View style={[styles.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
-        <Text style={[styles.cardTitle, { color: ink }]}>{m('profile.passesTitle', locale)}</Text>
-        <Text style={[styles.meta, { color: muted }]}>
-          Unlock unlimited RSVPs, 4–6 ceremonies, and AI Custom Studio credits via Google Play / App
-          Store.
-        </Text>
-        <TouchableOpacity style={styles.primaryBtn} onPress={onOpenCredits}>
-          <Text style={styles.primaryBtnText}>{m('profile.openCredits', locale)}</Text>
-        </TouchableOpacity>
+      <View style={styles.below}>
+        {account && (
+          <View style={styles.accountId}>
+            <View style={styles.grow}>
+              <AppText size={12} lineHeight={16} color={tokens.colors.muted}>{t('accountId')}</AppText>
+              <AppText size={15} lineHeight={20} weight="600">{account.id}</AppText>
+            </View>
+            <Button variant="outline" label={t('copy')} icon={<Ornament name="copy" width={16} height={16} color={tokens.colors.ink} />} onPress={account.onCopyId} style={styles.copy} />
+          </View>
+        )}
+        <RowGroup>
+          <GroupRow title={t('language')} leading={rowIcon('rowLanguage')} onPress={onChangeLocale} trailing={<View style={styles.value}><AppText size={14} color={tokens.colors.faint}>{locale === 'bn' ? 'বাংলা' : 'English'}</AppText><Ornament name="chevronDown" width={18} height={18} color={tokens.colors.faint} /></View>} />
+          <GroupRow title={t('changePlan')} leading={rowIcon('rowPlan')} trailing={chevron} onPress={onOpenCredits} />
+          {account && <GroupRow title={t('help')} leading={rowIcon('rowHelp')} trailing={chevron} onPress={account.onHelp} />}
+          {account && <GroupRow title={t('privacy')} leading={rowIcon('rowPrivacy')} trailing={chevron} onPress={account.onPrivacy} />}
+          <GroupRow title={m('profile.signOut', locale)} leading={rowIcon('rowSignOut')} onPress={onSignOut} />
+          <GroupRow title={m('profile.deleteAcc', locale)} leading={rowIcon('rowDelete', tokens.colors.danger)} onPress={confirmDelete} />
+        </RowGroup>
       </View>
-
-      <TouchableOpacity
-        style={[styles.signOutBtn, { backgroundColor: cardBg, borderColor: cardBorder }]}
-        onPress={onSignOut}
-      >
-        <Text style={[styles.signOutBtnText, { color: ink }]}>{m('profile.signOut', locale)}</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.dangerBtn} onPress={handleDeleteAccount}>
-        <Text style={styles.dangerBtnText}>{m('profile.deleteAcc', locale)}</Text>
-      </TouchableOpacity>
-    </ScrollView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: tokens.colors.canvas },
-  content: { padding: 16, paddingBottom: 32 },
-  heading: { fontSize: 22, fontWeight: '700', color: tokens.colors.ink, marginBottom: 14 },
-  card: {
-    backgroundColor: tokens.colors.surface,
-    borderRadius: tokens.radii.card,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    marginBottom: 14,
-  },
-  name: { fontSize: 18, fontWeight: '700', color: tokens.colors.ink },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: tokens.colors.ink, marginBottom: 6 },
-  meta: { fontSize: 13, color: tokens.colors.muted, marginTop: 4, lineHeight: 19 },
-  balanceRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 14,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
-  },
-  balanceLabel: { fontSize: 14, fontWeight: '600', color: tokens.colors.ink },
-  balanceValue: { fontSize: 22, fontWeight: '700', color: tokens.colors.brand },
-  primaryBtn: {
-    marginTop: 14,
-    minHeight: 46,
-    borderRadius: tokens.radii.control,
-    backgroundColor: tokens.colors.brand,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
-  dangerBtn: {
-    marginTop: 8,
-    minHeight: 46,
-    borderRadius: tokens.radii.control,
-    backgroundColor: tokens.colors.dangerSoft,
-    borderWidth: 1,
-    borderColor: tokens.colors.danger,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dangerBtnText: { color: tokens.colors.danger, fontWeight: '700', fontSize: 14 },
-  signOutBtn: {
-    marginBottom: 10,
-    minHeight: 46,
-    borderRadius: tokens.radii.control,
-    borderWidth: 1,
-    borderColor: tokens.colors.controlBorder,
-    backgroundColor: tokens.colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  signOutBtnText: { color: tokens.colors.ink, fontWeight: '700', fontSize: 14 },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 264 },
+  identity: { marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: tokens.colors.goldAccent, alignItems: 'center', justifyContent: 'center' },
+  grow: { flex: 1, minWidth: 0, gap: 2 },
+  pills: { marginTop: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  below: { marginTop: 62, gap: 16 },
+  accountId: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingLeft: 16, paddingRight: 8, borderRadius: tokens.radii.button, backgroundColor: tokens.colors.surfaceMuted },
+  copy: { minHeight: 40, paddingHorizontal: 14, borderRadius: 12, gap: 6 },
+  value: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

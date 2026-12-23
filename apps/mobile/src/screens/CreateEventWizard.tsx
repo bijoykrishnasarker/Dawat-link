@@ -33,7 +33,7 @@ interface Props {
   onStepChange?: (step: WizardStep) => void;
   onCancel: () => void;
   onPublished: (evt: PublishedEventDraft) => void;
-  onOpenAiStudio: () => void;
+  onOpenAiStudio?: () => void;
 }
 
 export function CreateEventWizard({ initialStep = 'details', initialVariant = 'emerald', initialDesign, locale = 'en', onChangeLocale, onStepChange, onCancel, onPublished, onOpenAiStudio }: Props) {

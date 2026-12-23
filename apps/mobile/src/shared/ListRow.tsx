@@ -11,10 +11,13 @@ interface ListRowProps {
   onPress?: () => void;
   /** Pass true or false to make the row a radio choice. */
   selected?: boolean;
+  /** Draw the radio before the text instead of after it. */
+  radioFirst?: boolean;
 }
 
-export function ListRow({ title, subtitle, leading, trailing, onPress, selected }: ListRowProps) {
+export function ListRow({ title, subtitle, leading, trailing, onPress, selected, radioFirst }: ListRowProps) {
   const isChoice = selected !== undefined;
+  const radio = isChoice && <View style={[styles.radio, selected && styles.radioOn]} />;
   return (
     <Pressable
       accessibilityRole={isChoice ? 'radio' : onPress ? 'button' : undefined}
@@ -24,13 +27,14 @@ export function ListRow({ title, subtitle, leading, trailing, onPress, selected 
       onPress={onPress}
       style={[styles.row, selected && styles.selected]}
     >
+      {radioFirst && radio}
       {leading}
       <View style={styles.text}>
         <AppText size={16} lineHeight={22} weight="700">{title}</AppText>
         {subtitle ? <AppText size={13} lineHeight={18} color={tokens.colors.muted}>{subtitle}</AppText> : null}
       </View>
       {trailing}
-      {isChoice && <View style={[styles.radio, selected && styles.radioOn]} />}
+      {!radioFirst && radio}
     </Pressable>
   );
 }

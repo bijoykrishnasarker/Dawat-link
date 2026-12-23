@@ -1,0 +1,83 @@
+import React from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { tokens } from '@dawatlink/design-tokens';
+import { translate, type AppLocale } from '../../lib/i18n';
+import { AUTH_STRINGS } from '../../lib/strings/account';
+import { AppText } from '../../shared/AppText';
+import { Button } from '../../shared/Button';
+import { CardArt, type CardDesign } from '../../shared/CardArt';
+import { MaroonHeader } from '../../shared/MaroonHeader';
+import { Ornament } from '../../shared/Ornament';
+import { TextLink } from '../../shared/TextLink';
+
+const HERO_HEIGHT = 470;
+
+interface Props {
+  locale: AppLocale;
+  error: string | null;
+  onChangeLocale: () => void;
+  onGoogle: () => void;
+  /** Facebook sign-in is not built yet; the product passes nothing. */
+  onFacebook?: () => void;
+  onSignUp: () => void;
+  onSignIn: () => void;
+}
+
+function HeroCard({ design, title, width, height }: { design: CardDesign; title: string; width: number; height: number }) {
+  return (
+    <CardArt design={design} width={width} height={height} radius={width > 160 ? 10 : 8} title={title} names={['Nusrat', 'Fahim']} date="15 · 01 · 2027" label={title} />
+  );
+}
+
+export function Welcome({ locale, error, onChangeLocale, onGoogle, onFacebook, onSignUp, onSignIn }: Props) {
+  const t = translate(AUTH_STRINGS, locale);
+  const top = useSafeAreaInsets().top;
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}>
+      <View style={styles.hero}>
+        <MaroonHeader height={HERO_HEIGHT} ground={tokens.colors.welcomeGround} jali="welcomeJali" rosette={{ name: 'welcomeRosette', size: 420, top: 40, right: -15, opacity: 0.32 }} hasArch arch="welcomeArch" />
+        <View style={[styles.brandRow, { top: Math.max(top + 10, 64) }]}>
+          <AppText size={22} weight="700" color={tokens.colors.headerInk}>{t('brand')}</AppText>
+        </View>
+        <View style={[styles.locale, { top: Math.max(top + 4, 58) }]}>
+          <TextLink label={locale === 'en' ? 'বাংলা' : 'EN'} color={tokens.colors.headerAccent} onPress={onChangeLocale} />
+        </View>
+        <View style={styles.fan}>
+          <View style={[styles.card, styles.left]}><HeroCard design="holud" title="গায়ে হলুদ" width={150} height={210} /></View>
+          <View style={[styles.card, styles.right]}><HeroCard design="mughal" title="শুভ নিকাহ" width={150} height={210} /></View>
+          <View style={[styles.card, styles.middle]}><HeroCard design="shapla" title="শুভ বিবাহ" width={180} height={252} /></View>
+        </View>
+      </View>
+
+      <View style={styles.actions}>
+        <AppText accessibilityRole="header" size={26} lineHeight={31} weight="700" align="center" style={styles.headline}>{t('headline')}</AppText>
+        <Button variant="outline" label={t('google')} onPress={onGoogle} />
+        {onFacebook && <Button variant="outline" label={t('facebook')} onPress={onFacebook} />}
+        <Button label={t('emailSignUp')} icon={<Ornament name="mail" width={20} height={20} color={tokens.colors.surface} />} onPress={onSignUp} />
+        {error ? <AppText size={13} color={tokens.colors.danger} align="center">{error}</AppText> : null}
+        <View style={styles.signIn}>
+          <AppText size={15} color={tokens.colors.muted}>{t('haveAccount')}</AppText>
+          <TextLink size={15} label={t('signIn')} onPress={onSignIn} />
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: tokens.colors.surface },
+  scroll: { paddingBottom: 24 },
+  hero: { height: HERO_HEIGHT, width: '100%', maxWidth: 390, alignSelf: 'center' },
+  brandRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  locale: { position: 'absolute', right: 16 },
+  fan: { position: 'absolute', top: 0, left: 0, right: 0, height: HERO_HEIGHT },
+  card: { position: 'absolute', ...tokens.shadows.invitation },
+  left: { left: 30, top: 168, transform: [{ rotate: '-9deg' }] },
+  right: { right: 30, top: 168, transform: [{ rotate: '9deg' }] },
+  middle: { left: '50%', marginLeft: -90, top: 128 },
+  actions: { paddingHorizontal: 20, paddingTop: 8, gap: 12 },
+  headline: { maxWidth: 300, alignSelf: 'center' },
+  signIn: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 2 },
+});

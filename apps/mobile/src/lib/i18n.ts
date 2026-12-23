@@ -11,18 +11,13 @@ export const MOBILE_STRINGS = {
   'home.greeting': { en: 'Assalamu Alaikum,', bn: 'আসসালামু আলাইকুম,' },
   'home.plates': { en: 'Attending Plates', bn: 'অতিথি প্লেট' },
   'home.activeEvents': { en: 'Active Events', bn: 'চলমান ইভেন্ট' },
-  'home.createCta': { en: '+ Create New Invitation', bn: '+ নতুন দাওয়াতনামা তৈরি করুন' },
+  'home.createCta': { en: 'Create invitation', bn: 'দাওয়াতনামা তৈরি করুন' },
   'home.yourEvents': { en: 'Your Events', bn: 'আপনার ইভেন্টসমূহ' },
-  'home.viewAll': { en: 'View All', bn: 'সব দেখুন' },
-  'home.published': { en: '• Published', bn: '• প্রকাশিত' },
-  'home.draft': { en: 'Draft', bn: 'খসড়া' },
-  'home.dashboard': { en: 'Dashboard', bn: 'ড্যাশবোর্ড' },
-  'home.share': { en: 'Share', bn: 'শেয়ার' },
-  'home.continueEditing': { en: 'Continue Editing →', bn: 'এডিট চালিয়ে যান →' },
+  'home.published': { en: 'Published', bn: 'প্রকাশিত' },
+  'home.dashboard': { en: 'Guests', bn: 'অতিথি' },
+  'home.share': { en: 'Share card', bn: 'কার্ড শেয়ার' },
   'home.attending': { en: 'Attending', bn: 'আসবেন' },
   'home.rsvps': { en: 'RSVPs', bn: 'উপস্থিতি' },
-  'home.dark': { en: '🌙 Dark', bn: '🌙 ডার্ক' },
-  'home.light': { en: '☀ Light', bn: '☀ লাইট' },
 
   // Templates Screen
   'tpl.heading': { en: 'Invitation Templates', bn: 'দাওয়াতনামা টেমপ্লেট' },
@@ -34,25 +29,9 @@ export const MOBILE_STRINGS = {
   },
   'tpl.tryAi': { en: 'Try AI →', bn: 'AI দেখুন →' },
 
-  // Credits Screen
-  'credits.heading': { en: 'Event Passes & AI Credits', bn: 'ইভেন্ট পাস ও AI ক্রেডিট' },
-  'credits.sub': {
-    en: 'One-time Event Passes · No monthly subscriptions ever.',
-    bn: 'এককালীন ইভেন্ট পাস · কোনো মাসিক সাবস্ক্রিপশন নেই।',
-  },
-  'credits.purchaseStore': { en: 'Purchase via Play / App Store', bn: 'প্লে / অ্যাপ স্টোর থেকে কিনুন' },
-  'credits.upgradeSig': {
-    en: 'Upgrade to Signature (+12 Credits)',
-    bn: 'সিগনেচারে আপগ্রেড (+১২ ক্রেডিট)',
-  },
-  'credits.addPack': { en: 'Add Pack', bn: 'প্যাক কিনুন' },
-
   // Profile Screen
-  'profile.heading': { en: 'Host Profile & Passes', bn: 'হোস্ট প্রোফাইল ও পাস' },
-  'profile.creditsLabel': { en: 'AI Design Credits', bn: 'AI ডিজাইন ক্রেডিট' },
-  'profile.passesTitle': { en: 'Event Passes & AI Credit Packs', bn: 'ইভেন্ট পাস ও AI ক্রেডিট প্যাক' },
-  'profile.openCredits': { en: 'Open Credits & IAP Passes', bn: 'ক্রেডিট ও পাস দেখুন' },
-  'profile.signOut': { en: 'Sign Out (View Welcome Screen)', bn: 'সাইন আউট করুন' },
+  'profile.heading': { en: 'Profile', bn: 'প্রোফাইল' },
+  'profile.signOut': { en: 'Sign out', bn: 'সাইন আউট করুন' },
   'profile.deleteAcc': { en: 'Delete Account', bn: 'অ্যাকাউন্ট ডিলিট করুন' },
 
   // Dashboard

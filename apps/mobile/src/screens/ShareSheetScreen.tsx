@@ -34,7 +34,7 @@ interface Props {
 const CHANNELS: Array<{ channel: ShareChannel; label: 'whatsapp' | 'messenger' | 'sms'; icon: OrnamentName; background: string; color: string; notice: 'whatsappCopied' | 'messengerCopied' | 'smsCopied' }> = [
   { channel: 'WhatsApp', label: 'whatsapp', icon: 'whatsapp', background: tokens.colors.successSoft, color: tokens.colors.success, notice: 'whatsappCopied' },
   { channel: 'Messenger', label: 'messenger', icon: 'messenger', background: tokens.colors.facebookSoft, color: tokens.colors.facebookInk, notice: 'messengerCopied' },
-  { channel: 'SMS', label: 'sms', icon: 'phone', background: tokens.colors.surfaceMuted, color: tokens.colors.ink, notice: 'smsCopied' },
+  { channel: 'SMS', label: 'sms', icon: 'mail', background: tokens.colors.surfaceMuted, color: tokens.colors.ink, notice: 'smsCopied' },
 ];
 
 function IconTile({ icon, background, color }: { icon: OrnamentName; background: string; color: string }) {

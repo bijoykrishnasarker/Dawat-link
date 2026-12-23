@@ -45,6 +45,7 @@ export const tokens = {
     facebookSoft: '#E8F0FE',
     facebookInk: '#1E5BD8',
     switchOff: '#D9D3CD',
+    welcomeGround: '#4A0E14',
     scrim: 'rgba(27,23,20,.45)',
     hairline: 'rgba(27,23,20,0.06)',
     lineOnHeader: 'rgba(233,201,138,0.5)',

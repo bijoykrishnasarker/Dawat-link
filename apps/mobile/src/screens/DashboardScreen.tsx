@@ -59,8 +59,8 @@ export function DashboardScreen({ activeSlug = 'rafi-weds-nusrat', activeTitle =
       top={<TopBar title={t('title')} backLabel={t('back')} onBack={onBack ?? (() => {})} right={searchButton} />}
       footer={
         <View style={styles.footer}>
-          <Button variant="secondary" label={t('download')} icon={<Ornament name="download" width={18} height={18} color={tokens.colors.ink} />} onPress={() => Alert.alert('CSV Exported', 'Formula-safe catering CSV downloaded for hall seating.')} style={styles.grow} />
-          <Button label={t('addFamily')} icon={<Ornament name="addPerson" width={18} height={18} color={tokens.colors.surface} />} onPress={onAddFamily ?? (() => setIsAdding(true))} style={styles.grow} />
+          <Button variant="secondary" label={t('download')} icon={<Ornament name="download" width={18} height={18} color={tokens.colors.ink} />} onPress={() => Alert.alert('CSV Exported', 'Formula-safe catering CSV downloaded for hall seating.')} style={[styles.grow, styles.tight]} />
+          <Button label={t('addFamily')} icon={<Ornament name="addPerson" width={18} height={18} color={tokens.colors.surface} />} onPress={onAddFamily ?? (() => setIsAdding(true))} style={[styles.grow, styles.tight]} />
         </View>
       }
     >
@@ -114,6 +114,7 @@ const styles = StyleSheet.create({
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: tokens.colors.border, alignItems: 'center', justifyContent: 'center' },
   footer: { flexDirection: 'row', gap: 10 },
   grow: { flex: 1 },
+  tight: { paddingHorizontal: 8, gap: 6 },
   intro: { marginTop: 12, gap: 10 },
   bar: { marginTop: 16, flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', gap: 2 },
   stats: { marginTop: 12, flexDirection: 'row' },

@@ -5,6 +5,12 @@ import { PersonalizeTraditionScreen, type Tradition } from '../screens/Personali
 import { AddFamilyScreen } from '../screens/AddFamilyScreen';
 import { DashboardScreen } from '../screens/DashboardScreen';
 import { PrintScreen } from '../screens/PrintScreen';
+import { AiStudioScreen } from '../screens/AiStudioScreen';
+import { HomeScreen } from '../screens/HomeScreen';
+import { PlansScreen } from '../screens/PlansScreen';
+import { ProfileScreen } from '../screens/ProfileScreen';
+import { SignInForm } from '../screens/auth/SignInForm';
+import { Welcome } from '../screens/auth/Welcome';
 import { DetailsScreen } from '../screens/DetailsScreen';
 import { PreviewScreen } from '../screens/PreviewScreen';
 import { ShareSheetScreen } from '../screens/ShareSheetScreen';
@@ -79,6 +85,32 @@ function Family({ locale }: { locale: AppLocale }) {
   return <AddFamilyScreen locale={locale} initialName="Tanvir Ahmed and family" initialPhone="+880 1712 345 678" initialInvites={invites} onContacts={nothing} onSave={nothing} onBack={nothing} />;
 }
 
+function WelcomePreview({ locale }: { locale: AppLocale }) {
+  return <Welcome locale={locale} error={null} onChangeLocale={nothing} onGoogle={nothing} onFacebook={nothing} onSignUp={nothing} onSignIn={nothing} />;
+}
+
+function SignInPreview({ locale }: { locale: AppLocale }) {
+  return <SignInForm form={{ mode: 'login', email: 'nusrat@example.com', password: 'password12', fullName: '', locale }} update={nothing} error={null} isLoading={false} onSubmit={nothing} onGoogle={nothing} onFacebook={nothing} onForgot={nothing} onBack={nothing} />;
+}
+
+function Home({ locale }: { locale: AppLocale }) {
+  const event = { id: '1', slug: 'nusrat-fahim', titleEn: 'Nusrat & Fahim', titleBn: 'নুসরাত ও ফাহিম', ceremoniesCount: 3, rsvpCount: 96, attendingHeads: 248, variant: 'crimson' as const };
+  return <HomeScreen hostName="Nusrat" locale={locale} publishedEvents={[event, { ...event, id: '2', slug: 'walima', titleEn: 'Walima', titleBn: 'ওয়ালিমা', variant: 'emerald' as const, ceremoniesCount: 1 }]} onChangeLocale={nothing} onOpenDashboard={nothing} onOpenProfile={nothing} onOpenCreateWizard={nothing} onOpenShareSheet={nothing} />;
+}
+
+function Profile({ locale }: { locale: AppLocale }) {
+  const account = { id: 'DL-4829-1137', planName: 'Plus plan', onCopyId: nothing, onHelp: nothing, onPrivacy: nothing };
+  return <ProfileScreen hostName="Nusrat Rahman" hostEmail="nusrat@example.com" locale={locale} account={account} onChangeLocale={nothing} onOpenCredits={nothing} onSignOut={nothing} />;
+}
+
+function Plans({ locale }: { locale: AppLocale }) {
+  return <PlansScreen locale={locale} contact={{ onWhatsApp: nothing, onFacebook: nothing }} />;
+}
+
+function AiStudio() {
+  return <AiStudioScreen onBack={nothing} onAddPhoto={nothing} onCreate={nothing} onUseDesign={nothing} />;
+}
+
 export const PREVIEW_SCREENS: Record<string, (props: { locale: AppLocale }) => React.ReactElement> = {
   personalize1: Country1,
   personalize2: Tradition2,
@@ -91,4 +123,10 @@ export const PREVIEW_SCREENS: Record<string, (props: { locale: AppLocale }) => R
   print: Print,
   guests: Guests,
   family: Family,
+  welcome: WelcomePreview,
+  signin: SignInPreview,
+  home: Home,
+  profile: Profile,
+  plans: Plans,
+  ai: AiStudio,
 };

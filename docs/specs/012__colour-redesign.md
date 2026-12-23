@@ -61,8 +61,8 @@ UI first. Behaviour for new screens comes in later specs.
 - [x] Personalize 1 to 3, Choose a card
 - [x] Names and date, Venue, Preview
 - [x] Share, Print and card back, Guests, Add family
-- [ ] RSVP pages
-- [ ] Welcome, sign in, home, profile, plans, AI studio
+- [x] RSVP pages
+- [x] Welcome, sign in, home, profile, plans, AI studio
 
 ## Handoff
 - Done: G2 approved; artboards, control list, tests, tokens, shared pieces and card renderer; Personalize 1 to 3 (checked in the web build, committed).

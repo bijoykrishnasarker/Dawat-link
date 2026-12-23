@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { tokens } from '@dawatlink/design-tokens';
 import { WelcomeSignInScreen } from './src/screens/WelcomeSignInScreen';
 import { HomeScreen, type HomeEventItem } from './src/screens/HomeScreen';
 import { TemplatesScreen } from './src/screens/TemplatesScreen';
-import { AiStudioScreen } from './src/screens/AiStudioScreen';
 import { DashboardScreen } from './src/screens/DashboardScreen';
-import { CreditsScreen } from './src/screens/CreditsScreen';
+import { PlansScreen } from './src/screens/PlansScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { CreateEventWizard, type PublishedEventDraft, type WizardStep } from './src/screens/CreateEventWizard';
 import type { CardDesign } from './src/shared/CardArt';
@@ -20,7 +19,8 @@ import { TabBar } from './src/shared/TabBar';
 import { useAppFonts } from './src/shared/useAppFonts';
 
 type TabKey = 'home' | 'templates' | 'credits' | 'profile';
-type StackScreen = 'tabs' | 'create_wizard' | 'ai_studio' | 'dashboard' | 'share_sheet';
+type StackScreen = 'tabs' | 'create_wizard' | 'dashboard' | 'share_sheet';
+const STACK_SCREENS: readonly StackScreen[] = ['tabs', 'create_wizard', 'dashboard', 'share_sheet'];
 
 const TABS = [
   { key: 'home', labelKey: 'tab.home', icon: 'tabHome' },
@@ -34,7 +34,6 @@ const SESSION_STORAGE_KEY = 'dawatlink_mobile_session_v1';
 interface PersistedSessionState {
   authUser: { email: string; fullName: string } | null;
   locale: AppLocale;
-  darkMode: boolean;
   activeTab: TabKey;
   stackScreen: StackScreen;
   wizardStartStep: WizardStep;
@@ -76,9 +75,10 @@ function HostApp() {
     saved.authUser ?? null
   );
   const [locale, setLocale] = useState<AppLocale>(saved.locale ?? 'en');
-  const [darkMode, setDarkMode] = useState(saved.darkMode ?? false);
   const [activeTab, setActiveTab] = useState<TabKey>(saved.activeTab ?? 'home');
-  const [stackScreen, setStackScreen] = useState<StackScreen>(saved.stackScreen ?? 'tabs');
+  const [stackScreen, setStackScreen] = useState<StackScreen>(
+    saved.stackScreen && STACK_SCREENS.includes(saved.stackScreen) ? saved.stackScreen : 'tabs'
+  );
   // Sessions saved before the redesign stored a step number.
   const [wizardStartStep, setWizardStartStep] = useState<WizardStep>(
     typeof saved.wizardStartStep === 'string' ? saved.wizardStartStep : 'details'
@@ -109,7 +109,6 @@ function HostApp() {
       const payload: PersistedSessionState = {
         authUser,
         locale,
-        darkMode,
         activeTab,
         stackScreen,
         wizardStartStep,
@@ -125,7 +124,6 @@ function HostApp() {
   }, [
     authUser,
     locale,
-    darkMode,
     activeTab,
     stackScreen,
     wizardStartStep,
@@ -135,21 +133,11 @@ function HostApp() {
     publishedEvents,
   ]);
 
-  const drawsOwnHeader =
-    Boolean(authUser) &&
-    (['create_wizard', 'share_sheet', 'dashboard'].includes(stackScreen) || (stackScreen === 'tabs' && activeTab === 'templates'));
-
   return (
     <SafeAreaProvider>
-      <SafeAreaView
-        style={[
-          styles.safeArea,
-          darkMode && { backgroundColor: '#0D1713' },
-        ]}
-        edges={drawsOwnHeader ? [] : ['top', 'bottom']}
-      >
-        {/* Every redesigned header is maroon, so status bar text is light there. */}
-        <StatusBar style={darkMode || drawsOwnHeader ? 'light' : 'dark'} />
+      <View style={styles.safeArea}>
+        {/* Every screen draws its own maroon header, so status bar text is light. */}
+        <StatusBar style="light" />
 
         {!authUser ? (
           <WelcomeSignInScreen
@@ -169,7 +157,6 @@ function HostApp() {
               setWizardStartStep('details');
               setStackScreen('tabs');
             }}
-            onOpenAiStudio={() => setStackScreen('ai_studio')}
             onPublished={(evt) => {
               setActiveEvent(evt);
               setPublishedEvents((prev) => [
@@ -186,16 +173,6 @@ function HostApp() {
                 ...prev.filter((p) => p.slug !== evt.slug),
               ]);
               setStackScreen('share_sheet');
-            }}
-          />
-        ) : stackScreen === 'ai_studio' ? (
-          <AiStudioScreen
-            onBack={() => setStackScreen('tabs')}
-            onUseFrame={(variant) => {
-              setSelectedVariant(variant);
-              setSelectedDesign(undefined);
-              setWizardStartStep('details');
-              setStackScreen('create_wizard');
             }}
           />
         ) : stackScreen === 'dashboard' ? (
@@ -226,8 +203,6 @@ function HostApp() {
                   publishedEvents={publishedEvents}
                   locale={locale}
                   onChangeLocale={setLocale}
-                  darkMode={darkMode}
-                  onToggleDarkMode={() => setDarkMode((d) => !d)}
                   onOpenDashboard={(evt) => {
                     setActiveEvent((prev) => ({
                       ...prev,
@@ -237,7 +212,6 @@ function HostApp() {
                     }));
                     setStackScreen('dashboard');
                   }}
-                  onOpenCredits={() => setActiveTab('credits')}
                   onOpenProfile={() => setActiveTab('profile')}
                   onOpenCreateWizard={() => {
                     setSelectedDesign(undefined);
@@ -258,7 +232,6 @@ function HostApp() {
               {activeTab === 'templates' && (
                 <TemplatesScreen
                   locale={locale}
-                  onOpenAiStudio={() => setStackScreen('ai_studio')}
                   onUploadOwn={() => {
                     setSelectedDesign(undefined);
                     setWizardStartStep('design');
@@ -272,13 +245,13 @@ function HostApp() {
                   }}
                 />
               )}
-              {activeTab === 'credits' && <CreditsScreen locale={locale} darkMode={darkMode} />}
+              {activeTab === 'credits' && <PlansScreen locale={locale} />}
               {activeTab === 'profile' && (
                 <ProfileScreen
                   hostName={authUser.fullName}
                   hostEmail={authUser.email}
                   locale={locale}
-                  darkMode={darkMode}
+                  onChangeLocale={() => setLocale(locale === 'en' ? 'bn' : 'en')}
                   onOpenCredits={() => setActiveTab('credits')}
                   onSignOut={() => {
                     setAuthUser(null);
@@ -297,7 +270,7 @@ function HostApp() {
             />
           </>
         )}
-      </SafeAreaView>
+      </View>
     </SafeAreaProvider>
   );
 }

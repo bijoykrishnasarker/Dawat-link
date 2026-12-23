@@ -33,12 +33,15 @@ interface MaroonHeaderProps {
   jali: OrnamentName;
   rosette: Rosette;
   hasArch?: boolean;
+  /** The welcome screen has a darker ground and its own arch. */
+  ground?: string;
+  arch?: OrnamentName;
 }
 
 /** The tall header with jali, alpona rosette and, on some screens, an arch. */
-export function MaroonHeader({ height, jali, rosette, hasArch = false }: MaroonHeaderProps) {
+export function MaroonHeader({ height, jali, rosette, hasArch = false, ground, arch = 'arch' }: MaroonHeaderProps) {
   return (
-    <View style={[styles.header, { height }]}>
+    <View style={[styles.header, { height }, ground ? { backgroundColor: ground } : null]}>
       <Ornament name={jali} width={DESIGN_WIDTH} height={height} style={styles.jali} />
       <Ornament
         name={rosette.name}
@@ -46,7 +49,7 @@ export function MaroonHeader({ height, jali, rosette, hasArch = false }: MaroonH
         height={rosette.size}
         style={{ position: 'absolute', top: rosette.top, right: rosette.right, opacity: rosette.opacity }}
       />
-      {hasArch && <Ornament name="arch" width={DESIGN_WIDTH} height={ARCH_HEIGHT} style={styles.arch} />}
+      {hasArch && <Ornament name={arch} width={DESIGN_WIDTH} height={ARCH_HEIGHT} style={styles.arch} />}
     </View>
   );
 }
