@@ -28,6 +28,10 @@ New behaviour: sign-in providers (003), saving to the database (004), plan activ
 ## Security Notes
 No change to data or access. RSVP pages use sample data only; the phone-number lookup drawn there has no verification and must be settled in its own spec. The Android app shows no buy button or payment instructions.
 
+Review result (stage 06). Open until the owner accepts:
+1. Sign-in (existing code, moved unchanged to `src/lib/hostAuth.ts`): passwords are kept in plain text in browser storage, and a failed sign-in still signs the person in. Fix belongs to spec 003; do not release to real users before it.
+2. Dependencies: `react-native-svg` (new) brings `css-select` parsers with denial-of-service advisories. Only our own built-in SVG strings are parsed, so no outside input reaches them. The other audit findings were there before this change.
+
 ## Plan
 UI first. Behaviour for new screens comes in later specs.
 
@@ -65,8 +69,14 @@ UI first. Behaviour for new screens comes in later specs.
 - [x] Welcome, sign in, home, profile, plans, AI studio
 
 ## Handoff
-- Done: G2 approved; artboards, control list, tests, tokens, shared pieces and card renderer; Personalize 1 to 3 (checked in the web build, committed).
-- Next: RSVP pages, then Welcome, Sign in, Home, Profile, Plans, AI studio.
-- Watch out for: stop Expo dev servers before installing packages. Guest replies are not sent by the current guest page (separate fix).
+- Done: all screens and the three RSVP pages built and committed; verify passed (design tests, type-check, build; web screenshots in English and Bangla).
+- Next: the owner accepts or rejects the open security risks below, then 07-finish (G3).
+- Not tested: Android (no emulator on the build machine). The owner checks on a phone.
 
 ## How It Works
+- Starts in `apps/mobile/App.tsx`, which picks the screen and draws the tab bar. Screens are in `src/screens/`, shared pieces in `src/shared/`, logic in `src/lib/`.
+- Create flow: `CreateEventWizard.tsx` holds one `EventDraft` and switches between Details, Design, Venue and Preview.
+- Colours and fonts come only from `packages/design-tokens`. Ornaments are generated: add the artboard hash to `scripts/ornaments.json`, run `node scripts/generate-ornaments.mjs`, never edit `ornaments.ts`.
+- Unbuilt behaviour is switched off by not passing its prop (for example `onPrint`, `onFacebook`, `contact`). The preview passes them: `?preview=print&locale=bn` on a development web build.
+- Guest RSVP pages: `apps/guest-web/src/app/rsvp/`, sample data, "not found" in production.
+- What usually breaks: an ornament drawn at the wrong size (sizes are passed in, not read from the SVG); react-native-web differences from Android (switch colour, ARIA attributes).
