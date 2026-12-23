@@ -10,7 +10,8 @@ import { AiStudioScreen } from './src/screens/AiStudioScreen';
 import { DashboardScreen } from './src/screens/DashboardScreen';
 import { CreditsScreen } from './src/screens/CreditsScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
-import { CreateEventWizard, type PublishedEventDraft } from './src/screens/CreateEventWizard';
+import { CreateEventWizard, type PublishedEventDraft, type WizardStep } from './src/screens/CreateEventWizard';
+import type { CardDesign } from './src/shared/CardArt';
 import { ShareSheetScreen } from './src/screens/ShareSheetScreen';
 import type { FrameVariant } from './src/components/DecorativeCardFrame';
 import { m, type AppLocale } from './src/lib/i18n';
@@ -36,7 +37,8 @@ interface PersistedSessionState {
   darkMode: boolean;
   activeTab: TabKey;
   stackScreen: StackScreen;
-  wizardStartStep: 1 | 2 | 3 | 4;
+  wizardStartStep: WizardStep;
+  selectedDesign?: CardDesign;
   selectedVariant: FrameVariant;
   activeEvent: PublishedEventDraft;
   publishedEvents: HomeEventItem[];
@@ -77,9 +79,11 @@ function HostApp() {
   const [darkMode, setDarkMode] = useState(saved.darkMode ?? false);
   const [activeTab, setActiveTab] = useState<TabKey>(saved.activeTab ?? 'home');
   const [stackScreen, setStackScreen] = useState<StackScreen>(saved.stackScreen ?? 'tabs');
-  const [wizardStartStep, setWizardStartStep] = useState<1 | 2 | 3 | 4>(
-    saved.wizardStartStep ?? 1
+  // Sessions saved before the redesign stored a step number.
+  const [wizardStartStep, setWizardStartStep] = useState<WizardStep>(
+    typeof saved.wizardStartStep === 'string' ? saved.wizardStartStep : 'details'
   );
+  const [selectedDesign, setSelectedDesign] = useState<CardDesign | undefined>(saved.selectedDesign);
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(
     saved.selectedVariant ?? 'emerald'
   );
@@ -109,6 +113,7 @@ function HostApp() {
         activeTab,
         stackScreen,
         wizardStartStep,
+        selectedDesign,
         selectedVariant,
         activeEvent,
         publishedEvents,
@@ -124,12 +129,14 @@ function HostApp() {
     activeTab,
     stackScreen,
     wizardStartStep,
+    selectedDesign,
     selectedVariant,
     activeEvent,
     publishedEvents,
   ]);
 
-  const drawsOwnHeader = Boolean(authUser) && stackScreen === 'tabs' && activeTab === 'templates';
+  const drawsOwnHeader =
+    Boolean(authUser) && (stackScreen === 'create_wizard' || (stackScreen === 'tabs' && activeTab === 'templates'));
 
   return (
     <SafeAreaProvider>
@@ -152,11 +159,12 @@ function HostApp() {
           <CreateEventWizard
             initialStep={wizardStartStep}
             initialVariant={selectedVariant}
+            initialDesign={selectedDesign}
             locale={locale}
             onChangeLocale={setLocale}
             onStepChange={(s) => setWizardStartStep(s)}
             onCancel={() => {
-              setWizardStartStep(1);
+              setWizardStartStep('details');
               setStackScreen('tabs');
             }}
             onOpenAiStudio={() => setStackScreen('ai_studio')}
@@ -183,7 +191,8 @@ function HostApp() {
             onBack={() => setStackScreen('tabs')}
             onUseFrame={(variant) => {
               setSelectedVariant(variant);
-              setWizardStartStep(3);
+              setSelectedDesign(undefined);
+              setWizardStartStep('details');
               setStackScreen('create_wizard');
             }}
           />
@@ -228,7 +237,8 @@ function HostApp() {
                   onOpenCredits={() => setActiveTab('credits')}
                   onOpenProfile={() => setActiveTab('profile')}
                   onOpenCreateWizard={() => {
-                    setWizardStartStep(1);
+                    setSelectedDesign(undefined);
+                    setWizardStartStep('details');
                     setStackScreen('create_wizard');
                   }}
                   onOpenShareSheet={(evt) => {
@@ -247,12 +257,14 @@ function HostApp() {
                   locale={locale}
                   onOpenAiStudio={() => setStackScreen('ai_studio')}
                   onUploadOwn={() => {
-                    setWizardStartStep(3);
+                    setSelectedDesign(undefined);
+                    setWizardStartStep('design');
                     setStackScreen('create_wizard');
                   }}
-                  onSelectTemplate={(variant) => {
+                  onSelectTemplate={(variant, design) => {
                     setSelectedVariant(variant);
-                    setWizardStartStep(1);
+                    setSelectedDesign(design);
+                    setWizardStartStep('details');
                     setStackScreen('create_wizard');
                   }}
                 />
@@ -269,7 +281,7 @@ function HostApp() {
                     setAuthUser(null);
                     setStackScreen('tabs');
                     setActiveTab('home');
-                    setWizardStartStep(1);
+                    setWizardStartStep('details');
                   }}
                 />
               )}

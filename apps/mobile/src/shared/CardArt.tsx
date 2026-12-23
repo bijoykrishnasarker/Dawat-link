@@ -15,7 +15,8 @@ interface CardArtProps {
   height: number;
   radius: number;
   title: string;
-  names: [string, string];
+  /** One name, or two joined by an ampersand (ও in Bangla). */
+  names: string[];
   date: string;
   /** Lines under the date, such as time and venue on the large preview. */
   details?: string[];
@@ -68,14 +69,17 @@ export function CardArt({ design, width, height, radius, title, names, date, det
           <>
             <Text style={{ fontFamily: tokens.fonts.cardBangla, fontSize: px(10.8), lineHeight: px(15), color: look.title }}>{title}</Text>
             <View style={{ alignItems: 'center', gap: px(1.9) }}>
-              <Text style={name(names[0])}>{names[0]}</Text>
-              <Text style={{ fontFamily: tokens.fonts.cardScript, fontSize: px(14.1), color: look.title }}>&</Text>
-              <Text style={name(names[1])}>{names[1]}</Text>
+              {names.map((value, index) => (
+                <React.Fragment key={index}>
+                  {index > 0 && <Text style={{ fontFamily: BENGALI.test(value) ? tokens.fonts.cardBangla : tokens.fonts.cardScript, fontSize: px(14.1), color: look.title }}>{BENGALI.test(value) ? 'ও' : '&'}</Text>}
+                  <Text style={name(value)}>{value}</Text>
+                </React.Fragment>
+              ))}
             </View>
             <View style={[styles.rule, { width: px(33.8), backgroundColor: look.line }]} />
-            <Text style={{ fontFamily: tokens.fonts.bodySemiBold, fontSize: px(8), letterSpacing: px(1.3), color: look.date }}>{date}</Text>
+            <Text style={details.length > 0 ? [styles.center, { fontFamily: tokens.fonts.cardBangla, fontSize: px(9.9), lineHeight: px(13.4), color: look.date }] : { fontFamily: tokens.fonts.bodySemiBold, fontSize: px(8), letterSpacing: px(1.3), color: look.date }}>{date}</Text>
             {details.map((line) => (
-              <Text key={line} style={{ fontFamily: BENGALI.test(line) ? tokens.fonts.bangla : tokens.fonts.body, fontSize: px(7.7), textAlign: 'center', color: look.title }}>{line}</Text>
+              <Text key={line} style={[styles.center, { fontFamily: tokens.fonts.cardBangla, fontSize: px(8.9), lineHeight: px(12.5), color: look.title }]}>{line}</Text>
             ))}
           </>
         )}
@@ -88,4 +92,5 @@ const styles = StyleSheet.create({
   inset: { position: 'absolute', borderWidth: 1, opacity: 0.7 },
   body: { alignItems: 'center', justifyContent: 'center' },
   rule: { height: 1, opacity: 0.8 },
+  center: { textAlign: 'center' },
 });

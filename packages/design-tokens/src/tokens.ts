@@ -69,6 +69,8 @@ export const tokens = {
   radii: { control: 14, button: 16, card: 18, sheet: 22, pill: 999 },
   touchTargetMin: 44,
   shadows: {
+    segment: { shadowColor: '#1B1714', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.12, shadowRadius: 2, elevation: 1 },
+    invitation: { shadowColor: '#1B1714', shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.16, shadowRadius: 28, elevation: 8 },
     card: {
       shadowColor: '#3A080E',
       shadowOffset: { width: 0, height: 12 },

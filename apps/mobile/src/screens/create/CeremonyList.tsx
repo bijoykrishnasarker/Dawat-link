@@ -1,0 +1,82 @@
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { tokens } from '@dawatlink/design-tokens';
+import { CEREMONIES_BY_CATEGORY } from '../../lib/eventCatalog';
+import { translate } from '../../lib/i18n';
+import { CREATE_STRINGS } from '../../lib/strings/createEvent';
+import { AppText } from '../../shared/AppText';
+import { Ornament } from '../../shared/Ornament';
+import { TextLink } from '../../shared/TextLink';
+import type { StepProps } from './types';
+
+const BADGE_TONES = [
+  { background: tokens.colors.warningBar, text: tokens.colors.onGold },
+  { background: tokens.colors.selected, text: tokens.colors.headerInk },
+  { background: tokens.colors.info, text: tokens.colors.surface },
+];
+
+/** Month and day from a typed date, when the browser or phone can read it. */
+function dateParts(value: string) {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return { month: parsed.toLocaleString('en-GB', { month: 'short' }).toUpperCase(), day: String(parsed.getDate()) };
+}
+
+export function CeremonyList({ draft, update, locale }: Omit<StepProps, 'onBack'>) {
+  const t = translate(CREATE_STRINGS, locale);
+  const [isAdding, setIsAdding] = useState(false);
+  const all = CEREMONIES_BY_CATEGORY[draft.category] ?? CEREMONIES_BY_CATEGORY.wedding!;
+  const shown = isAdding ? all : all.filter((ceremony) => draft.ceremonies.includes(ceremony.id));
+  const date = dateParts(draft.dateStr);
+  const when = [draft.dateStr.trim(), draft.timeStr.trim()].filter(Boolean).join(', ');
+
+  // At least one ceremony always stays selected.
+  const toggle = (id: string) => {
+    const isOn = draft.ceremonies.includes(id);
+    if (isOn && draft.ceremonies.length === 1) return;
+    update({ ceremonies: isOn ? draft.ceremonies.filter((item) => item !== id) : [...draft.ceremonies, id] });
+  };
+
+  return (
+    <View>
+      <View style={styles.header}>
+        <AppText size={16} lineHeight={22} weight="700">{t('ceremonies')}</AppText>
+        <TextLink label={isAdding ? t('done') : `+ ${t('add')}`} onPress={() => setIsAdding(!isAdding)} />
+      </View>
+      <View style={styles.list}>
+        {shown.map((ceremony, index) => {
+          const isOn = draft.ceremonies.includes(ceremony.id);
+          const tone = BADGE_TONES[index % BADGE_TONES.length]!;
+          return (
+            <Pressable key={ceremony.id} accessibilityRole="checkbox" aria-checked={isOn} onPress={() => toggle(ceremony.id)} style={[styles.row, index > 0 && styles.divider]}>
+              <View style={[styles.badge, { backgroundColor: tone.background }]}>
+                {date ? (
+                  <>
+                    <AppText size={10} lineHeight={12} weight="700" color={tone.text}>{date.month}</AppText>
+                    <AppText size={17} lineHeight={20} weight="700" color={tone.text}>{date.day}</AppText>
+                  </>
+                ) : (
+                  <Ornament name="calendar" width={20} height={20} color={tone.text} />
+                )}
+              </View>
+              <View style={styles.text}>
+                <AppText size={15} lineHeight={20} weight="600">{ceremony.title}</AppText>
+                <AppText size={13} lineHeight={18} color={tokens.colors.muted}>{when || ceremony.desc || ceremony.badge}</AppText>
+              </View>
+              <Ornament name={isOn ? 'check' : 'plus'} width={18} height={18} color={isOn ? tokens.colors.brand : tokens.colors.muted} />
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { marginTop: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  list: { marginTop: 8, borderWidth: 1, borderColor: tokens.colors.border, borderRadius: tokens.radii.card, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingHorizontal: 16, paddingVertical: 8 },
+  divider: { borderTopWidth: 1, borderTopColor: tokens.colors.border },
+  badge: { width: 40, height: 48, paddingTop: 4, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderBottomLeftRadius: 10, borderBottomRightRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  text: { flex: 1, minWidth: 0, gap: 2 },
+});

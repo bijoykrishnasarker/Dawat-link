@@ -6,7 +6,7 @@ import { translate, type AppLocale } from '../lib/i18n';
 import { TEMPLATE_STRINGS } from '../lib/strings/templates';
 import { GUEST_TEMPLATES, PRINTED_CARDS, type CardCategory, type PrintedCard } from '../lib/templateCatalog';
 import { AppText } from '../shared/AppText';
-import { CardArt } from '../shared/CardArt';
+import { CardArt, type CardDesign } from '../shared/CardArt';
 import { Chip } from '../shared/Chip';
 import { MaroonHeader } from '../shared/MaroonHeader';
 import { Ornament } from '../shared/Ornament';
@@ -27,7 +27,7 @@ interface Props {
   /** What the host chose while personalizing; hidden until that is saved. */
   personalization?: { summary: string; onEdit: () => void };
   onOpenAiStudio: () => void;
-  onSelectTemplate: (variant: FrameVariant) => void;
+  onSelectTemplate: (variant: FrameVariant, design?: CardDesign) => void;
   onUploadOwn: () => void;
 }
 
@@ -85,7 +85,7 @@ export function TemplatesScreen({ locale = 'en', personalization, onOpenAiStudio
 
       <View style={styles.grid}>
         {printed.map((card) => (
-          <CardTile key={card.design} width={cardWidth} title={card.title} {...printedTier(card)} onPress={() => onSelectTemplate(card.variant)}>
+          <CardTile key={card.design} width={cardWidth} title={card.title} {...printedTier(card)} onPress={() => onSelectTemplate(card.variant, card.design)}>
             <CardArt design={card.design} width={cardWidth} height={cardHeight} radius={16} title={card.greeting} names={['Nusrat', 'Fahim']} date="15 · 01 · 2027" label={card.title} style={styles.thumb} />
           </CardTile>
         ))}

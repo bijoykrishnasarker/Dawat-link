@@ -1,0 +1,20 @@
+import type { ImageSourcePropType } from 'react-native';
+
+export const ANIMATION_COVERS: Record<string, ImageSourcePropType> = {
+  sacred_hands_temple: require('../../assets/themes/sacred-hands-temple/cover.png'),
+  royal_crimson_palace: require('../../assets/themes/royal-crimson-palace/cover.png'),
+  crimson_tulip_olive: require('../../assets/themes/crimson-tulip-olive/cover.png'),
+  crimson_satin_curtain: require('../../assets/themes/crimson-satin-curtain/cover.png'),
+  paper_cut_gazebo: require('../../assets/themes/paper-cut-gazebo/cover.png'),
+  bangla_illustrated: require('../../assets/themes/bangla-illustrated/cover.png'),
+  rose_gold: require('../../assets/themes/rose-gold-mughal/cover.png'),
+  ever_after: require('../../assets/themes/ever-after/cover.png'),
+  pearl_arch: require('../../assets/themes/pearl-arch/envelope.jpg'),
+  botanical_curtain: require('../../assets/themes/botanical-curtain/envelope.jpg'),
+  royal_lotus: require('../../assets/themes/royal-lotus/gate-cover.jpg'),
+  dreamy_lavender: require('../../assets/themes/dreamy-lavender/sky-clouds-bg.jpg'),
+  royal_emerald: require('../../assets/templates/tpl-01-emerald-floral.jpg'),
+  marigold_holud: require('../../assets/templates/tpl-07-meadow-wreath.jpg'),
+};
+
+export const FALLBACK_COVER: ImageSourcePropType = require('../../assets/templates/tpl-05-midnight-gold.jpg');
