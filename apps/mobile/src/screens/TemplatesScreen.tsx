@@ -4,7 +4,8 @@ import { tokens } from '@dawatlink/design-tokens';
 import { translate, type AppLocale } from '../lib/i18n';
 import { TEMPLATE_STRINGS } from '../lib/strings/templates';
 import { EVENTS, eventKind, sampleNames, type EventId } from '../lib/eventKinds';
-import { PRINTED_CARDS, cardsFor, type PrintedCard } from '../lib/templateCatalog';
+import { cardEvent } from '../lib/eventSchedule';
+import { PRINTED_CARDS, type PrintedCard } from '../lib/templateCatalog';
 import { AppText } from '../shared/AppText';
 import { CardArt } from '../shared/CardArt';
 import { Dropdown } from '../shared/Dropdown';
@@ -20,15 +21,16 @@ const COLUMN_GAP = 12;
 
 interface Props {
   locale?: AppLocale;
-  initialEvent?: EventId;
+  initialEvents?: EventId[];
   /** Shows the AI studio entry. */
   onOpenAiStudio?: () => void;
-  onSelectTemplate: (card: PrintedCard, event: EventId) => void;
+  /** `events` is empty when the host is looking at all of them. */
+  onSelectTemplate: (card: PrintedCard, events: EventId[]) => void;
 }
 
-export function TemplatesScreen({ locale = 'en', initialEvent, onOpenAiStudio, onSelectTemplate }: Props) {
+export function TemplatesScreen({ locale = 'en', initialEvents = [], onOpenAiStudio, onSelectTemplate }: Props) {
   const t = translate(TEMPLATE_STRINGS, locale);
-  const [filter, setFilter] = useState<EventId | 'all'>(initialEvent ?? 'all');
+  const [filter, setFilter] = useState<EventId[]>(initialEvents);
   const [query, setQuery] = useState('');
   // Measured, not taken from the window: a desktop scrollbar narrows the page.
   const [gridWidth, setGridWidth] = useState(0);
@@ -36,9 +38,9 @@ export function TemplatesScreen({ locale = 'en', initialEvent, onOpenAiStudio, o
   const cardHeight = cardWidth * CARD_RATIO;
 
   const matches = (title: string) => title.toLowerCase().includes(query.trim().toLowerCase());
-  const printed = (filter === 'all' ? PRINTED_CARDS : cardsFor(filter)).filter((card) => matches(card.title));
-  const eventFor = (card: PrintedCard) => (filter === 'all' ? card.events[0]! : filter);
-  const options = [{ key: 'all' as const, label: t('allEvents') }, ...EVENTS.map((event) => ({ key: event.id, label: event[locale] }))];
+  const printed = PRINTED_CARDS.filter((card) => (filter.length === 0 || card.events.some((id) => filter.includes(id))) && matches(card.title));
+  const eventFor = (card: PrintedCard) => (filter.length === 0 ? card.events[0]! : cardEvent(card.events, filter));
+  const options = EVENTS.map((event) => ({ key: event.id as EventId, label: event[locale] }));
 
   const lock = <Ornament name="lock" width={13} height={13} color={tokens.colors.brand} />;
   const printedTier = (card: PrintedCard) =>
@@ -57,7 +59,7 @@ export function TemplatesScreen({ locale = 'en', initialEvent, onOpenAiStudio, o
       </View>
 
       <View style={styles.filters}>
-        <Dropdown label={t('event')} value={filter} options={options} onChange={setFilter} />
+        <Dropdown label={t('event')} values={filter} options={options} allLabel={t('allEvents')} doneLabel={t('done')} onChange={setFilter} />
       </View>
 
       {onOpenAiStudio && (
@@ -73,7 +75,7 @@ export function TemplatesScreen({ locale = 'en', initialEvent, onOpenAiStudio, o
 
       <View style={styles.grid} onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
         {gridWidth > 0 && printed.map((card) => (
-          <CardTile key={card.design} width={cardWidth} title={card.title} {...printedTier(card)} onPress={() => onSelectTemplate(card, eventFor(card))}>
+          <CardTile key={card.design} width={cardWidth} title={card.title} {...printedTier(card)} onPress={() => onSelectTemplate(card, filter)}>
             <CardArt design={card.design} width={cardWidth} height={cardHeight} radius={16} title={eventKind(eventFor(card)).greeting} names={sampleNames(eventFor(card))} date="15 · 01 · 2027" label={card.title} style={styles.thumb} />
           </CardTile>
         ))}

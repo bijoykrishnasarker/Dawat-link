@@ -24,6 +24,11 @@ Source of truth: https://claude.ai/artifact/FHNEWeU8w9qWDvBXopXw9M (version 1798
 13. Given a chosen event and card, when the invitation is created, then it has that event type (under "All events", the card's own) and asks for the matching names.
 14. Given each listed event, when chosen, then at least one design shows. New designs, for events the four cards do not cover, use the existing colours, fonts and ornaments, and the owner reviews them.
 
+**Approved 2026-12-24: several events in one invitation.**
+15. Given the event drop-down, when the host ticks several events (such as Gaye Holud, Biye and Bou Bhat), then they stay ticked and Cards shows every design that fits any of them. One card covers the whole invitation.
+16. Given several events, when the host fills in the invitation, then the names are typed once and each event has its own date, time, venue and area. "Same venue for all" copies one venue to every event.
+17. Given several events, when the card is previewed, then it lists each event with its date and venue.
+
 The new cards reach guests only once the invitation page spec ships, so both release together.
 
 ## Out of Scope

@@ -10,6 +10,7 @@ import { Ornament } from '../shared/Ornament';
 import { Pill } from '../shared/Pill';
 import { Toggle } from '../shared/Toggle';
 import { CeremonyList, type CeremonyRow } from './create/CeremonyList';
+import { ScheduleList } from './create/ScheduleList';
 import { StepLayout } from './create/StepLayout';
 import type { StepProps } from './create/types';
 
@@ -34,12 +35,17 @@ export function VenueScreen(props: Props) {
       heading={t('venueHeading')}
       footer={<Button label={t('toPreview')} onPress={props.onNext} />}
     >
-      <CeremonyList draft={draft} update={update} locale={locale} rows={props.ceremonyRows} />
-
-      <View style={styles.fields}>
-        <Input label={t('venue')} value={draft.venueStr} onChangeText={(venueStr) => update({ venueStr })} />
-        <Input label={t('area')} icon="pin" value={draft.landmarkStr} onChangeText={(landmarkStr) => update({ landmarkStr })} />
-      </View>
+      {draft.events.length > 1 ? (
+        <ScheduleList draft={draft} update={update} locale={locale} />
+      ) : (
+        <>
+          <CeremonyList draft={draft} update={update} locale={locale} rows={props.ceremonyRows} />
+          <View style={styles.fields}>
+            <Input label={t('venue')} value={draft.venueStr} onChangeText={(venueStr) => update({ venueStr })} />
+            <Input label={t('area')} icon="pin" value={draft.landmarkStr} onChangeText={(landmarkStr) => update({ landmarkStr })} />
+          </View>
+        </>
+      )}
 
       {mapButton && (
         <View style={styles.box}>

@@ -43,7 +43,7 @@ interface PersistedSessionState {
   stackScreen: StackScreen;
   wizardStartStep: WizardStep;
   selectedDesign?: CardDesign;
-  selectedEvent?: EventId;
+  selectedEvents?: EventId[];
   selectedVariant: FrameVariant;
   activeEvent: PublishedEventDraft;
   publishedEvents: HomeEventItem[];
@@ -90,7 +90,7 @@ function HostApp() {
     typeof saved.wizardStartStep === 'string' ? saved.wizardStartStep : 'details'
   );
   const [selectedDesign, setSelectedDesign] = useState<CardDesign | undefined>(saved.selectedDesign);
-  const [selectedEvent, setSelectedEvent] = useState<EventId | undefined>(saved.selectedEvent);
+  const [selectedEvents, setSelectedEvents] = useState<EventId[] | undefined>(saved.selectedEvents);
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(
     saved.selectedVariant ?? 'emerald'
   );
@@ -120,7 +120,7 @@ function HostApp() {
         stackScreen,
         wizardStartStep,
         selectedDesign,
-        selectedEvent,
+        selectedEvents,
         selectedVariant,
         activeEvent,
         publishedEvents,
@@ -136,16 +136,16 @@ function HostApp() {
     stackScreen,
     wizardStartStep,
     selectedDesign,
-    selectedEvent,
+    selectedEvents,
     selectedVariant,
     activeEvent,
     publishedEvents,
   ]);
 
-  const startCard = (card: PrintedCard, event: EventId) => {
+  const startCard = (card: PrintedCard, events: EventId[]) => {
     setSelectedVariant(card.variant);
     setSelectedDesign(card.design);
-    setSelectedEvent(event);
+    setSelectedEvents(events.length > 0 ? events : [card.events[0]!]);
     setWizardStartStep('details');
     setStackScreen('create_wizard');
   };
@@ -166,7 +166,7 @@ function HostApp() {
             initialStep={wizardStartStep}
             initialVariant={selectedVariant}
             initialDesign={selectedDesign}
-            initialEvent={selectedEvent}
+            initialEvents={selectedEvents}
             locale={locale}
             onStepChange={(s) => setWizardStartStep(s)}
             onCancel={() => {
@@ -198,7 +198,7 @@ function HostApp() {
             onCreate={() => {}}
             onUseDesign={(design) => {
               const card = PRINTED_CARDS.find((item) => item.design === design)!;
-              startCard(card, card.events[0]!);
+              startCard(card, []);
             }}
           />
         ) : stackScreen === 'dashboard' ? (

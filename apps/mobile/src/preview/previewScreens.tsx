@@ -31,7 +31,7 @@ function Cards({ locale, go }: PreviewProps) {
 
 function useSampleDraft(locale: AppLocale, onBack: () => void) {
   const [draft, setDraft] = useState<EventDraft>(() => ({
-    ...createDraft('crimson', 'jamdani', locale, 'biye'),
+    ...createDraft('crimson', 'jamdani', locale, ['biye']),
     cardLang: 'bn',
     brideNameEn: 'Nusrat', brideNameBn: 'নুসরাত', groomNameEn: 'Fahim', groomNameBn: 'ফাহিম',
     dateStr: '15 January 2027', timeStr: '7:30 pm', parentsEn: 'Daughter of Mr. and Mrs. Rahman', parentsBn: 'Daughter of Mr. and Mrs. Rahman',

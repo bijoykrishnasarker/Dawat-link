@@ -27,7 +27,6 @@ export function DetailsScreen(props: Props) {
     const key = `${field}${lang}` as const;
     return { value: draft[key], onChangeText: (value: string) => update({ [key]: value }) };
   };
-  const eventName = eventKind(draft.event)[locale];
 
   return (
     <StepLayout
@@ -40,7 +39,7 @@ export function DetailsScreen(props: Props) {
       footer={<Button label={t('toVenue')} onPress={props.onNext} />}
     >
       <View style={styles.context}>
-        <Pill tone="brand" label={eventName} />
+        {draft.events.map((id) => <Pill key={id} tone="brand" label={eventKind(id)[locale]} />)}
         <View style={styles.push}><TextLink label={t('change')} onPress={props.onChangeCard} /></View>
       </View>
 
@@ -63,17 +62,20 @@ export function DetailsScreen(props: Props) {
           <Input label={t('honoree')} {...text('honoree')} />
         )}
         <Input label={t('familyLine')} {...text('parents')} />
-        <View style={styles.row}>
-          <Input label={t('date')} icon="calendar" value={draft.dateStr} onChangeText={(dateStr) => update({ dateStr })} containerStyle={styles.date} />
-          <Input label={t('time')} icon="clock" value={draft.timeStr} onChangeText={(timeStr) => update({ timeStr })} containerStyle={styles.time} />
-        </View>
+        {/* With several events, each has its own date on the next step. */}
+        {draft.events.length === 1 && (
+          <View style={styles.row}>
+            <Input label={t('date')} icon="calendar" value={draft.dateStr} onChangeText={(dateStr) => update({ dateStr })} containerStyle={styles.date} />
+            <Input label={t('time')} icon="clock" value={draft.timeStr} onChangeText={(timeStr) => update({ timeStr })} containerStyle={styles.time} />
+          </View>
+        )}
       </View>
     </StepLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  context: { marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  context: { marginTop: 14, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   push: { marginLeft: 'auto' },
   half: { flex: 1 },
   cardRow: { marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingLeft: 12, paddingRight: 16, borderWidth: 1, borderColor: tokens.colors.border, borderRadius: tokens.radii.card },

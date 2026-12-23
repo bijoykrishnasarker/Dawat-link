@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import type { FrameVariant } from '../components/DecorativeCardFrame';
-import { createDraft, eventFields, suggestSlug, type EventDraft } from '../lib/eventDraft';
+import { createDraft, suggestSlug, type EventDraft } from '../lib/eventDraft';
 import type { EventId } from '../lib/eventKinds';
+import { withEvents } from '../lib/eventSchedule';
 import type { PrintedCard } from '../lib/templateCatalog';
 import type { AppLocale } from '../lib/i18n';
 import { eventNames, publishEvent } from '../lib/publishEvent';
@@ -28,16 +29,16 @@ interface Props {
   initialStep?: WizardStep;
   initialVariant?: FrameVariant;
   initialDesign?: CardDesign;
-  initialEvent?: EventId;
+  initialEvents?: EventId[];
   locale?: AppLocale;
   onStepChange?: (step: WizardStep) => void;
   onCancel: () => void;
   onPublished: (evt: PublishedEventDraft) => void;
 }
 
-export function CreateEventWizard({ initialStep = 'details', initialVariant = 'emerald', initialDesign, initialEvent, locale = 'en', onStepChange, onCancel, onPublished }: Props) {
+export function CreateEventWizard({ initialStep = 'details', initialVariant = 'emerald', initialDesign, initialEvents, locale = 'en', onStepChange, onCancel, onPublished }: Props) {
   const [step, setStep] = useState<WizardStep>(initialStep);
-  const [draft, setDraft] = useState<EventDraft>(() => createDraft(initialVariant, initialDesign, locale, initialEvent));
+  const [draft, setDraft] = useState<EventDraft>(() => createDraft(initialVariant, initialDesign, locale, initialEvents));
   useEffect(() => {
     onStepChange?.(step);
   }, [step, onStepChange]);
@@ -56,16 +57,17 @@ export function CreateEventWizard({ initialStep = 'details', initialVariant = 'e
     setStep('preview');
   };
 
-  const chooseCard = (card: PrintedCard, event: EventId) => {
-    // Keeps the ceremonies the host added unless the event itself changes.
-    update({ variant: card.variant, design: card.design, ...(event === draft.event ? {} : eventFields(event)) });
+  const chooseCard = (card: PrintedCard, events: EventId[]) => {
+    // Keeps the ceremonies the host added unless the events themselves change.
+    const isSame = events.length === 0 || (events.length === draft.events.length && events.every((id) => draft.events.includes(id)));
+    update({ variant: card.variant, design: card.design, ...(isSame ? {} : withEvents(draft, events)) });
     setStep('details');
   };
 
   return (
     <>
       {step === 'details' && <DetailsScreen {...shared} onBack={onCancel} onChangeCard={() => setStep('design')} onNext={() => setStep('venue')} />}
-      {step === 'design' && <TemplatesScreen locale={locale} initialEvent={draft.event} onSelectTemplate={chooseCard} />}
+      {step === 'design' && <TemplatesScreen locale={locale} initialEvents={draft.events} onSelectTemplate={chooseCard} />}
       {step === 'venue' && <VenueScreen {...shared} onBack={() => setStep('details')} onNext={toPreview} />}
       {step === 'preview' && <PreviewScreen {...shared} onBack={() => setStep('venue')} onChangeCard={() => setStep('design')} onEditDetails={() => setStep('details')} onPublish={publish} />}
     </>

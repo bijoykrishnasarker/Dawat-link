@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { DecorativeCardFrame } from '../../components/DecorativeCardFrame';
 import { combinedNames, isCoupleEvent, type EventDraft } from '../../lib/eventDraft';
 import { eventKind } from '../../lib/eventKinds';
+import { cardEvent } from '../../lib/eventSchedule';
 import { PRINTED_CARDS } from '../../lib/templateCatalog';
 import { CardArt } from '../../shared/CardArt';
 
@@ -22,7 +23,7 @@ export function chosenCardTitle(draft: EventDraft, fallback: string): string {
 export function CardThumb({ draft, width, height }: { draft: EventDraft; width: number; height: number }) {
   const printed = PRINTED_CARDS.find((card) => card.design === draft.design);
   if (printed) {
-    return <CardArt design={printed.design} width={width} height={height} radius={6} title={eventKind(draft.event).greeting} names={[]} date="" label={printed.title} />;
+    return <CardArt design={printed.design} width={width} height={height} radius={6} title={eventKind(cardEvent(printed.events, draft.events)).greeting} names={[]} date="" label={printed.title} />;
   }
   return (
     <View style={{ width, height, overflow: 'hidden', borderRadius: 6 }}>

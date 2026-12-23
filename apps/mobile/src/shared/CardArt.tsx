@@ -98,9 +98,9 @@ export function CardArt({ design, width, height, radius, title, names, date, det
               ))}
             </View>
             <View style={[styles.rule, { width: px(33.8), backgroundColor: look.line }]} />
-            <Text style={details.length > 0 ? [styles.center, { fontFamily: tokens.fonts.cardBangla, fontSize: px(9.9), lineHeight: px(13.4), color: look.date }] : { fontFamily: tokens.fonts.bodySemiBold, fontSize: px(8), letterSpacing: px(1.3), color: look.date }}>{date}</Text>
-            {details.map((line) => (
-              <Text key={line} style={[styles.center, { fontFamily: tokens.fonts.cardBangla, fontSize: px(8.9), lineHeight: px(12.5), color: look.title }]}>{line}</Text>
+            {date ? <Text style={details.length > 0 ? [styles.center, { fontFamily: tokens.fonts.cardBangla, fontSize: px(9.9), lineHeight: px(13.4), color: look.date }] : { fontFamily: tokens.fonts.bodySemiBold, fontSize: px(8), letterSpacing: px(1.3), color: look.date }}>{date}</Text> : null}
+            {details.map((line, index) => (
+              <Text key={index} style={[styles.center, { fontFamily: tokens.fonts.cardBangla, fontSize: px(8.9), lineHeight: px(12.5), color: look.title }]}>{line}</Text>
             ))}
           </>
         )}

@@ -30,6 +30,7 @@ export const CREATE_STRINGS = {
   add: { en: 'Add', bn: 'যোগ করুন' },
   done: { en: 'Done', bn: 'হয়েছে' },
   venue: { en: 'Venue', bn: 'ভেন্যু' },
+  sameVenue: { en: 'Same venue for all', bn: 'সব পর্বে একই ভেন্যু' },
   area: { en: 'Area', bn: 'এলাকা' },
   maps: { en: 'Google Maps link', bn: 'গুগল ম্যাপ লিংক' },
   mapsInvalid: { en: 'This is not a Google Maps link.', bn: 'এটি গুগল ম্যাপ লিংক নয়।' },
