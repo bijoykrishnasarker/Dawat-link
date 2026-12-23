@@ -136,7 +136,8 @@ function HostApp() {
   ]);
 
   const drawsOwnHeader =
-    Boolean(authUser) && (stackScreen === 'create_wizard' || (stackScreen === 'tabs' && activeTab === 'templates'));
+    Boolean(authUser) &&
+    (['create_wizard', 'share_sheet', 'dashboard'].includes(stackScreen) || (stackScreen === 'tabs' && activeTab === 'templates'));
 
   return (
     <SafeAreaProvider>
@@ -147,6 +148,7 @@ function HostApp() {
         ]}
         edges={drawsOwnHeader ? [] : ['top', 'bottom']}
       >
+        {/* Every redesigned header is maroon, so status bar text is light there. */}
         <StatusBar style={darkMode || drawsOwnHeader ? 'light' : 'dark'} />
 
         {!authUser ? (
@@ -212,6 +214,7 @@ function HostApp() {
             slug={activeEvent.slug}
             hostNamesBn={activeEvent.hostNamesBn || activeEvent.hostNamesEn}
             locale={locale}
+            design={selectedDesign}
             onBack={() => setStackScreen('tabs')}
           />
         ) : (

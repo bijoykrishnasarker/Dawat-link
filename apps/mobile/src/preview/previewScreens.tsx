@@ -4,6 +4,7 @@ import { PersonalizeOccasionScreen, type Occasion } from '../screens/Personalize
 import { PersonalizeTraditionScreen, type Tradition } from '../screens/PersonalizeTraditionScreen';
 import { DetailsScreen } from '../screens/DetailsScreen';
 import { PreviewScreen } from '../screens/PreviewScreen';
+import { ShareSheetScreen } from '../screens/ShareSheetScreen';
 import { TemplatesScreen } from '../screens/TemplatesScreen';
 import { VenueScreen } from '../screens/VenueScreen';
 import { createDraft, type EventDraft } from '../lib/eventDraft';
@@ -57,6 +58,10 @@ function Preview({ locale }: { locale: AppLocale }) {
   return <PreviewScreen {...useSampleDraft(locale)} onChangeCard={nothing} onEditDetails={nothing} onAnimate={nothing} onPublish={nothing} />;
 }
 
+function Share({ locale }: { locale: AppLocale }) {
+  return <ShareSheetScreen slug="nusrat-fahim" hostNamesBn="Nusrat & Fahim" locale={locale} onBack={nothing} onPrint={nothing} />;
+}
+
 export const PREVIEW_SCREENS: Record<string, (props: { locale: AppLocale }) => React.ReactElement> = {
   personalize1: Country1,
   personalize2: Tradition2,
@@ -65,4 +70,5 @@ export const PREVIEW_SCREENS: Record<string, (props: { locale: AppLocale }) => R
   details: Details,
   venue: Venue,
   preview: Preview,
+  share: Share,
 };
