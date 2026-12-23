@@ -57,7 +57,7 @@ UI first. Behaviour for new screens comes in later specs.
 
 ## Tasks
 - [x] List today's controls; copy artboards; write tests
-- [ ] Tokens, fonts, ornaments, shared pieces, card renderer
+- [x] Tokens, fonts, ornaments, shared pieces, card renderer
 - [ ] Personalize 1 to 3, Choose a card
 - [ ] Names and date, Venue, Preview
 - [ ] Share, Print and card back, Guests, Add family
@@ -65,8 +65,8 @@ UI first. Behaviour for new screens comes in later specs.
 - [ ] Welcome, sign in, home, profile, plans, AI studio
 
 ## Handoff
-- Done: G2 approved; artboards in docs/design/screens/; control list in docs/design/012__controls.md; tests; tokens; shared pieces; Personalize screens (written, not yet run).
-- Next: finish package install, type-check, screenshot Personalize, commit, then Choose a card.
-- Watch out for: package install fails with EPERM while an Expo dev server is running. Guest replies are not sent by the current guest page (separate fix).
+- Done: G2 approved; artboards, control list, tests, tokens, shared pieces and card renderer; Personalize 1 to 3 (checked in the web build, committed).
+- Next: Choose a card (TemplatesScreen), then Names and date, Venue, Preview.
+- Watch out for: stop Expo dev servers before installing packages. Guest replies are not sent by the current guest page (separate fix).
 
 ## How It Works
