@@ -55,7 +55,7 @@ function useSampleDraft(locale: AppLocale) {
 }
 
 function Details({ locale }: { locale: AppLocale }) {
-  return <DetailsScreen {...useSampleDraft(locale)} onChangeCategory={nothing} onChangeCard={nothing} onNext={nothing} />;
+  return <DetailsScreen {...useSampleDraft(locale)} onChangeCategory={nothing} onTranslate={nothing} onChangeCard={nothing} onNext={nothing} />;
 }
 
 function Venue({ locale }: { locale: AppLocale }) {
@@ -90,7 +90,7 @@ function WelcomePreview({ locale }: { locale: AppLocale }) {
 }
 
 function SignInPreview({ locale }: { locale: AppLocale }) {
-  return <SignInForm form={{ mode: 'login', email: 'nusrat@example.com', password: 'password12', fullName: '', locale }} update={nothing} error={null} isLoading={false} onSubmit={nothing} onGoogle={nothing} onFacebook={nothing} onForgot={nothing} onBack={nothing} />;
+  return <SignInForm form={{ mode: 'login', email: 'nusrat@example.com', password: 'password12', fullName: '', locale }} update={nothing} error={null} isLoading={false} onSubmit={nothing} onGoogle={nothing} onFacebook={nothing} onForgot={nothing} onBack={nothing} onChangeLocale={nothing} />;
 }
 
 function Home({ locale }: { locale: AppLocale }) {

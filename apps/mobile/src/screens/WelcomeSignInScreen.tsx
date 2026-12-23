@@ -23,9 +23,10 @@ export function WelcomeSignInScreen({ locale, onChangeLocale, onSignedIn }: Prop
     setIsOnForm(true);
   };
   const google = () => signInWithGoogle(locale, handlers);
+  const toggleLocale = () => onChangeLocale(locale === 'en' ? 'bn' : 'en');
 
   if (!isOnForm) {
-    return <Welcome locale={locale} error={errorMsg} onChangeLocale={() => onChangeLocale(locale === 'en' ? 'bn' : 'en')} onGoogle={google} onSignUp={() => open('signup')} onSignIn={() => open('login')} />;
+    return <Welcome locale={locale} error={errorMsg} onChangeLocale={toggleLocale} onGoogle={google} onSignUp={() => open('signup')} onSignIn={() => open('login')} />;
   }
   return (
     <SignInForm
@@ -39,6 +40,7 @@ export function WelcomeSignInScreen({ locale, onChangeLocale, onSignedIn }: Prop
       onSubmit={() => submitAuth({ ...fields, locale }, handlers)}
       onGoogle={google}
       onBack={() => setIsOnForm(false)}
+      onChangeLocale={toggleLocale}
     />
   );
 }

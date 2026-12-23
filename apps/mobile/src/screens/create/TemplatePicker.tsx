@@ -50,7 +50,7 @@ export function TemplatePicker({ draft, update, locale, width }: Omit<StepProps,
               title={isSelected ? `✓ ${item.title}` : item.title}
               tierLabel={item.tier === 'Free' ? t('free') : t('premium')}
               tierTone={item.tier === 'Free' ? 'success' : 'brand'}
-              onPress={() => update({ design: undefined, variant: item.variant, templateId: item.templateId, animStyle: TEMPLATE_ANIMATIONS[item.templateId] ?? draft.animStyle })}
+              onPress={() => update({ design: undefined, variant: item.variant, templateId: item.templateId, animStyle: TEMPLATE_ANIMATIONS[item.id] ?? draft.animStyle })}
             >
               <View style={[styles.outline, styles.clip, isSelected && styles.on]}>
                 <DecorativeCardFrame variant={item.variant} templateId={item.templateId} cardSide={side} width={width - 4} height={height} previewData={previewData.coupleNames || previewData.venueText || previewData.dateText ? previewData : undefined} />

@@ -9,7 +9,7 @@ import { Chip } from '../../shared/Chip';
 import { Input } from '../../shared/Input';
 import { Stepper } from '../../shared/Stepper';
 import { TextLink } from '../../shared/TextLink';
-import type { ManualGuest } from './useRsvps';
+import { platesFor, type ManualGuest } from './useRsvps';
 
 const MAX_PEOPLE = 15;
 const EMPTY: ManualGuest = { name: '', phone: '', isWalima: true, isHolud: false, adults: 3, kids: 1 };
@@ -60,7 +60,7 @@ export function ManualGuestSheet({ locale, visible, onClose, onSave }: Props) {
                 {counter(t('kidsLabel'), guest.kids, 0, (kids) => update({ kids }))}
               </>
             )}
-            <Button label={t('save')} onPress={save} />
+            <Button label={`${t('save')} (${platesFor(guest)} ${t('plates')})`} onPress={save} />
           </ScrollView>
         </View>
       </View>

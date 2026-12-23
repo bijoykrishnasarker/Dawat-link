@@ -31,6 +31,8 @@ export function VenueScreen(props: Props) {
     <StepLayout
       title={t('venueTitle')}
       backLabel={t('back')}
+      locale={locale}
+      onChangeLocale={props.onChangeLocale}
       onBack={props.onBack}
       step={2}
       stepCaption={t('venueStep')}

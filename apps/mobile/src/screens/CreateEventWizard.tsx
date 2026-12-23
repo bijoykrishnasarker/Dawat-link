@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatedCardPreviewModal } from '../components/AnimatedCardPreviewModal';
 import type { FrameVariant } from '../components/DecorativeCardFrame';
-import { CEREMONIES_BY_CATEGORY } from '../lib/eventCatalog';
+import { CATEGORIES, CEREMONIES_BY_CATEGORY } from '../lib/eventCatalog';
 import { createDraft, suggestSlug, type EventDraft } from '../lib/eventDraft';
 import type { AppLocale } from '../lib/i18n';
 import { eventNames, publishEvent } from '../lib/publishEvent';
@@ -28,6 +28,7 @@ interface Props {
   initialStep?: WizardStep;
   initialVariant?: FrameVariant;
   initialDesign?: CardDesign;
+  initialSource?: EventDraft['designSource'];
   locale?: AppLocale;
   onChangeLocale?: (loc: AppLocale) => void;
   onStepChange?: (step: WizardStep) => void;
@@ -36,20 +37,23 @@ interface Props {
   onOpenAiStudio?: () => void;
 }
 
-export function CreateEventWizard({ initialStep = 'details', initialVariant = 'emerald', initialDesign, locale = 'en', onChangeLocale, onStepChange, onCancel, onPublished, onOpenAiStudio }: Props) {
+export function CreateEventWizard({ initialStep = 'details', initialVariant = 'emerald', initialDesign, initialSource = 'template', locale = 'en', onChangeLocale, onStepChange, onCancel, onPublished, onOpenAiStudio }: Props) {
   const [step, setStep] = useState<WizardStep>(initialStep);
-  const [draft, setDraft] = useState<EventDraft>(() => createDraft(initialVariant, initialDesign, locale));
+  const [draft, setDraft] = useState<EventDraft>(() => ({ ...createDraft(initialVariant, initialDesign, locale), designSource: initialSource }));
   const [isAnimating, setIsAnimating] = useState(false);
   useEffect(() => {
     onStepChange?.(step);
   }, [step, onStepChange]);
 
   const update = (changes: Partial<EventDraft>) => setDraft((current) => ({ ...current, ...changes }));
-  const shared = { draft, update, locale };
+  const toggleLocale = onChangeLocale && (() => onChangeLocale(locale === 'en' ? 'bn' : 'en'));
+  const shared = { draft, update, locale, onChangeLocale: toggleLocale };
 
   const changeCategory = (category: string) => {
     const first = CEREMONIES_BY_CATEGORY[category]?.[0];
-    update({ category, ceremonies: [first?.id ?? 'custom'] });
+    const style = CATEGORIES.find((item) => item.id === category)?.defaultVariant;
+    // A chosen printed card keeps its own guest style.
+    update({ category, ceremonies: [first?.id ?? 'custom'], ...(!draft.design && style && { variant: style }) });
   };
 
   const publish = async (slug: string) => {
@@ -67,7 +71,7 @@ export function CreateEventWizard({ initialStep = 'details', initialVariant = 'e
 
   return (
     <>
-      {step === 'details' && <DetailsScreen {...shared} onBack={onCancel} onChangeLocale={onChangeLocale && (() => onChangeLocale(locale === 'en' ? 'bn' : 'en'))} onChangeCategory={changeCategory} onChangeCard={() => setStep('design')} onNext={() => setStep('venue')} />}
+      {step === 'details' && <DetailsScreen {...shared} onBack={onCancel} onChangeCategory={changeCategory} onChangeCard={() => setStep('design')} onNext={() => setStep('venue')} />}
       {step === 'design' && <DesignScreen {...shared} onBack={() => setStep('details')} onOpenAiStudio={onOpenAiStudio} onPreviewAnimation={() => setIsAnimating(true)} />}
       {step === 'venue' && <VenueScreen {...shared} onBack={() => setStep('details')} onNext={toPreview} />}
       {step === 'preview' && <PreviewScreen {...shared} onBack={() => setStep('venue')} onChangeCard={() => setStep('design')} onEditDetails={() => setStep('details')} onAnimate={() => setIsAnimating(true)} onPublish={publish} />}

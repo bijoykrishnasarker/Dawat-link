@@ -44,8 +44,8 @@ export function TemplatesScreen({ locale = 'en', personalization, onOpenAiStudio
   const matches = (title: string) => title.toLowerCase().includes(query.trim().toLowerCase());
   const inFilter = (categories: CardCategory[]) => filter === 'all' || categories.includes(filter);
   const printed = PRINTED_CARDS.filter((card) => inFilter(card.categories) && matches(card.title));
-  // The guest templates are all wedding designs.
-  const guest = GUEST_TEMPLATES.filter((item) => inFilter(['wedding']) && matches(item.title));
+  // The guest templates are wedding designs; the blush ones also suit birthdays.
+  const guest = GUEST_TEMPLATES.filter((item) => (inFilter(['wedding']) || (filter === 'birthday' && item.variant === 'blush')) && matches(item.title));
 
   const lock = <Ornament name="lock" width={13} height={13} color={tokens.colors.brand} />;
   const printedTier = (card: PrintedCard) =>

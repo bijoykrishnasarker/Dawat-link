@@ -1,14 +1,14 @@
 import type { AnimationStyleKey } from '../components/AnimatedCardPreviewModal';
 import type { FrameVariant } from '../components/DecorativeCardFrame';
 
-export const CATEGORIES: Array<{ id: string; en: string; bn: string }> = [
-  { id: 'wedding', en: 'Wedding', bn: 'বিবাহ' },
-  { id: 'holud', en: 'Holud', bn: 'হলুদ' },
-  { id: 'birthday', en: 'Birthday', bn: 'জন্মদিন' },
-  { id: 'khatna', en: 'Khatna', bn: 'খতনা' },
-  { id: 'annaprashan', en: 'Annaprashan', bn: 'অন্নপ্রাশন' },
-  { id: 'aqeeqah', en: 'Aqeeqah', bn: 'আকিকা' },
-  { id: 'corporate', en: 'Corporate', bn: 'কর্পোরেট' },
+export const CATEGORIES: Array<{ id: string; en: string; bn: string; defaultVariant: FrameVariant }> = [
+  { id: 'wedding', en: 'Wedding', bn: 'বিবাহ', defaultVariant: 'emerald' },
+  { id: 'holud', en: 'Holud', bn: 'হলুদ', defaultVariant: 'marigold' },
+  { id: 'birthday', en: 'Birthday', bn: 'জন্মদিন', defaultVariant: 'blush' },
+  { id: 'khatna', en: 'Khatna', bn: 'খতনা', defaultVariant: 'emerald' },
+  { id: 'annaprashan', en: 'Annaprashan', bn: 'অন্নপ্রাশন', defaultVariant: 'marigold' },
+  { id: 'aqeeqah', en: 'Aqeeqah', bn: 'আকিকা', defaultVariant: 'blush' },
+  { id: 'corporate', en: 'Corporate', bn: 'কর্পোরেট', defaultVariant: 'emerald' },
 ];
 
 export const CEREMONIES_BY_CATEGORY: Record<

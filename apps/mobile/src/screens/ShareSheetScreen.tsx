@@ -17,7 +17,7 @@ import { GroupRow, RowGroup } from '../shared/RowGroup';
 import { Screen } from '../shared/Screen';
 import { TextLink } from '../shared/TextLink';
 import { TopBar } from '../shared/TopBar';
-import { PrivateLinks } from './share/PrivateLinks';
+import { INITIAL_FAMILY_TOKEN, PrivateLinks } from './share/PrivateLinks';
 
 const NOTICE_MS = 2800;
 
@@ -50,6 +50,7 @@ export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'j
   const [guestName, setGuestName] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [showsPrivateLinks, setShowsPrivateLinks] = useState(false);
+  const [familyToken, setFamilyToken] = useState(INITIAL_FAMILY_TOKEN);
 
   const liveUrl = `${WEB_SITE_ORIGIN}/i/${slug}`;
   const safeGuest = sanitizePersonalizedGreeting(guestName);
@@ -114,7 +115,7 @@ export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'j
         <RowGroup>
           <GroupRow title={t('family')} subtitle={t('familyHelp')} leading={<IconTile icon="family" background={tokens.colors.goldSoft} color={tokens.colors.goldText} />} trailing={chevron} onPress={() => setShowsPrivateLinks(!showsPrivateLinks)} />
         </RowGroup>
-        {showsPrivateLinks && <PrivateLinks locale={locale} publicUrl={liveUrl} onCopy={copyLink} onNotice={showNotice} />}
+        {showsPrivateLinks && <PrivateLinks locale={locale} publicUrl={liveUrl} familyToken={familyToken} onRenewToken={setFamilyToken} onCopy={copyLink} onNotice={showNotice} />}
       </View>
 
       <View style={styles.greeting}>

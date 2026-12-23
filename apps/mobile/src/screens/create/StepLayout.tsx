@@ -1,16 +1,19 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
+import type { AppLocale } from '../../lib/i18n';
 import { AppText } from '../../shared/AppText';
 import { HeaderStrip } from '../../shared/MaroonHeader';
 import { Screen } from '../../shared/Screen';
 import { StepBar } from '../../shared/StepBar';
+import { TextLink } from '../../shared/TextLink';
 import { TopBar } from '../../shared/TopBar';
 
 interface StepLayoutProps {
   title: string;
   backLabel: string;
   onBack: () => void;
-  right?: React.ReactNode;
+  locale: AppLocale;
+  onChangeLocale?: () => void;
   step?: number;
   stepCaption?: string;
   heading?: string;
@@ -25,7 +28,7 @@ export function StepLayout(props: StepLayoutProps) {
       backdrop={<><HeaderStrip />{props.backdrop}</>}
       top={
         <>
-          <TopBar title={props.title} backLabel={props.backLabel} onBack={props.onBack} right={props.right} />
+          <TopBar title={props.title} backLabel={props.backLabel} onBack={props.onBack} right={props.onChangeLocale && <TextLink label={props.locale === 'en' ? 'বাংলা' : 'EN'} onPress={props.onChangeLocale} />} />
           {props.step ? <StepBar current={props.step} total={3} caption={props.stepCaption ?? ''} /> : null}
         </>
       }

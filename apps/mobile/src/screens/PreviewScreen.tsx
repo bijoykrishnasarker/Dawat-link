@@ -40,6 +40,8 @@ export function PreviewScreen(props: Props) {
     <StepLayout
       title={t('previewTitle')}
       backLabel={t('back')}
+      locale={locale}
+      onChangeLocale={props.onChangeLocale}
       onBack={props.onBack}
       step={3}
       stepCaption={t('previewStep')}

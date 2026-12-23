@@ -30,7 +30,7 @@ export function DesignScreen(props: Props) {
   const cardWidth = (Math.min(useWindowDimensions().width, 430) - 52) / 2;
 
   return (
-    <StepLayout title={t('designTitle')} backLabel={t('back')} onBack={props.onBack} footer={<Button label={t('useDesign')} onPress={props.onBack} />}>
+    <StepLayout title={t('designTitle')} backLabel={t('back')} locale={locale} onChangeLocale={props.onChangeLocale} onBack={props.onBack} footer={<Button label={t('useDesign')} onPress={props.onBack} />}>
       <View style={styles.sources}>
         {SOURCES.filter((source) => source.key !== 'ai_custom' || props.onOpenAiStudio).map((source) => (
           <Chip key={source.key} label={t(source.label)} selected={draft.designSource === source.key} onPress={() => update({ designSource: source.key, ...(source.key === 'uploaded_own' && { hideCardTextOverlay: true }) })} />

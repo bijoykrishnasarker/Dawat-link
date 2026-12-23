@@ -83,6 +83,7 @@ function HostApp() {
   const [wizardStartStep, setWizardStartStep] = useState<WizardStep>(
     typeof saved.wizardStartStep === 'string' ? saved.wizardStartStep : 'details'
   );
+  const [isUploadingOwn, setIsUploadingOwn] = useState(false);
   const [selectedDesign, setSelectedDesign] = useState<CardDesign | undefined>(saved.selectedDesign);
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(
     saved.selectedVariant ?? 'emerald'
@@ -150,6 +151,7 @@ function HostApp() {
             initialStep={wizardStartStep}
             initialVariant={selectedVariant}
             initialDesign={selectedDesign}
+            initialSource={isUploadingOwn ? 'uploaded_own' : 'template'}
             locale={locale}
             onChangeLocale={setLocale}
             onStepChange={(s) => setWizardStartStep(s)}
@@ -215,6 +217,7 @@ function HostApp() {
                   onOpenProfile={() => setActiveTab('profile')}
                   onOpenCreateWizard={() => {
                     setSelectedDesign(undefined);
+                    setIsUploadingOwn(false);
                     setWizardStartStep('details');
                     setStackScreen('create_wizard');
                   }}
@@ -234,12 +237,14 @@ function HostApp() {
                   locale={locale}
                   onUploadOwn={() => {
                     setSelectedDesign(undefined);
+                    setIsUploadingOwn(true);
                     setWizardStartStep('design');
                     setStackScreen('create_wizard');
                   }}
                   onSelectTemplate={(variant, design) => {
                     setSelectedVariant(variant);
                     setSelectedDesign(design);
+                    setIsUploadingOwn(false);
                     setWizardStartStep('details');
                     setStackScreen('create_wizard');
                   }}

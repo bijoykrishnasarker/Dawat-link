@@ -6,4 +6,5 @@ export interface StepProps {
   update: (changes: Partial<EventDraft>) => void;
   locale: AppLocale;
   onBack: () => void;
+  onChangeLocale?: () => void;
 }

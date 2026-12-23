@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { tokens } from '@dawatlink/design-tokens';
 import { CATEGORIES } from '../lib/eventCatalog';
 import { translate } from '../lib/i18n';
@@ -16,7 +16,8 @@ import { StepLayout } from './create/StepLayout';
 import type { StepProps } from './create/types';
 
 interface Props extends StepProps {
-  onChangeLocale?: () => void;
+  /** AI translation is not built yet; the product passes nothing. */
+  onTranslate?: () => void;
   onChangeCategory: (category: string) => void;
   onChangeCard: () => void;
   onNext: () => void;
@@ -32,7 +33,8 @@ export function DetailsScreen(props: Props) {
       title={t('detailsTitle')}
       backLabel={t('back')}
       onBack={props.onBack}
-      right={props.onChangeLocale && <TextLink label={locale === 'en' ? 'বাংলা' : 'EN'} onPress={props.onChangeLocale} />}
+      locale={locale}
+      onChangeLocale={props.onChangeLocale}
       step={1}
       stepCaption={t('detailsStep')}
       heading={t('detailsHeading')}
@@ -55,7 +57,7 @@ export function DetailsScreen(props: Props) {
 
       <View style={styles.language}>
         <Segmented label={t('cardLanguage')} options={[{ key: 'en', label: 'English' }, { key: 'bn', label: 'বাংলা' }]} value={draft.editLang} onChange={(editLang) => update({ editLang })} />
-        <TextLink label={t('translate')} onPress={() => Alert.alert('AI Translate', 'Bilingual Bangla & English copy synced!')} />
+        {props.onTranslate && <TextLink label={t('translate')} onPress={props.onTranslate} />}
       </View>
 
       <View style={styles.fields}>
