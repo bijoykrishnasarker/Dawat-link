@@ -23,7 +23,7 @@ interface Props {
   onUseDesign: (design: CardDesign) => void;
 }
 
-/** Preview only: AI generation is not built yet (spec 012, criterion 5; spec 008). */
+/** AI generation is not built yet, so creating does nothing (spec 012, criterion 5; spec 008). */
 export function AiStudioScreen({ onBack, onAddPhoto, onCreate, onUseDesign }: Props) {
   const [prompt, setPrompt] = useState('Red jamdani with gold peacocks');
   const [style, setStyle] = useState(STYLES[0]!);

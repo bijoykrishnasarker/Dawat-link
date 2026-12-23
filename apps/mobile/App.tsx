@@ -6,6 +6,9 @@ import { tokens } from '@dawatlink/design-tokens';
 import { WelcomeSignInScreen } from './src/screens/WelcomeSignInScreen';
 import { HomeScreen, type HomeEventItem } from './src/screens/HomeScreen';
 import { TemplatesScreen } from './src/screens/TemplatesScreen';
+import { AiStudioScreen } from './src/screens/AiStudioScreen';
+import { PersonalizeFlow } from './src/screens/PersonalizeFlow';
+import { PRINTED_CARDS } from './src/lib/templateCatalog';
 import { DashboardScreen } from './src/screens/DashboardScreen';
 import { PlansScreen } from './src/screens/PlansScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
@@ -20,7 +23,8 @@ import { TabBar } from './src/shared/TabBar';
 import { useAppFonts } from './src/shared/useAppFonts';
 
 type TabKey = 'home' | 'templates' | 'credits' | 'profile';
-type StackScreen = 'tabs' | 'create_wizard' | 'dashboard' | 'share_sheet';
+// 'ai' and 'personalize' are design only, so a reload does not restore them.
+type StackScreen = 'tabs' | 'create_wizard' | 'dashboard' | 'share_sheet' | 'ai' | 'personalize';
 const STACK_SCREENS: readonly StackScreen[] = ['tabs', 'create_wizard', 'dashboard', 'share_sheet'];
 
 const TABS = [
@@ -174,6 +178,20 @@ function HostApp() {
               setStackScreen('share_sheet');
             }}
           />
+        ) : stackScreen === 'ai' ? (
+          <AiStudioScreen
+            onBack={() => setStackScreen('tabs')}
+            onAddPhoto={() => {}}
+            onCreate={() => {}}
+            onUseDesign={(design) => {
+              setSelectedDesign(design);
+              setSelectedVariant(PRINTED_CARDS.find((card) => card.design === design)?.variant ?? selectedVariant);
+              setWizardStartStep('details');
+              setStackScreen('create_wizard');
+            }}
+          />
+        ) : stackScreen === 'personalize' ? (
+          <PersonalizeFlow locale={locale} onDone={() => setStackScreen('tabs')} />
         ) : stackScreen === 'dashboard' ? (
           <DashboardScreen
             activeSlug={activeEvent.slug}
@@ -226,6 +244,9 @@ function HostApp() {
               {activeTab === 'templates' && (
                 <TemplatesScreen
                   locale={locale}
+                  // Sample values until Personalize saves the host's choice (spec 012, criterion 5).
+                  personalization={{ summary: 'For Bangladesh · Muslim · 3 events', onEdit: () => setStackScreen('personalize') }}
+                  onOpenAiStudio={() => setStackScreen('ai')}
                   onSelectTemplate={(variant, design) => {
                     setSelectedVariant(variant);
                     setSelectedDesign(design);

@@ -22,9 +22,9 @@ const COLUMN_GAP = 12;
 
 interface Props {
   locale?: AppLocale;
-  /** What the host chose while personalizing; hidden until that is saved. */
+  /** What the host chose while personalizing. */
   personalization?: { summary: string; onEdit: () => void };
-  /** AI generation is not built yet, so the product passes nothing and no entry is shown. */
+  /** Shows the AI studio entry. */
   onOpenAiStudio?: () => void;
   onSelectTemplate: (variant: FrameVariant, design?: CardDesign) => void;
 }
