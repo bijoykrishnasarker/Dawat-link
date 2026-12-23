@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { tokens } from '@dawatlink/design-tokens';
 import { translate } from '../lib/i18n';
 import { CREATE_STRINGS } from '../lib/strings/createEvent';
@@ -7,6 +7,7 @@ import { AppText } from '../shared/AppText';
 import { Button } from '../shared/Button';
 import { Chip } from '../shared/Chip';
 import { TextLink } from '../shared/TextLink';
+import { Toggle } from '../shared/Toggle';
 import { AnimatedThemes } from './create/AnimatedThemes';
 import { StepLayout } from './create/StepLayout';
 import { TemplatePicker } from './create/TemplatePicker';
@@ -59,7 +60,7 @@ export function DesignScreen(props: Props) {
           <AppText color={tokens.colors.muted}>{t('uploadHelp')}</AppText>
           <View style={styles.switchRow}>
             <AppText style={styles.grow}>{t('hideText')}</AppText>
-            <Switch accessibilityLabel={t('hideText')} value={draft.hideCardTextOverlay} onValueChange={(hideCardTextOverlay) => update({ hideCardTextOverlay })} trackColor={{ true: tokens.colors.brand, false: tokens.colors.radioBorder }} thumbColor={tokens.colors.surface} />
+            <Toggle label={t('hideText')} value={draft.hideCardTextOverlay} onChange={(hideCardTextOverlay) => update({ hideCardTextOverlay })} />
           </View>
         </View>
       )}

@@ -1,0 +1,16 @@
+export const PRINT_STRINGS = {
+  title: { en: 'Print version', bn: 'ছাপার সংস্করণ' },
+  back: { en: 'Back', bn: 'ফিরে যান' },
+  front: { en: 'Front', bn: 'সামনে' },
+  back_side: { en: 'Back with RSVP QR', bn: 'পেছনে উত্তরের QR' },
+  frontLabel: { en: 'Front of printed card', bn: 'ছাপা কার্ডের সামনের দিক' },
+  backLabel: { en: 'Back of card with RSVP QR code', bn: 'QR কোড-সহ কার্ডের পেছনের দিক' },
+  size: { en: 'Card size', bn: 'কার্ডের মাপ' },
+  qr: { en: 'RSVP QR on the back', bn: 'পেছনে উত্তরের QR' },
+  qrHelp: { en: 'One code for every guest', bn: 'সব অতিথির জন্য একটি কোড' },
+  foil: { en: 'Gold foil layer', bn: 'সোনালি ফয়েল স্তর' },
+  plusPlan: { en: 'Plus plan', bn: 'প্লাস প্ল্যান' },
+  note: { en: 'PDF at 300 DPI with 3 mm bleed and crop marks. Bangla text is embedded, so it prints correctly at any press.', bn: '৩০০ DPI PDF, ৩ মিমি ব্লিড ও ক্রপ মার্কসহ। বাংলা লেখা সংযুক্ত, তাই যেকোনো প্রেসে ঠিক ছাপবে।' },
+  press: { en: 'Send to press', bn: 'প্রেসে পাঠান' },
+  download: { en: 'Download PDF', bn: 'PDF নামান' },
+} as const;

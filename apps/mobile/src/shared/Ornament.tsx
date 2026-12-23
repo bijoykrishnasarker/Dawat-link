@@ -11,10 +11,10 @@ interface OrnamentProps {
   style?: StyleProp<ViewStyle>;
 }
 
-// The root style and aria-hidden attributes are for the browser; the wrapping View does both jobs.
+// Root style, role and aria attributes are for the browser; the wrapping View does those jobs.
 function withoutRootStyle(svg: string): string {
   const openTagEnd = svg.indexOf('>');
-  return svg.slice(0, openTagEnd).replace(/ (style|aria-hidden)="[^"]*"/g, '') + svg.slice(openTagEnd);
+  return svg.slice(0, openTagEnd).replace(/ (style|role|aria-[a-z]+)="[^"]*"/g, '') + svg.slice(openTagEnd);
 }
 
 export function Ornament({ name, width, height, color, style }: OrnamentProps) {

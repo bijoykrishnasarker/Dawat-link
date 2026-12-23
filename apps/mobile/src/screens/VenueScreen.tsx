@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GOOGLE_MAPS_URL_REGEX } from '@dawatlink/contracts';
 import { tokens } from '@dawatlink/design-tokens';
 import { translate } from '../lib/i18n';
@@ -10,6 +10,7 @@ import { Input } from '../shared/Input';
 import { Ornament } from '../shared/Ornament';
 import { Pill } from '../shared/Pill';
 import { TextLink } from '../shared/TextLink';
+import { Toggle } from '../shared/Toggle';
 import { CeremonyList } from './create/CeremonyList';
 import { StepLayout } from './create/StepLayout';
 import type { StepProps } from './create/types';
@@ -51,7 +52,7 @@ export function VenueScreen(props: Props) {
             <AppText size={15} lineHeight={20} weight="600">{t('mapButton')}</AppText>
             <Pill tone="brand" label={t('basicPlan')} icon={<Ornament name="lock" width={13} height={13} color={tokens.colors.brand} />} />
           </View>
-          <Switch accessibilityLabel={t('mapButton')} value={mapButton.isOn} onValueChange={mapButton.onChange} trackColor={{ true: tokens.colors.brand, false: tokens.colors.radioBorder }} thumbColor={tokens.colors.surface} />
+          <Toggle label={t('mapButton')} value={mapButton.isOn} onChange={mapButton.onChange} />
         </View>
       )}
 

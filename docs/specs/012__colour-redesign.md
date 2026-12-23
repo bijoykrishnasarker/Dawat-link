@@ -60,13 +60,13 @@ UI first. Behaviour for new screens comes in later specs.
 - [x] Tokens, fonts, ornaments, shared pieces, card renderer
 - [x] Personalize 1 to 3, Choose a card
 - [x] Names and date, Venue, Preview
-- [ ] Share, Print and card back, Guests, Add family
+- [x] Share, Print and card back, Guests, Add family
 - [ ] RSVP pages
 - [ ] Welcome, sign in, home, profile, plans, AI studio
 
 ## Handoff
 - Done: G2 approved; artboards, control list, tests, tokens, shared pieces and card renderer; Personalize 1 to 3 (checked in the web build, committed).
-- Next: Share, Print, Guests, Add family, then RSVP pages and the remaining screens.
+- Next: RSVP pages, then Welcome, Sign in, Home, Profile, Plans, AI studio.
 - Watch out for: stop Expo dev servers before installing packages. Guest replies are not sent by the current guest page (separate fix).
 
 ## How It Works

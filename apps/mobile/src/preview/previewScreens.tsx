@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { PersonalizeCountryScreen, type CardLanguage, type Country } from '../screens/PersonalizeCountryScreen';
 import { PersonalizeOccasionScreen, type Occasion } from '../screens/PersonalizeOccasionScreen';
 import { PersonalizeTraditionScreen, type Tradition } from '../screens/PersonalizeTraditionScreen';
+import { AddFamilyScreen } from '../screens/AddFamilyScreen';
+import { DashboardScreen } from '../screens/DashboardScreen';
+import { PrintScreen } from '../screens/PrintScreen';
 import { DetailsScreen } from '../screens/DetailsScreen';
 import { PreviewScreen } from '../screens/PreviewScreen';
 import { ShareSheetScreen } from '../screens/ShareSheetScreen';
@@ -62,6 +65,20 @@ function Share({ locale }: { locale: AppLocale }) {
   return <ShareSheetScreen slug="nusrat-fahim" hostNamesBn="Nusrat & Fahim" locale={locale} onBack={nothing} onPrint={nothing} />;
 }
 
+function Print({ locale }: { locale: AppLocale }) {
+  const events = [{ name: 'গায়ে হলুদ', when: '১৪ জানুয়ারি, বিকেল ৫টা' }, { name: 'আকদ', when: '১৫ জানুয়ারি, সন্ধ্যা ৭:৩০' }, { name: 'ওয়ালিমা', when: '১৬ জানুয়ারি, রাত ৮টা' }];
+  return <PrintScreen locale={locale} names={['Nusrat', 'Fahim']} date="15 · 01 · 2027" shortLink="dawat.link/nf" events={events} onSendToPress={nothing} onDownload={nothing} onBack={nothing} />;
+}
+
+function Guests({ locale }: { locale: AppLocale }) {
+  return <DashboardScreen locale={locale} activeSlug="nusrat-fahim" activeTitle="Nusrat & Fahim" eventTabs={['Wedding', 'Gaye Holud', 'Walima']} onAddFamily={nothing} onBack={nothing} />;
+}
+
+function Family({ locale }: { locale: AppLocale }) {
+  const invites = [{ name: 'Gaye Holud', date: 'Thu 14 January', isInvited: true, seats: 5 }, { name: 'Akd / Nikah', date: 'Fri 15 January', isInvited: true, seats: 5 }, { name: 'Walima', date: 'Sat 16 January', isInvited: true, seats: 3 }];
+  return <AddFamilyScreen locale={locale} initialName="Tanvir Ahmed and family" initialPhone="+880 1712 345 678" initialInvites={invites} onContacts={nothing} onSave={nothing} onBack={nothing} />;
+}
+
 export const PREVIEW_SCREENS: Record<string, (props: { locale: AppLocale }) => React.ReactElement> = {
   personalize1: Country1,
   personalize2: Tradition2,
@@ -71,4 +88,7 @@ export const PREVIEW_SCREENS: Record<string, (props: { locale: AppLocale }) => R
   venue: Venue,
   preview: Preview,
   share: Share,
+  print: Print,
+  guests: Guests,
+  family: Family,
 };
