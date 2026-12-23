@@ -57,5 +57,28 @@
     "backBottom": "f23ec3",
     "backCrest": "dad31a",
     "sampleQr": "610c9f"
+  },
+  "apps/guest-web/src/app/rsvp/ornaments.ts": {
+    "arch": "3ecdce",
+    "globe": "572eab",
+    "findJali": "d3b3fc",
+    "findRosette": "be4e95",
+    "cardTop": "a77234",
+    "cardBottom": "f4cb39",
+    "cardCrest": "450494",
+    "flagBangladesh": "68e0ae",
+    "repliesJali": "527c88",
+    "repliesRosette": "59a9e0",
+    "minus": "047895",
+    "plus": "5e2f03",
+    "minusOff": "6e8280",
+    "plusOff": "1668d1",
+    "thanksJali": "b8f287",
+    "thanksRosette": "ea9f3b",
+    "bigTick": "e0530a",
+    "yes": "25609e",
+    "no": "e28f34",
+    "calendar": "53552e",
+    "map": "f8abbb"
   }
 }
