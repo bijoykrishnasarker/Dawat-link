@@ -3,8 +3,8 @@ export type AppLocale = 'en' | 'bn';
 export const MOBILE_STRINGS = {
   // Bottom Tabs
   'tab.home': { en: 'Home', bn: 'হোম' },
-  'tab.templates': { en: 'Templates', bn: 'টেমপ্লেট' },
-  'tab.credits': { en: 'Credits', bn: 'ক্রেডিট' },
+  'tab.templates': { en: 'Cards', bn: 'কার্ড' },
+  'tab.credits': { en: 'Plans', bn: 'প্ল্যান' },
   'tab.profile': { en: 'Profile', bn: 'প্রোফাইল' },
 
   // Home Screen

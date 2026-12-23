@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PersonalizeCountryScreen, type CardLanguage, type Country } from '../screens/PersonalizeCountryScreen';
 import { PersonalizeOccasionScreen, type Occasion } from '../screens/PersonalizeOccasionScreen';
 import { PersonalizeTraditionScreen, type Tradition } from '../screens/PersonalizeTraditionScreen';
+import { TemplatesScreen } from '../screens/TemplatesScreen';
 import type { AppLocale } from '../lib/i18n';
 
 const nothing = () => {};
@@ -23,8 +24,13 @@ function Occasion3({ locale }: { locale: AppLocale }) {
   return <PersonalizeOccasionScreen locale={locale} summary={['Bangladesh', 'Muslim', 'বাংলা']} occasions={occasions} onToggleOccasion={toggle} onBack={nothing} onChange={nothing} onContinue={nothing} />;
 }
 
+function Cards({ locale }: { locale: AppLocale }) {
+  return <TemplatesScreen locale={locale} personalization={{ summary: 'For Bangladesh · Muslim · 3 events', onEdit: nothing }} onOpenAiStudio={nothing} onSelectTemplate={nothing} onUploadOwn={nothing} />;
+}
+
 export const PREVIEW_SCREENS: Record<string, (props: { locale: AppLocale }) => React.ReactElement> = {
   personalize1: Country1,
   personalize2: Tradition2,
   personalize3: Occasion3,
+  cards: Cards,
 };

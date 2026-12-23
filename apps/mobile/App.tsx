@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { tokens } from '@dawatlink/design-tokens';
@@ -15,17 +15,18 @@ import { ShareSheetScreen } from './src/screens/ShareSheetScreen';
 import type { FrameVariant } from './src/components/DecorativeCardFrame';
 import { m, type AppLocale } from './src/lib/i18n';
 import { readPreview } from './src/preview/readPreview';
+import { TabBar } from './src/shared/TabBar';
 import { useAppFonts } from './src/shared/useAppFonts';
 
 type TabKey = 'home' | 'templates' | 'credits' | 'profile';
 type StackScreen = 'tabs' | 'create_wizard' | 'ai_studio' | 'dashboard' | 'share_sheet';
 
-const TABS: Array<{ key: TabKey; labelKey: 'tab.home' | 'tab.templates' | 'tab.credits' | 'tab.profile'; icon: string }> = [
-  { key: 'home', labelKey: 'tab.home', icon: '⌂' },
-  { key: 'templates', labelKey: 'tab.templates', icon: '⊞' },
-  { key: 'credits', labelKey: 'tab.credits', icon: '☆' },
-  { key: 'profile', labelKey: 'tab.profile', icon: '○' },
-];
+const TABS = [
+  { key: 'home', labelKey: 'tab.home', icon: 'tabHome' },
+  { key: 'templates', labelKey: 'tab.templates', icon: 'tabCards' },
+  { key: 'credits', labelKey: 'tab.credits', icon: 'tabPlans' },
+  { key: 'profile', labelKey: 'tab.profile', icon: 'tabProfile' },
+] as const;
 
 const SESSION_STORAGE_KEY = 'dawatlink_mobile_session_v1';
 
@@ -128,6 +129,8 @@ function HostApp() {
     publishedEvents,
   ]);
 
+  const drawsOwnHeader = Boolean(authUser) && stackScreen === 'tabs' && activeTab === 'templates';
+
   return (
     <SafeAreaProvider>
       <SafeAreaView
@@ -135,9 +138,9 @@ function HostApp() {
           styles.safeArea,
           darkMode && { backgroundColor: '#0D1713' },
         ]}
-        edges={['top', 'bottom']}
+        edges={drawsOwnHeader ? [] : ['top', 'bottom']}
       >
-        <StatusBar style={darkMode ? 'light' : 'dark'} />
+        <StatusBar style={darkMode || drawsOwnHeader ? 'light' : 'dark'} />
 
         {!authUser ? (
           <WelcomeSignInScreen
@@ -242,7 +245,6 @@ function HostApp() {
               {activeTab === 'templates' && (
                 <TemplatesScreen
                   locale={locale}
-                  darkMode={darkMode}
                   onOpenAiStudio={() => setStackScreen('ai_studio')}
                   onUploadOwn={() => {
                     setWizardStartStep(3);
@@ -273,43 +275,11 @@ function HostApp() {
               )}
             </View>
 
-            {/* Exact 4-Tab Bottom Navigation Bar matching Screens 2, 3, 11 */}
-            <View
-              style={[
-                styles.tabBar,
-                darkMode && { backgroundColor: '#14261F', borderTopColor: '#223A31' },
-              ]}
-            >
-              {TABS.map((tab) => {
-                const active = activeTab === tab.key;
-                return (
-                  <TouchableOpacity
-                    key={tab.key}
-                    style={styles.tabItem}
-                    onPress={() => setActiveTab(tab.key)}
-                  >
-                    <Text
-                      style={[
-                        styles.tabIcon,
-                        darkMode && { color: '#A6BBB2' },
-                        active && (darkMode ? { color: '#7BE0B8' } : styles.tabIconActive),
-                      ]}
-                    >
-                      {tab.icon}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.tabLabel,
-                        darkMode && { color: '#A6BBB2' },
-                        active && (darkMode ? { color: '#7BE0B8', fontWeight: '700' } : styles.tabLabelActive),
-                      ]}
-                    >
-                      {m(tab.labelKey, locale)}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+            <TabBar
+              items={TABS.map((tab) => ({ key: tab.key, icon: tab.icon, label: m(tab.labelKey, locale) }))}
+              active={activeTab}
+              onChange={setActiveTab}
+            />
           </>
         )}
       </SafeAreaView>
@@ -327,21 +297,4 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   body: { flex: 1 },
-  tabBar: {
-    flexDirection: 'row',
-    backgroundColor: tokens.colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
-    paddingVertical: 8,
-  },
-  tabItem: {
-    flex: 1,
-    minHeight: 46,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tabIcon: { fontSize: 18, color: tokens.colors.muted, marginBottom: 2 },
-  tabIconActive: { color: tokens.colors.brand },
-  tabLabel: { fontSize: 11, fontWeight: '600', color: tokens.colors.muted },
-  tabLabelActive: { color: tokens.colors.brand, fontWeight: '700' },
 });

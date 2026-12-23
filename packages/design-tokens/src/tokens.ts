@@ -42,6 +42,8 @@ export const tokens = {
     dangerSoft: '#FCEEEE',
     focus: '#B8252B',
     facebook: '#1877F2',
+    hairline: 'rgba(27,23,20,0.06)',
+    lineOnHeader: 'rgba(233,201,138,0.5)',
   },
   // Colours of the four printed card designs.
   cards: {
