@@ -9,6 +9,7 @@ import { Button } from '../../shared/Button';
 import { CardArt, type CardDesign } from '../../shared/CardArt';
 import { MaroonHeader } from '../../shared/MaroonHeader';
 import { Ornament } from '../../shared/Ornament';
+import { ProviderMark } from '../../shared/ProviderMark';
 import { TextLink } from '../../shared/TextLink';
 
 const HERO_HEIGHT = 470;
@@ -52,10 +53,10 @@ export function Welcome({ locale, error, onChangeLocale, onGoogle, onFacebook, o
       </View>
 
       <View style={styles.actions}>
-        <AppText accessibilityRole="header" size={26} lineHeight={31} weight="700" align="center" style={styles.headline}>{t('headline')}</AppText>
-        <Button variant="outline" label={t('google')} onPress={onGoogle} />
-        {onFacebook && <Button variant="outline" label={t('facebook')} onPress={onFacebook} />}
-        <Button label={t('emailSignUp')} icon={<Ornament name="mail" width={20} height={20} color={tokens.colors.surface} />} onPress={onSignUp} />
+        <AppText accessibilityRole="header" size={28} lineHeight={32} weight="700" style={styles.headline}>{t('headline')}</AppText>
+        <Button variant="dark" label={t('google')} icon={<ProviderMark provider="googleOnDark" />} onPress={onGoogle} />
+        {onFacebook && <Button variant="outline" label={t('facebook')} icon={<ProviderMark provider="facebook" />} onPress={onFacebook} />}
+        <Button variant="outline" label={t('emailSignUp')} icon={<Ornament name="mail" width={20} height={20} color={tokens.colors.ink} />} onPress={onSignUp} />
         {error ? <AppText size={13} color={tokens.colors.danger} align="center">{error}</AppText> : null}
         <View style={styles.signIn}>
           <AppText size={15} color={tokens.colors.muted}>{t('haveAccount')}</AppText>
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
   left: { left: 30, top: 168, transform: [{ rotate: '-9deg' }] },
   right: { right: 30, top: 168, transform: [{ rotate: '9deg' }] },
   middle: { left: '50%', marginLeft: -90, top: 128 },
-  actions: { paddingHorizontal: 20, paddingTop: 8, gap: 12 },
-  headline: { maxWidth: 300, alignSelf: 'center' },
+  actions: { paddingHorizontal: 24, paddingTop: 22, gap: 10 },
+  headline: { maxWidth: 260, marginBottom: 14, letterSpacing: -0.56 },
   signIn: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 2 },
 });

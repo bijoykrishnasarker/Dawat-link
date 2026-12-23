@@ -41,7 +41,7 @@ export function CeremonyList({ draft, update, locale }: Omit<StepProps, 'onBack'
     <View>
       <View style={styles.header}>
         <AppText size={16} lineHeight={22} weight="700">{t('ceremonies')}</AppText>
-        <TextLink label={isAdding ? t('done') : `+ ${t('add')}`} onPress={() => setIsAdding(!isAdding)} />
+        <TextLink label={isAdding ? t('done') : t('add')} icon={isAdding ? undefined : <Ornament name="addSmall" width={18} height={18} />} onPress={() => setIsAdding(!isAdding)} />
       </View>
       <View style={styles.list}>
         {shown.map((ceremony, index) => {

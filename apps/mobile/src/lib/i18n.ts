@@ -8,11 +8,11 @@ export const MOBILE_STRINGS = {
   'tab.profile': { en: 'Profile', bn: 'প্রোফাইল' },
 
   // Home Screen
-  'home.greeting': { en: 'Assalamu Alaikum,', bn: 'আসসালামু আলাইকুম,' },
+  'home.greeting': { en: 'Assalamu alaikum,', bn: 'আসসালামু আলাইকুম,' },
   'home.plates': { en: 'Attending Plates', bn: 'অতিথি প্লেট' },
   'home.activeEvents': { en: 'Active Events', bn: 'চলমান ইভেন্ট' },
   'home.createCta': { en: 'Create invitation', bn: 'দাওয়াতনামা তৈরি করুন' },
-  'home.yourEvents': { en: 'Your Events', bn: 'আপনার ইভেন্টসমূহ' },
+  'home.yourEvents': { en: 'Your events', bn: 'আপনার ইভেন্টসমূহ' },
   'home.published': { en: 'Published', bn: 'প্রকাশিত' },
   'home.dashboard': { en: 'Guests', bn: 'অতিথি' },
   'home.share': { en: 'Share card', bn: 'কার্ড শেয়ার' },
@@ -32,7 +32,7 @@ export const MOBILE_STRINGS = {
   // Profile Screen
   'profile.heading': { en: 'Profile', bn: 'প্রোফাইল' },
   'profile.signOut': { en: 'Sign out', bn: 'সাইন আউট করুন' },
-  'profile.deleteAcc': { en: 'Delete Account', bn: 'অ্যাকাউন্ট ডিলিট করুন' },
+  'profile.deleteAcc': { en: 'Delete account', bn: 'অ্যাকাউন্ট ডিলিট করুন' },
 
   // Dashboard
   'dash.sync': { en: '• Live Catering Sync', bn: '• লাইভ ক্যাটারিং সিঙ্ক' },

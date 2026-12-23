@@ -58,16 +58,20 @@ export function PersonalizeTraditionScreen(props: Props) {
       <View style={styles.none}>
         <ListRow title={t('noPreference')} subtitle={t('noPreferenceHelp')} selected={props.tradition === 'none'} onPress={() => props.onChangeTradition('none')} />
       </View>
-      <AppText size={13} lineHeight={18} color={tokens.colors.faint} style={styles.privacy}>{t('privacy')}</AppText>
+      <View style={styles.privacy}>
+        <Ornament name="noteLock" width={16} height={16} />
+        <AppText size={13} lineHeight={18} color={tokens.colors.muted} style={styles.privacyText}>{t('privacy')}</AppText>
+      </View>
     </PersonalizeLayout>
   );
 }
 
 const styles = StyleSheet.create({
+  privacy: { marginTop: 16, flexDirection: 'row', gap: 8 },
+  privacyText: { flex: 1 },
   grid: { marginTop: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: { width: '48%', flexGrow: 1, height: 76, justifyContent: 'center', gap: 2, paddingHorizontal: 16, borderRadius: tokens.radii.card, borderWidth: 1, borderColor: tokens.colors.border },
   tileOn: { borderWidth: 1.5, borderColor: tokens.colors.brand, backgroundColor: tokens.colors.surfaceTint },
   tick: { position: 'absolute', right: 12, top: 12, width: 22, height: 22, borderRadius: 11, backgroundColor: tokens.colors.brand, alignItems: 'center', justifyContent: 'center' },
   none: { marginTop: 10 },
-  privacy: { marginTop: 14 },
 });

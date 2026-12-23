@@ -11,6 +11,13 @@ export interface HomeEventItem {
   rsvpCount: number;
   attendingHeads: number;
   variant: FrameVariant;
+  /** Drawn on the artboard; saved events do not carry these yet. */
+  tag?: string;
+  headline?: string;
+  when?: string;
+  date?: { month: string; day: string };
+  declined?: number;
+  waiting?: number;
 }
 
 /** The host's published events, merged with those the API knows about. */

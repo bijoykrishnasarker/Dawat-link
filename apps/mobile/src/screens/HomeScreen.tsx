@@ -7,10 +7,11 @@ import { AppText } from '../shared/AppText';
 import { Button } from '../shared/Button';
 import { MaroonHeader } from '../shared/MaroonHeader';
 import { Ornament } from '../shared/Ornament';
-import { Pill } from '../shared/Pill';
 import { Screen } from '../shared/Screen';
 import { TextLink } from '../shared/TextLink';
-import { EventThumb } from './home/EventThumb';
+import { EventRow } from './home/EventRow';
+import { homeText } from './home/homeText';
+import { NextEventCard } from './home/NextEventCard';
 import { useHomeEvents, type HomeEventItem } from './home/useHomeEvents';
 
 export type { HomeEventItem };
@@ -24,20 +25,14 @@ interface Props {
   onOpenProfile: () => void;
   onOpenCreateWizard: () => void;
   onOpenShareSheet: (evt: HomeEventItem) => void;
-}
-
-function ceremonies(count: number, locale: AppLocale): string {
-  if (locale === 'bn') return `${count.toLocaleString('bn-BD')} অনুষ্ঠান`;
-  return `${count} ${count === 1 ? 'ceremony' : 'ceremonies'}`;
+  onSeeAll?: () => void;
 }
 
 export function HomeScreen(props: Props) {
   const { hostName, locale, onOpenDashboard, onOpenShareSheet } = props;
   const events = useHomeEvents(props.publishedEvents);
   const top = useSafeAreaInsets().top;
-  const titleOf = (event: HomeEventItem) => (locale === 'bn' ? event.titleBn : event.titleEn);
-  const attending = (event: HomeEventItem) => `${event.attendingHeads} ${m('home.attending', locale)} · ${event.rsvpCount} ${m('home.rsvps', locale)}`;
-  const totalPlates = events.reduce((sum, event) => sum + event.attendingHeads, 0);
+  const text = homeText(locale);
   const [next, ...others] = events;
 
   return (
@@ -60,22 +55,7 @@ export function HomeScreen(props: Props) {
 
       <View style={styles.hero}>
         {next ? (
-          <>
-            <View style={styles.heroTop}>
-              <EventThumb event={next} title={titleOf(next)} width={84} height={112} />
-              <View style={styles.heroText}>
-                <View style={styles.start}><Pill tone="brand" label={m('home.published', locale)} /></View>
-                <AppText size={19} lineHeight={24} weight="700">{titleOf(next)}</AppText>
-                <AppText size={13} lineHeight={18} color={tokens.colors.muted}>{ceremonies(next.ceremoniesCount, locale)}</AppText>
-                <AppText size={13} lineHeight={18} color={tokens.colors.muted}>dawat.link/i/{next.slug}</AppText>
-              </View>
-            </View>
-            <AppText size={15} weight="700">{attending(next)}</AppText>
-            <View style={styles.pair}>
-              <Button variant="secondary" label={m('home.dashboard', locale)} icon={<Ornament name="guestsIcon" width={18} height={18} color={tokens.colors.ink} />} onPress={() => onOpenDashboard(next)} style={[styles.grow, styles.tight]} />
-              <Button variant="secondary" label={m('home.share', locale)} icon={<Ornament name="shareCard" width={20} height={20} color={tokens.colors.ink} />} onPress={() => onOpenShareSheet(next)} style={[styles.grow, styles.tight]} />
-            </View>
-          </>
+          <NextEventCard event={next} locale={locale} onGuests={() => onOpenDashboard(next)} onShare={() => onOpenShareSheet(next)} />
         ) : (
           <>
             <AppText size={17} weight="700" align="center">{locale === 'bn' ? 'এখনো কোনো দাওয়াতনামা তৈরি হয়নি' : 'No invitations created yet'}</AppText>
@@ -88,21 +68,14 @@ export function HomeScreen(props: Props) {
       <Ornament name="homeDivider" width={350} height={14} style={styles.ornament} />
 
       <View style={styles.sectionHead}>
-        <AppText accessibilityRole="header" size={18} weight="700">{m('home.yourEvents', locale)}</AppText>
-        <AppText size={13} color={tokens.colors.muted}>{`${events.length} ${m('home.activeEvents', locale)} · ${totalPlates} ${m('home.plates', locale)}`}</AppText>
+        <AppText accessibilityRole="header" size={18} lineHeight={24} weight="700">{m('home.yourEvents', locale)}</AppText>
+        {props.onSeeAll && <TextLink label={text.seeAll} onPress={props.onSeeAll} />}
       </View>
-      {others.map((event) => (
-        <View key={event.slug} style={styles.row}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`${m('home.dashboard', locale)}: ${titleOf(event)}`} onPress={() => onOpenDashboard(event)} style={styles.rowMain}>
-            <EventThumb event={event} title={titleOf(event)} width={45} height={60} />
-            <View style={styles.grow}>
-              <AppText size={15} lineHeight={20} weight="600">{titleOf(event)}</AppText>
-              <AppText size={13} lineHeight={18} color={tokens.colors.muted}>{`${ceremonies(event.ceremoniesCount, locale)} · ${attending(event)}`}</AppText>
-            </View>
-          </Pressable>
-          <TextLink label={m('home.share', locale)} onPress={() => onOpenShareSheet(event)} />
-        </View>
-      ))}
+      <View style={styles.rows}>
+        {others.map((event, index) => (
+          <EventRow key={event.slug} event={event} index={index} locale={locale} onOpen={() => onOpenDashboard(event)} onShare={() => onOpenShareSheet(event)} />
+        ))}
+      </View>
     </Screen>
   );
 }
@@ -114,14 +87,8 @@ const styles = StyleSheet.create({
   avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: tokens.colors.goldAccent, alignItems: 'center', justifyContent: 'center' },
   locale: { height: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: tokens.colors.lineOnHeader, flexDirection: 'row', alignItems: 'center', gap: 6 },
   hero: { marginTop: 20, padding: 16, gap: 16, borderRadius: 22, borderWidth: 1, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface, ...tokens.shadows.invitation },
-  heroTop: { flexDirection: 'row', gap: 16 },
-  heroText: { flex: 1, minWidth: 0, gap: 6 },
-  start: { alignItems: 'flex-start' },
-  pair: { flexDirection: 'row', gap: 10 },
-  tight: { paddingHorizontal: 8 },
   create: { marginTop: 14 },
   ornament: { marginTop: 18, alignSelf: 'center' },
-  sectionHead: { marginTop: 14, marginBottom: 4, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderBottomColor: tokens.colors.border },
-  rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  sectionHead: { marginTop: 16, marginBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  rows: { gap: 10 },
 });

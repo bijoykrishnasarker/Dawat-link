@@ -43,7 +43,7 @@ export function VenueScreen(props: Props) {
 
       <View style={styles.fields}>
         <Input label={t('venue')} value={draft.venueStr} onChangeText={(venueStr) => update({ venueStr })} />
-        <Input label={t('area')} value={draft.landmarkStr} onChangeText={(landmarkStr) => update({ landmarkStr })} />
+        <Input label={t('area')} icon="pin" value={draft.landmarkStr} onChangeText={(landmarkStr) => update({ landmarkStr })} />
         <Input label={t('maps')} autoCapitalize="none" value={draft.mapsUrl} onChangeText={(mapsUrl) => update({ mapsUrl })} />
         {isMapInvalid && <AppText size={13} color={tokens.colors.danger}>{t('mapsInvalid')}</AppText>}
       </View>

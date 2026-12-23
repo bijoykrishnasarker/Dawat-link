@@ -61,7 +61,7 @@ export function PreviewScreen(props: Props) {
         <InvitationPreview draft={draft} side={side} />
       </View>
       <View style={styles.center}>
-        <TextLink label={t('changeCard')} onPress={props.onChangeCard} />
+        <TextLink label={t('changeCard')} icon={<Ornament name="changeCard" width={18} height={18} />} onPress={props.onChangeCard} />
       </View>
       <View style={styles.sides}>
         <Chip label={sides('cover')} selected={side === 'cover'} onPress={() => setSide('cover')} />

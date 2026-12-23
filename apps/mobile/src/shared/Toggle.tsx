@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Switch } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { tokens } from '@dawatlink/design-tokens';
 
 interface ToggleProps {
@@ -8,18 +8,26 @@ interface ToggleProps {
   onChange: (value: boolean) => void;
 }
 
-/** The canvas switch: red track when on, white knob on both web and Android. */
+/** The canvas switch, drawn here so web and Android look the same. */
 export function Toggle({ label, value, onChange }: ToggleProps) {
-  // react-native-web colours the "on" knob separately and would draw it teal.
-  const webThumb = Platform.OS === 'web' ? { activeThumbColor: tokens.colors.surface } : {};
   return (
-    <Switch
+    <Pressable
+      accessibilityRole="switch"
       accessibilityLabel={label}
-      value={value}
-      onValueChange={onChange}
-      trackColor={{ true: tokens.colors.brand, false: tokens.colors.switchOff }}
-      thumbColor={tokens.colors.surface}
-      {...webThumb}
-    />
+      accessibilityState={{ checked: value }}
+      aria-checked={value}
+      onPress={() => onChange(!value)}
+      hitSlop={8}
+      style={[styles.track, value ? styles.on : styles.off]}
+    >
+      <View style={styles.knob} />
+    </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  track: { width: 50, height: 30, borderRadius: 15, padding: 3, flexDirection: 'row' },
+  on: { backgroundColor: tokens.colors.brand, justifyContent: 'flex-end' },
+  off: { backgroundColor: tokens.colors.switchOff, justifyContent: 'flex-start' },
+  knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: tokens.colors.surface, ...tokens.shadows.invitation },
+});

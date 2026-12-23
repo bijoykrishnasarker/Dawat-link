@@ -21,7 +21,7 @@ interface Props {
   onOpenCredits: () => void;
   onSignOut: () => void;
   /** Not built yet: the product passes none of these (spec 012, criterion 5). */
-  account?: { id: string; planName: string; onCopyId: () => void; onHelp: () => void; onPrivacy: () => void };
+  account?: { id: string; planName: string; credits: number; onCopyId: () => void; onHelp: () => void; onPrivacy: () => void };
 }
 
 const CREDITS = 6;
@@ -54,7 +54,7 @@ export function ProfileScreen({ hostName, hostEmail, locale = 'en', onChangeLoca
           <AppText size={14} lineHeight={20} color={tokens.colors.headerAccent}>{hostEmail}</AppText>
           <View style={styles.pills}>
             {account && <Pill tone="brand" label={account.planName} />}
-            <Pill tone="gold" label={`${CREDITS} ${t('aiCredits')}`} icon={<Ornament name="credit" width={13} height={13} color={tokens.colors.goldText} />} />
+            <Pill tone="gold" label={`${account?.credits ?? CREDITS} ${t('aiCredits')}`} icon={<Ornament name="credit" width={13} height={13} color={tokens.colors.goldText} />} />
           </View>
         </View>
       </View>
@@ -74,8 +74,10 @@ export function ProfileScreen({ hostName, hostEmail, locale = 'en', onChangeLoca
           <GroupRow title={t('changePlan')} leading={rowIcon('rowPlan')} trailing={chevron} onPress={onOpenCredits} />
           {account && <GroupRow title={t('help')} leading={rowIcon('rowHelp')} trailing={chevron} onPress={account.onHelp} />}
           {account && <GroupRow title={t('privacy')} leading={rowIcon('rowPrivacy')} trailing={chevron} onPress={account.onPrivacy} />}
+        </RowGroup>
+        <RowGroup>
           <GroupRow title={m('profile.signOut', locale)} leading={rowIcon('rowSignOut')} onPress={onSignOut} />
-          <GroupRow title={m('profile.deleteAcc', locale)} leading={rowIcon('rowDelete', tokens.colors.danger)} onPress={confirmDelete} />
+          <GroupRow title={m('profile.deleteAcc', locale)} titleColor={tokens.colors.danger} leading={rowIcon('rowDelete', tokens.colors.danger)} onPress={confirmDelete} />
         </RowGroup>
       </View>
     </Screen>
@@ -85,10 +87,10 @@ export function ProfileScreen({ hostName, hostEmail, locale = 'en', onChangeLoca
 const styles = StyleSheet.create({
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 264 },
   identity: { marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  avatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: tokens.colors.goldAccent, alignItems: 'center', justifyContent: 'center' },
+  avatar: { borderWidth: 3, borderColor: tokens.colors.lineOnHeader, width: 66, marginLeft: -3, marginRight: -3, height: 66, borderRadius: 33, backgroundColor: tokens.colors.goldAccent, alignItems: 'center', justifyContent: 'center' },
   grow: { flex: 1, minWidth: 0, gap: 2 },
   pills: { marginTop: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  below: { marginTop: 62, gap: 16 },
+  below: { marginTop: 62, gap: 14 },
   accountId: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingLeft: 16, paddingRight: 8, borderRadius: tokens.radii.button, backgroundColor: tokens.colors.surfaceMuted },
   copy: { minHeight: 40, paddingHorizontal: 14, borderRadius: 12, gap: 6 },
   value: { flexDirection: 'row', alignItems: 'center', gap: 6 },

@@ -83,7 +83,19 @@
     "payWhatsapp": "169c83",
     "payFacebook": "79f63a",
     "photo": "34ebb4",
-    "create": "34aaef"
+    "create": "34aaef",
+    "addSmall": "5c4236",
+    "pencil": "fb763a",
+    "pin": "d0be42",
+    "changeCard": "fb9f7a",
+    "noteLock": "4d6c8d",
+    "noteCheck": "e99ab7",
+    "aiJamdaniTop": "7358a2",
+    "aiJamdaniBottom": "91784b",
+    "aiJamdaniCrest": "63656f",
+    "aiLotusCrest": "78f70c",
+    "aiArchFrame": "54e5ea",
+    "aiArchCrest": "6c95e6"
   },
   "apps/guest-web/src/app/rsvp/ornaments.ts": {
     "arch": "3ecdce",

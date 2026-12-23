@@ -11,6 +11,7 @@ import { Button } from '../shared/Button';
 import { CardArt, type CardDesign } from '../shared/CardArt';
 import { Input } from '../shared/Input';
 import { MaroonHeader } from '../shared/MaroonHeader';
+import { Pill } from '../shared/Pill';
 import { Ornament } from '../shared/Ornament';
 import type { OrnamentName } from '../shared/ornaments';
 import { GroupRow, RowGroup } from '../shared/RowGroup';
@@ -28,6 +29,9 @@ interface Props {
   design?: CardDesign;
   /** Print export; hidden until it is built. */
   onPrint?: () => void;
+  /** Plan that unlocks private links; hidden until plan limits are built. */
+  familyPlan?: string;
+  cardDate?: string;
   onBack: () => void;
 }
 
@@ -45,7 +49,7 @@ function IconTile({ icon, background, color }: { icon: OrnamentName; background:
   );
 }
 
-export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'jamdani', onPrint, onBack }: Props) {
+export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'jamdani', familyPlan, cardDate = '', onPrint, onBack }: Props) {
   const t = translate(SHARE_STRINGS, locale);
   const [guestName, setGuestName] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
@@ -85,7 +89,7 @@ export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'j
       </View>
       <View style={styles.hero}>
         <View>
-          <CardArt design={design} width={92} height={124} radius={10} title={design === 'holud' ? 'গায়ে হলুদ' : 'শুভ বিবাহ'} names={names} date="" label={t('live')} style={styles.cardShadow} />
+          <CardArt design={design} width={92} height={124} radius={10} title={design === 'holud' ? 'গায়ে হলুদ' : 'শুভ বিবাহ'} names={names} date={cardDate} label={t('live')} style={styles.cardShadow} />
           <View style={styles.tick}>
             <Ornament name="bigTick" width={16} height={16} color={tokens.colors.surface} />
           </View>
@@ -107,13 +111,13 @@ export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'j
             <GroupRow key={item.channel} title={t(item.label)} leading={<IconTile icon={item.icon} background={item.background} color={item.color} />} trailing={chevron} onPress={() => send(item.channel, t(item.notice))} />
           ))}
           <GroupRow title={t('qr')} leading={<IconTile icon="qr" background={tokens.colors.surfaceMuted} color={tokens.colors.ink} />} trailing={chevron} onPress={() => openUrl(`${liveUrl}/qr`)} />
-          {onPrint && <GroupRow title={t('print')} subtitle={t('printHelp')} leading={<IconTile icon="print" background={tokens.colors.brandSoft} color={tokens.colors.brand} />} trailing={chevron} onPress={onPrint} />}
+          {onPrint && <GroupRow title={t('print')} subtitle={t('printHelp')} leading={<IconTile icon="print" background={tokens.colors.goldSoft} color={tokens.colors.goldText} />} trailing={chevron} onPress={onPrint} />}
         </RowGroup>
       </View>
 
       <View style={styles.block}>
         <RowGroup>
-          <GroupRow title={t('family')} subtitle={t('familyHelp')} leading={<IconTile icon="family" background={tokens.colors.goldSoft} color={tokens.colors.goldText} />} trailing={chevron} onPress={() => setShowsPrivateLinks(!showsPrivateLinks)} />
+          <GroupRow title={t('family')} subtitle={t('familyHelp')} leading={<IconTile icon="family" background={tokens.colors.brandSoft} color={tokens.colors.brand} />} trailing={familyPlan ? <Pill tone="brand" label={familyPlan} /> : chevron} onPress={() => setShowsPrivateLinks(!showsPrivateLinks)} />
         </RowGroup>
         {showsPrivateLinks && <PrivateLinks locale={locale} publicUrl={liveUrl} familyToken={familyToken} onRenewToken={setFamilyToken} onCopy={copyLink} onNotice={showNotice} />}
       </View>

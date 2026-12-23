@@ -9,6 +9,7 @@ import { Button } from '../../shared/Button';
 import { Input } from '../../shared/Input';
 import { HeaderStrip } from '../../shared/MaroonHeader';
 import { Ornament } from '../../shared/Ornament';
+import { ProviderMark } from '../../shared/ProviderMark';
 import { Screen } from '../../shared/Screen';
 import { TextLink } from '../../shared/TextLink';
 import { TopBar } from '../../shared/TopBar';
@@ -35,6 +36,7 @@ export function SignInForm({ form, update, error, isLoading, onSubmit, onGoogle,
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen
+        contentStyle={styles.fill}
         backdrop={<><Ornament name="signInRosette" width={320} height={320} style={styles.watermark} /><HeaderStrip /></>}
         top={<TopBar title="" backLabel={t('back')} onBack={onBack} right={<TextLink label={form.locale === 'en' ? 'বাংলা' : 'EN'} onPress={onChangeLocale} />} />}
       >
@@ -61,9 +63,10 @@ export function SignInForm({ form, update, error, isLoading, onSubmit, onGoogle,
           <View style={styles.line} />
         </View>
         <View style={styles.providers}>
-          <Button variant="outline" label={onFacebook ? 'Google' : t('google')} onPress={onGoogle} style={styles.grow} />
-          {onFacebook && <Button variant="outline" label="Facebook" onPress={onFacebook} style={styles.grow} />}
+          <Button variant="outline" label={onFacebook ? 'Google' : t('google')} icon={<ProviderMark provider="google" />} onPress={onGoogle} style={styles.grow} />
+          {onFacebook && <Button variant="outline" label="Facebook" icon={<ProviderMark provider="facebook" />} onPress={onFacebook} style={styles.grow} />}
         </View>
+        <View style={styles.push} />
         <View style={styles.switch}>
           <AppText size={15} color={tokens.colors.muted}>{isSignUp ? t('haveAccount') : t('newHere')}</AppText>
           <TextLink size={15} label={isSignUp ? t('signIn') : t('createTitle')} onPress={() => update({ mode: isSignUp ? 'login' : 'signup' })} />
@@ -76,6 +79,8 @@ export function SignInForm({ form, update, error, isLoading, onSubmit, onGoogle,
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  fill: { flexGrow: 1 },
+  push: { flexGrow: 1 },
   watermark: { position: 'absolute', top: 20, right: -170, opacity: 0.09 },
   title: { marginTop: 20, letterSpacing: -0.56 },
   lead: { marginTop: 6 },

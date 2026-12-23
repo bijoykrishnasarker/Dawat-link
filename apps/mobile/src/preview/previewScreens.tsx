@@ -68,7 +68,7 @@ function Preview({ locale }: { locale: AppLocale }) {
 }
 
 function Share({ locale }: { locale: AppLocale }) {
-  return <ShareSheetScreen slug="nusrat-fahim" hostNamesBn="Nusrat & Fahim" locale={locale} onBack={nothing} onPrint={nothing} />;
+  return <ShareSheetScreen slug="nusrat-fahim" hostNamesBn="Nusrat & Fahim" locale={locale} familyPlan="Plus plan" cardDate="15 · 01 · 2027" onBack={nothing} onPrint={nothing} />;
 }
 
 function Print({ locale }: { locale: AppLocale }) {
@@ -94,12 +94,17 @@ function SignInPreview({ locale }: { locale: AppLocale }) {
 }
 
 function Home({ locale }: { locale: AppLocale }) {
-  const event = { id: '1', slug: 'nusrat-fahim', titleEn: 'Nusrat & Fahim', titleBn: 'নুসরাত ও ফাহিম', ceremoniesCount: 3, rsvpCount: 96, attendingHeads: 248, variant: 'crimson' as const };
-  return <HomeScreen hostName="Nusrat" locale={locale} publishedEvents={[event, { ...event, id: '2', slug: 'walima', titleEn: 'Walima', titleBn: 'ওয়ালিমা', variant: 'emerald' as const, ceremoniesCount: 1 }]} onChangeLocale={nothing} onOpenDashboard={nothing} onOpenProfile={nothing} onOpenCreateWizard={nothing} onOpenShareSheet={nothing} />;
+  const base = { slug: 'nusrat-fahim', ceremoniesCount: 3, rsvpCount: 96, variant: 'crimson' as const };
+  const events = [
+    { ...base, id: '1', titleEn: 'Nusrat & Fahim', titleBn: 'নুসরাত ও ফাহিম', attendingHeads: 248, declined: 31, waiting: 6, tag: 'Wedding', headline: 'Your wedding is in 12 days', when: 'Friday 15 January · 7:30 pm' },
+    { ...base, id: '2', slug: 'holud', titleEn: 'Gaye Holud', titleBn: 'গায়ে হলুদ', attendingHeads: 96, when: 'Thursday 14 January', date: { month: 'JAN', day: '14' } },
+    { ...base, id: '3', slug: 'walima', titleEn: 'Walima', titleBn: 'ওয়ালিমা', attendingHeads: 210, when: 'Saturday 16 January', date: { month: 'JAN', day: '16' } },
+  ];
+  return <HomeScreen hostName="Nusrat" locale={locale} publishedEvents={events} onSeeAll={nothing} onChangeLocale={nothing} onOpenDashboard={nothing} onOpenProfile={nothing} onOpenCreateWizard={nothing} onOpenShareSheet={nothing} />;
 }
 
 function Profile({ locale }: { locale: AppLocale }) {
-  const account = { id: 'DL-4829-1137', planName: 'Plus plan', onCopyId: nothing, onHelp: nothing, onPrivacy: nothing };
+  const account = { id: 'DL-4829-1137', planName: 'Plus plan', credits: 18, onCopyId: nothing, onHelp: nothing, onPrivacy: nothing };
   return <ProfileScreen hostName="Nusrat Rahman" hostEmail="nusrat@example.com" locale={locale} account={account} onChangeLocale={nothing} onOpenCredits={nothing} onSignOut={nothing} />;
 }
 

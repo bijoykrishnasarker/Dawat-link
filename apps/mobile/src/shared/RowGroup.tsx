@@ -25,14 +25,15 @@ interface RowProps {
   trailing?: React.ReactNode;
   extra?: React.ReactNode;
   onPress?: () => void;
+  titleColor?: string;
 }
 
-export function GroupRow({ title, subtitle, leading, trailing, extra, onPress }: RowProps) {
+export function GroupRow({ title, subtitle, leading, trailing, extra, onPress, titleColor }: RowProps) {
   return (
     <Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={styles.row}>
       {leading}
       <View style={styles.text}>
-        <AppText size={15} lineHeight={20} weight="600">{title}</AppText>
+        <AppText size={15} lineHeight={20} weight="600" color={titleColor}>{title}</AppText>
         {subtitle ? <AppText size={13} lineHeight={18} color={tokens.colors.muted}>{subtitle}</AppText> : null}
         {extra}
       </View>

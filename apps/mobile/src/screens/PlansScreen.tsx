@@ -53,7 +53,7 @@ export function PlansScreen({ locale = 'en', contact }: Props) {
       {contact && (
         <View style={styles.actions}>
           <Button label={whatsAppLabel} icon={<Ornament name="payWhatsapp" width={20} height={20} color={tokens.colors.surface} />} onPress={() => contact.onWhatsApp(chosen)} />
-          <Button variant="outline" label={t('onFacebook')} icon={<Ornament name="payFacebook" width={20} height={20} color={tokens.colors.ink} />} onPress={contact.onFacebook} />
+          <Button variant="secondary" style={styles.facebook} label={t('onFacebook')} icon={<Ornament name="payFacebook" width={20} height={20} color={tokens.colors.ink} />} onPress={contact.onFacebook} />
         </View>
       )}
     </Screen>
@@ -66,5 +66,6 @@ const styles = StyleSheet.create({
   pay: { marginTop: 6, maxWidth: 300 },
   list: { marginTop: 50, gap: 10 },
   note: { marginTop: 12 },
+  facebook: { minHeight: 54 },
   actions: { marginTop: 20, gap: 10 },
 });
