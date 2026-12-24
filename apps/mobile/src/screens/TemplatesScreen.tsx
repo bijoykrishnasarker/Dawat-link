@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { MUGHAL_BAGH_ART } from '../cards/card-assets';
+import { cardContent, SAMPLE_DETAILS } from '../cards/card-content';
+import { CardPreview } from '../cards/CardPreview';
+import { MUGHAL_BAGH } from '../cards/designs/mughal-bagh';
 import { tokens } from '@dawatlink/design-tokens';
 import { translate, type AppLocale } from '../lib/i18n';
+import { CARD_STRINGS } from '../lib/strings/cards';
 import { TEMPLATE_STRINGS } from '../lib/strings/templates';
 import { EVENTS, eventKind, sampleNames, type EventId } from '../lib/eventKinds';
 import { cardEvent } from '../lib/eventSchedule';
@@ -18,6 +23,7 @@ import { CardTile } from './CardTile';
 
 const CARD_RATIO = 211 / 169;
 const COLUMN_GAP = 12;
+const SAMPLE_CARD = cardContent(SAMPLE_DETAILS, 'muslim', null);
 
 interface Props {
   locale?: AppLocale;
@@ -26,10 +32,12 @@ interface Props {
   onOpenAiStudio?: () => void;
   /** `events` is empty when the host is looking at all of them. */
   onSelectTemplate: (card: PrintedCard, events: EventId[]) => void;
+  onOpenDesign?: () => void;
 }
 
-export function TemplatesScreen({ locale = 'en', initialEvents = [], onOpenAiStudio, onSelectTemplate }: Props) {
+export function TemplatesScreen({ locale = 'en', initialEvents = [], onOpenAiStudio, onSelectTemplate, onOpenDesign }: Props) {
   const t = translate(TEMPLATE_STRINGS, locale);
+  const cardText = translate(CARD_STRINGS, locale);
   const [filter, setFilter] = useState<EventId[]>(initialEvents);
   const [query, setQuery] = useState('');
   // Measured, not taken from the window: a desktop scrollbar narrows the page.
@@ -74,13 +82,24 @@ export function TemplatesScreen({ locale = 'en', initialEvents = [], onOpenAiStu
       )}
 
       <View style={styles.grid} onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
+        {gridWidth > 0 && onOpenDesign && matches(MUGHAL_BAGH.title) && (
+          <CardTile width={cardWidth} title={MUGHAL_BAGH.title} tierLabel={t('free')} tierTone="success" onPress={onOpenDesign}>
+            <View style={[styles.art, { width: cardWidth, height: cardHeight }]}>
+              {Platform.OS === 'web' ? (
+                <CardPreview side="front" content={SAMPLE_CARD} label={MUGHAL_BAGH.title} failedText={cardText('previewFailed')} retryText={cardText('retry')} tooLongText="" />
+              ) : (
+                <Image source={MUGHAL_BAGH_ART.front} accessibilityLabel={MUGHAL_BAGH.title} style={styles.fill} />
+              )}
+            </View>
+          </CardTile>
+        )}
         {gridWidth > 0 && printed.map((card) => (
           <CardTile key={card.design} width={cardWidth} title={card.title} {...printedTier(card)} onPress={() => onSelectTemplate(card, filter)}>
             <CardArt design={card.design} width={cardWidth} height={cardHeight} radius={16} title={eventKind(eventFor(card)).greeting} names={sampleNames(eventFor(card))} date="15 · 01 · 2027" label={card.title} style={styles.thumb} />
           </CardTile>
         ))}
       </View>
-      {printed.length === 0 && <AppText color={tokens.colors.muted} style={styles.empty}>{t('empty')}</AppText>}
+      {printed.length === 0 && !matches(MUGHAL_BAGH.title) && <AppText color={tokens.colors.muted} style={styles.empty}>{t('empty')}</AppText>}
 
     </Screen>
   );
@@ -95,5 +114,7 @@ const styles = StyleSheet.create({
   aiText: { flex: 1, gap: 2 },
   grid: { marginTop: 20, flexDirection: 'row', flexWrap: 'wrap', columnGap: COLUMN_GAP, rowGap: 20 },
   thumb: { borderWidth: 1, borderColor: tokens.colors.hairline },
+  art: { borderRadius: 16, overflow: 'hidden', justifyContent: 'center' },
+  fill: { width: '100%', height: '100%' },
   empty: { marginTop: 8 },
 });

@@ -130,6 +130,9 @@ importers:
       '@expo-google-fonts/figtree':
         specifier: 0.4.1
         version: 0.4.1
+      '@expo-google-fonts/galada':
+        specifier: 0.4.1
+        version: 0.4.1
       '@expo-google-fonts/tiro-bangla':
         specifier: 0.4.1
         version: 0.4.1
@@ -145,6 +148,9 @@ importers:
       expo-status-bar:
         specifier: ~2.2.3
         version: 2.2.3(react-native@0.79.2(@babel/core@7.29.19)(@types/react@19.0.14)(react@19.0.0))(react@19.0.0)
+      qrcode-generator:
+        specifier: ^2.0.4
+        version: 2.0.4
       react:
         specifier: 19.0.0
         version: 19.0.0
@@ -1071,6 +1077,9 @@ packages:
 
   '@expo-google-fonts/figtree@0.4.1':
     resolution: {integrity: sha512-6IQQddGeR3yZBSwiIjy2kd1gA+5s2esF8JAFw6M1qqU4RUlj4Zxkw9J+gixAtZFgd+QIS875EPHqeYlpaRcCRw==}
+
+  '@expo-google-fonts/galada@0.4.1':
+    resolution: {integrity: sha512-SvS4hbcndYhDU3wOI52Kv6OcXEuFSkow5txcd3i7dJKXWKdVjfX10DDbqYrNSFPc712WUXxhbL01hmIbIC6Abw==}
 
   '@expo-google-fonts/tiro-bangla@0.4.1':
     resolution: {integrity: sha512-BYuRzdoDnaw9VC9Jy6JDwZgFQl+c+FqK2kka1aaesdySyl2YziB2r2yunBHbSg1JDqKAn4Klnzh7aDXpS8TDvw==}
@@ -3621,6 +3630,9 @@ packages:
     resolution: {integrity: sha512-NxNv/kLguCA7p3jE8oL2aEBsrJWgAakBpgmgK6lpPWV+WuOmY6r2/zbAVnP+T8bQlA0nzHXSJSJW0Hq7ylaD2Q==}
     engines: {node: '>= 6'}
 
+  qrcode-generator@2.0.4:
+    resolution: {integrity: sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==}
+
   qrcode.react@4.2.0:
     resolution: {integrity: sha512-QpgqWi8rD9DsS9EP3z7BT+5lY5SFhsqGjpgW5DY/i3mK4M9DTBNz3ErMi8BWYEfI3L0d8GIbGmcdFAS1uIRGjA==}
     peerDependencies:
@@ -4978,6 +4990,8 @@ snapshots:
   '@expo-google-fonts/cormorant-garamond@0.4.1': {}
 
   '@expo-google-fonts/figtree@0.4.1': {}
+
+  '@expo-google-fonts/galada@0.4.1': {}
 
   '@expo-google-fonts/tiro-bangla@0.4.1': {}
 
@@ -7888,6 +7902,8 @@ snapshots:
     dependencies:
       kleur: 3.0.3
       sisteransi: 1.0.5
+
+  qrcode-generator@2.0.4: {}
 
   qrcode.react@4.2.0(react@19.0.0):
     dependencies:

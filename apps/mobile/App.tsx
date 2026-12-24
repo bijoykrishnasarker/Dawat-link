@@ -7,6 +7,9 @@ import { WelcomeSignInScreen } from './src/screens/WelcomeSignInScreen';
 import { HomeScreen, type HomeEventItem } from './src/screens/HomeScreen';
 import { TemplatesScreen } from './src/screens/TemplatesScreen';
 import { AiStudioScreen } from './src/screens/AiStudioScreen';
+import { CardDesignScreen } from './src/screens/CardDesignScreen';
+import { CardEditorScreen } from './src/screens/CardEditorScreen';
+import type { Tradition } from './src/cards/wording';
 import { PRINTED_CARDS, type PrintedCard } from './src/lib/templateCatalog';
 import type { EventId } from './src/lib/eventKinds';
 import { DashboardScreen } from './src/screens/DashboardScreen';
@@ -24,7 +27,7 @@ import { useAppFonts } from './src/shared/useAppFonts';
 
 type TabKey = 'home' | 'templates' | 'credits' | 'profile';
 // 'ai' is design only, so a reload does not restore it.
-type StackScreen = 'tabs' | 'create_wizard' | 'dashboard' | 'share_sheet' | 'ai';
+type StackScreen = 'tabs' | 'create_wizard' | 'dashboard' | 'share_sheet' | 'ai' | 'card_design' | 'card_editor';
 const STACK_SCREENS: readonly StackScreen[] = ['tabs', 'create_wizard', 'dashboard', 'share_sheet'];
 
 const TABS = [
@@ -89,6 +92,7 @@ function HostApp() {
   const [wizardStartStep, setWizardStartStep] = useState<WizardStep>(
     typeof saved.wizardStartStep === 'string' ? saved.wizardStartStep : 'details'
   );
+  const [tradition, setTradition] = useState<Tradition>('muslim');
   const [selectedDesign, setSelectedDesign] = useState<CardDesign | undefined>(saved.selectedDesign);
   const [selectedEvents, setSelectedEvents] = useState<EventId[] | undefined>(saved.selectedEvents);
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(
@@ -191,6 +195,22 @@ function HostApp() {
               setStackScreen('share_sheet');
             }}
           />
+        ) : stackScreen === 'card_design' ? (
+          <CardDesignScreen
+            locale={locale}
+            tradition={tradition}
+            onChangeTradition={setTradition}
+            onStart={() => setStackScreen('card_editor')}
+            onBack={() => setStackScreen('tabs')}
+          />
+        ) : stackScreen === 'card_editor' ? (
+          <CardEditorScreen
+            locale={locale}
+            tradition={tradition}
+            slug={activeEvent.slug}
+            onChangeTradition={setTradition}
+            onBack={() => setStackScreen('card_design')}
+          />
         ) : stackScreen === 'ai' ? (
           <AiStudioScreen
             onBack={() => setStackScreen('tabs')}
@@ -252,6 +272,7 @@ function HostApp() {
                   locale={locale}
                   onOpenAiStudio={() => setStackScreen('ai')}
                   onSelectTemplate={startCard}
+                  onOpenDesign={() => setStackScreen('card_design')}
                 />
               )}
               {activeTab === 'credits' && <PlansScreen locale={locale} />}

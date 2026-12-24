@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useFonts } from 'expo-font';
+import { Galada_400Regular } from '@expo-google-fonts/galada';
 import { Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold } from '@expo-google-fonts/figtree';
 import { AnekBangla_400Regular, AnekBangla_500Medium, AnekBangla_600SemiBold, AnekBangla_700Bold } from '@expo-google-fonts/anek-bangla';
 import { CormorantGaramond_500Medium_Italic, CormorantGaramond_600SemiBold_Italic } from '@expo-google-fonts/cormorant-garamond';
@@ -19,6 +20,7 @@ export function useAppFonts(): boolean {
     CormorantGaramond_500Medium_Italic,
     CormorantGaramond_600SemiBold_Italic,
     TiroBangla_400Regular,
+    Galada_400Regular,
   });
 
   useEffect(() => {
