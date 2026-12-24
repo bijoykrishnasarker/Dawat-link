@@ -27,3 +27,7 @@ Thumbs.db
 *.log
 npm-debug.log*
 pnpm-debug.log*
+
+# Personal AI tool settings (shared agent files stay tracked)
+.claude/settings.local.json
+CLAUDE.local.md

@@ -1,0 +1,7 @@
+# Set owners when 00-start-project is approved, for example:
+# /.agents/    @username
+# /docs/adr/   @username
+# /.github/    @username
+# /scripts/    @username
+# /apps/api/src/routes/payments.ts    @username
+# /apps/api/src/plugins/auth.ts       @username

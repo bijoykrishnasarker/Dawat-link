@@ -1,0 +1,13 @@
+# Files owned by the kit. An upgrade replaces exactly these. A trailing slash means the whole folder.
+AGENTS.md
+CLAUDE.md
+.agents/VERSION
+.agents/kit-files.txt
+.agents/rules.md
+.agents/conventions.md
+.agents/skills/
+.agents/adr/
+.agents/audit/
+scripts/check-kit.mjs
+scripts/run-command.mjs
+scripts/audit-dependencies.mjs
