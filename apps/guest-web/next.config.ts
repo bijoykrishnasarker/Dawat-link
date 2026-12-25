@@ -34,6 +34,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const rules = [
       {
+        source: '/',
+        destination: '/mobile-app.html',
+      },
+      {
         source: '/app',
         destination: '/mobile-app.html',
       },
