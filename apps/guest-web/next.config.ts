@@ -9,6 +9,9 @@ const API_UPSTREAM_URL =
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, '../../'),
+  outputFileTracingIncludes: {
+    '/api/v1/[...path]': ['../api/assets/cards/**/*'],
+  },
   transpilePackages: ['@dawatlink/contracts', '@dawatlink/design-tokens'],
   serverExternalPackages: [
     'fastify',
