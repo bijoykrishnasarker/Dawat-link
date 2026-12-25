@@ -32,13 +32,25 @@ export function CardEditorScreen({ locale, designId = 'mughal-bagh', tradition, 
   const t = translate(CARD_STRINGS, locale);
   const [details, setDetails] = useCardDetails();
   const [hasFailed, setHasFailed] = useState(false);
-  const link = useMemo(() => weddingLink(WEB_SITE_ORIGIN, slug), [slug]);
+  const fallbackSlug = useMemo(() => {
+    const raw = `${details.bride}-${details.groom}`
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return raw.length >= 3 ? raw : 'dawatlink-invite';
+  }, [details.bride, details.groom]);
+
+  const link = useMemo(
+    () => weddingLink(WEB_SITE_ORIGIN, slug || fallbackSlug),
+    [slug, fallbackSlug],
+  );
   const content = useMemo(() => cardContent(withSamples(details), tradition, link), [details, tradition, link]);
   const block = downloadBlock(details, link);
 
   const download = (save: typeof saveDigitalCard) => {
     setHasFailed(false);
-    save(cardContent(details, tradition, link), designId).catch((error: Error) => {
+    const exportDetails = block === null ? details : withSamples(details);
+    save(cardContent(exportDetails, tradition, link), designId).catch((error: Error) => {
       console.warn(`Card download failed (${designId}): ${error.message}`);
       setHasFailed(true);
     });
@@ -60,11 +72,9 @@ export function CardEditorScreen({ locale, designId = 'mughal-bagh', tradition, 
         <CardDetailsForm locale={locale} tradition={tradition} details={details} onChange={setDetails} />
 
         {!canDownload && notice(t('noAndroid'))}
-        {block === 'link' && notice(t('needLink'))}
-        {block === 'details' && notice(t('needDetails'))}
         {hasFailed && notice(t('saveFailed'))}
-        <Button label={t('savePng')} disabled={!canDownload || block !== null} onPress={() => download(saveDigitalCard)} />
-        <Button label={t('savePdf')} variant="outline" disabled={!canDownload || block !== null} onPress={() => download(savePrintCards)} />
+        <Button label={t('savePng')} disabled={!canDownload} onPress={() => download(saveDigitalCard)} />
+        <Button label={t('savePdf')} variant="outline" disabled={!canDownload} onPress={() => download(savePrintCards)} />
       </View>
     </Screen>
   );

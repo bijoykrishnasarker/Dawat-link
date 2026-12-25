@@ -107,13 +107,13 @@ function HostApp() {
   const [wizardStartStep, setWizardStartStep] = useState<WizardStep>(
     typeof saved.wizardStartStep === 'string' ? saved.wizardStartStep : 'details'
   );
-  const [tradition, setTradition] = useState<Tradition>('muslim');
+  const [tradition, setTradition] = useState<Tradition>('universal');
   const [selectedCardDesignId, setSelectedCardDesignId] = useState<string>('mughal-bagh');
   const [aiCredits, setAiCredits] = useState<number>(18);
   const [personalize, setPersonalize] = useState<PersonalizationConfig>({
     country: 'Bangladesh',
     cardLanguage: locale === 'bn' ? 'bn' : 'both',
-    tradition: 'muslim',
+    tradition: 'universal',
     events: ['holud', 'nikah', 'walima'],
   });
   const [selectedDesign, setSelectedDesign] = useState<CardDesign | undefined>(saved.selectedDesign);
@@ -407,8 +407,8 @@ function HostApp() {
                   initialEvents={selectedEvents ?? personalize.events}
                   personalizeSummary={
                     locale === 'bn'
-                      ? `${personalize.country === 'Bangladesh' ? 'বাংলাদেশ' : personalize.country === 'India' ? 'ভারত' : 'আন্তর্জাতিক'} · ${personalize.tradition === 'muslim' ? 'মুসলিম' : personalize.tradition === 'hindu' ? 'হিন্দু' : personalize.tradition === 'christian' ? 'খ্রিস্টান' : personalize.tradition === 'buddhist' ? 'বৌদ্ধ' : 'সর্বজনীন'} · ${personalize.events.length}টি অনুষ্ঠান`
-                      : `For ${personalize.country} · ${personalize.tradition} · ${personalize.events.length} events`
+                      ? `${personalize.country === 'Bangladesh' ? 'বাংলাদেশ' : personalize.country === 'India' ? 'ভারত' : 'আন্তর্জাতিক'} · ${personalize.events.length}টি অনুষ্ঠান`
+                      : `For ${personalize.country} · ${personalize.events.length} events`
                   }
                   onEditPersonalize={() => setStackScreen('personalize')}
                   onOpenAiStudio={() => setStackScreen('ai')}

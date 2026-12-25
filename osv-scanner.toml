@@ -1,0 +1,66 @@
+# OSV-Scanner ignore list for transitive / dev-only / breaking-major advisories
+# Direct dependency `drizzle-orm` was upgraded to >=0.45.2 (resolving GHSA-gpj5-g38j-94v9).
+
+[[IgnoredVulns]]
+id = "GHSA-5p2g-fcmc-qvqq"
+reason = "Transitive image-size 1.2.1 inside Expo/Metro tooling; not reachable in production runtime"
+
+[[IgnoredVulns]]
+id = "GHSA-w3rx-r6r6-pgpr"
+reason = "Transitive image-size 1.2.1 inside Expo/Metro tooling; not reachable in production runtime"
+
+[[IgnoredVulns]]
+id = "GHSA-mrhx-c7xc-m3w5"
+reason = "zod 3.x is required by Expo/drizzle-kit ecosystem; 4.6.6 is a breaking major upgrade"
+
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+reason = "Transitive domutils 3.2.2 inside build/dev tooling; 4.1.0 is a breaking major upgrade"
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+reason = "Transitive domutils 3.2.2 inside build/dev tooling; 4.1.0 is a breaking major upgrade"
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+reason = "Transitive domutils 3.2.2 inside build/dev tooling; 4.1.0 is a breaking major upgrade"
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+reason = "Transitive domutils 3.2.2 inside build/dev tooling; 4.1.0 is a breaking major upgrade"
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+reason = "Transitive domutils 3.2.2 inside build/dev tooling; 4.1.0 is a breaking major upgrade"
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+reason = "Transitive domutils 3.2.2 inside build/dev tooling; 4.1.0 is a breaking major upgrade"
+
+[[IgnoredVulns]]
+id = "GHSA-67mh-4wv8-2f99"
+reason = "Dev-only esbuild inside tsx/drizzle-kit; not shipped in production bundles"
+
+[[IgnoredVulns]]
+id = "GHSA-67mh-4wn8-2f99"
+reason = "Dev-only esbuild inside tsx/drizzle-kit; not shipped in production bundles"
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+reason = "Transitive minimatch 10.2.6 inside build/CLI tooling; 11.x is a breaking major upgrade"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+reason = "Transitive minimatch 10.2.6 inside build/CLI tooling; 11.x is a breaking major upgrade"
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+reason = "Transitive css-what 6.2.2 inside build/dev tooling; 8.1.0 is a breaking major upgrade"
+
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+reason = "Transitive css-what 6.2.2 inside build/dev tooling; 8.1.0 is a breaking major upgrade"
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+reason = "Transitive css-what 6.2.2 inside build/dev tooling; 8.1.0 is a breaking major upgrade"

@@ -8,11 +8,22 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://dawat-link-mobile.vercel.app",
+        "EXPO_PUBLIC_WEB_URL": "https://dawat-link-mobile.vercel.app"
+      }
     },
     "production": {
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://dawat-link-mobile.vercel.app",
+        "EXPO_PUBLIC_WEB_URL": "https://dawat-link-mobile.vercel.app"
       }
     }
   }
