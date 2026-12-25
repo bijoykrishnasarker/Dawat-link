@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
+  "outputDirectory": ".next",
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
   "buildCommand": "cd ../.. && pnpm --filter @dawatlink/api build && pnpm --filter @dawatlink/mobile exec expo export --platform web && node scripts/sync-mobile-web.mjs && pnpm --filter @dawatlink/guest-web build"
 }
