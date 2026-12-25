@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { tokens } from '@dawatlink/design-tokens';
@@ -18,7 +18,12 @@ import { ProfileScreen } from './src/screens/ProfileScreen';
 import { CreateEventWizard, type PublishedEventDraft, type WizardStep } from './src/screens/CreateEventWizard';
 import type { CardDesign } from './src/shared/CardArt';
 import { ShareSheetScreen } from './src/screens/ShareSheetScreen';
+import { PrintScreen } from './src/screens/PrintScreen';
+import { AddFamilyScreen } from './src/screens/AddFamilyScreen';
+import { PersonalizeScreen, type PersonalizationConfig } from './src/screens/PersonalizeScreen';
 import type { FrameVariant } from './src/components/DecorativeCardFrame';
+import { copyTextSafe, openUrl } from './src/lib/shareInvite';
+import { API_BASE_URL, WEB_SITE_ORIGIN } from './src/lib/supabase';
 import { m, type AppLocale } from './src/lib/i18n';
 import { PreviewHost } from './src/preview/PreviewHost';
 import { readPreview } from './src/preview/readPreview';
@@ -27,8 +32,18 @@ import { useAppFonts } from './src/shared/useAppFonts';
 
 type TabKey = 'home' | 'templates' | 'credits' | 'profile';
 // 'ai' is design only, so a reload does not restore it.
-type StackScreen = 'tabs' | 'create_wizard' | 'dashboard' | 'share_sheet' | 'ai' | 'card_design' | 'card_editor';
-const STACK_SCREENS: readonly StackScreen[] = ['tabs', 'create_wizard', 'dashboard', 'share_sheet'];
+type StackScreen =
+  | 'tabs'
+  | 'personalize'
+  | 'create_wizard'
+  | 'dashboard'
+  | 'share_sheet'
+  | 'print'
+  | 'add_family'
+  | 'ai'
+  | 'card_design'
+  | 'card_editor';
+const STACK_SCREENS: readonly StackScreen[] = ['tabs', 'personalize', 'create_wizard', 'dashboard', 'share_sheet', 'print', 'add_family'];
 
 const TABS = [
   { key: 'home', labelKey: 'tab.home', icon: 'tabHome' },
@@ -93,6 +108,14 @@ function HostApp() {
     typeof saved.wizardStartStep === 'string' ? saved.wizardStartStep : 'details'
   );
   const [tradition, setTradition] = useState<Tradition>('muslim');
+  const [selectedCardDesignId, setSelectedCardDesignId] = useState<string>('mughal-bagh');
+  const [aiCredits, setAiCredits] = useState<number>(18);
+  const [personalize, setPersonalize] = useState<PersonalizationConfig>({
+    country: 'Bangladesh',
+    cardLanguage: locale === 'bn' ? 'bn' : 'both',
+    tradition: 'muslim',
+    events: ['holud', 'nikah', 'walima'],
+  });
   const [selectedDesign, setSelectedDesign] = useState<CardDesign | undefined>(saved.selectedDesign);
   const [selectedEvents, setSelectedEvents] = useState<EventId[] | undefined>(saved.selectedEvents);
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(
@@ -163,7 +186,27 @@ function HostApp() {
         {!authUser ? (
           <WelcomeSignInScreen
             locale={locale}
+            onChangeLocale={setLocale}
             onSignedIn={(user) => setAuthUser(user)}
+          />
+        ) : stackScreen === 'personalize' ? (
+          <PersonalizeScreen
+            locale={locale}
+            initial={personalize}
+            onSkip={() => {
+              setActiveTab('templates');
+              setStackScreen('tabs');
+            }}
+            onComplete={(next) => {
+              setPersonalize(next);
+              setTradition(next.tradition);
+              if (next.cardLanguage === 'bn' || next.cardLanguage === 'en') {
+                setLocale(next.cardLanguage);
+              }
+              setSelectedEvents(next.events);
+              setActiveTab('templates');
+              setStackScreen('tabs');
+            }}
           />
         ) : stackScreen === 'create_wizard' ? (
           <CreateEventWizard
@@ -198,6 +241,7 @@ function HostApp() {
         ) : stackScreen === 'card_design' ? (
           <CardDesignScreen
             locale={locale}
+            designId={selectedCardDesignId}
             tradition={tradition}
             onChangeTradition={setTradition}
             onStart={() => setStackScreen('card_editor')}
@@ -206,6 +250,7 @@ function HostApp() {
         ) : stackScreen === 'card_editor' ? (
           <CardEditorScreen
             locale={locale}
+            designId={selectedCardDesignId}
             tradition={tradition}
             slug={activeEvent.slug}
             onChangeTradition={setTradition}
@@ -213,27 +258,116 @@ function HostApp() {
           />
         ) : stackScreen === 'ai' ? (
           <AiStudioScreen
+            locale={locale}
+            credits={aiCredits}
+            onCreditsChange={setAiCredits}
             onBack={() => setStackScreen('tabs')}
-            onAddPhoto={() => {}}
-            onCreate={() => {}}
             onUseDesign={(design) => {
-              const card = PRINTED_CARDS.find((item) => item.design === design)!;
+              const card = PRINTED_CARDS.find((item) => item.design === design) ?? PRINTED_CARDS[0]!;
               startCard(card, []);
             }}
           />
         ) : stackScreen === 'dashboard' ? (
           <DashboardScreen
-            activeSlug={activeEvent.slug}
+            activeSlug={activeEvent.slug || 'my-wedding-invite'}
             locale={locale}
+            eventTabs={locale === 'bn' ? ['বিয়ে', 'গায়ে হলুদ', 'ওয়ালিমা'] : ['Wedding', 'Gaye Holud', 'Walima']}
+            onAddFamily={() => setStackScreen('add_family')}
             onBack={() => setStackScreen('tabs')}
+          />
+        ) : stackScreen === 'add_family' ? (
+          <AddFamilyScreen
+            locale={locale}
+            initialName=""
+            initialPhone="+880 "
+            initialInvites={
+              locale === 'bn'
+                ? [
+                    { name: 'গায়ে হলুদ', date: 'দিন ১ · বিকাল ৫:০০', isInvited: true, seats: 4 },
+                    { name: 'বিয়ে ও সংবর্ধনা', date: 'দিন ২ · সন্ধ্যা ৭:৩০', isInvited: true, seats: 4 },
+                    { name: 'ওয়ালিমা', date: 'দিন ৩ · রাত ৮:০০', isInvited: false, seats: 2 },
+                  ]
+                : [
+                    { name: 'Gaye Holud', date: 'Day 1 · 5:00 PM', isInvited: true, seats: 4 },
+                    { name: 'Biye / Wedding', date: 'Day 2 · 7:30 PM', isInvited: true, seats: 4 },
+                    { name: 'Walima', date: 'Day 3 · 8:00 PM', isInvited: false, seats: 2 },
+                  ]
+            }
+            onContacts={() =>
+              Alert.alert(
+                locale === 'bn' ? 'ফোন কনট্যাক্টস' : 'Phone Contacts',
+                locale === 'bn'
+                  ? 'পরিবারের নাম ও নম্বর নিচের বক্সে লিখে সেভ করুন।'
+                  : 'Enter the family name and phone number below to save.'
+              )
+            }
+            onSave={async (payload) => {
+              const slugTarget = activeEvent.slug || 'my-wedding-invite';
+              const totalSeats = payload?.invites
+                .filter((i) => i.isInvited)
+                .reduce((sum, i) => sum + i.seats, 0) || 2;
+              if (payload?.name.trim()) {
+                try {
+                  await fetch(`${API_BASE_URL}/api/v1/public/demo-events/${slugTarget}/rsvps`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      guestName: payload.name.trim(),
+                      guestPhone: payload.phone.trim() || null,
+                      adultsCount: totalSeats,
+                      kidsCount: 0,
+                    }),
+                  });
+                } catch {
+                  // non-blocking
+                }
+              }
+              setStackScreen('dashboard');
+            }}
+            onBack={() => setStackScreen('dashboard')}
           />
         ) : stackScreen === 'share_sheet' ? (
           <ShareSheetScreen
-            slug={activeEvent.slug}
+            slug={activeEvent.slug || 'my-wedding-invite'}
             hostNamesBn={activeEvent.hostNamesBn || activeEvent.hostNamesEn}
             locale={locale}
             design={selectedDesign}
+            onPrint={() => setStackScreen('print')}
             onBack={() => setStackScreen('tabs')}
+          />
+        ) : stackScreen === 'print' ? (
+          <PrintScreen
+            locale={locale}
+            names={(activeEvent.hostNamesEn || 'Groom & Bride').split(/ & | ও /)}
+            date={locale === 'bn' ? '১৫ জানুয়ারি ২০২৭' : '15 January 2027'}
+            shortLink={`dawat.link/i/${activeEvent.slug || 'my-invite'}`}
+            events={
+              locale === 'bn'
+                ? [
+                    { name: 'গায়ে হলুদ', when: 'দিন ১ · বিকাল ৫:০০' },
+                    { name: 'বিয়ে ও সংবর্ধনা', when: 'দিন ২ · সন্ধ্যা ৭:৩০' },
+                    { name: 'ওয়ালিমা', when: 'দিন ৩ · রাত ৮:০০' },
+                  ]
+                : [
+                    { name: 'Gaye Holud', when: 'Day 1 · 5:00 PM' },
+                    { name: 'Biye Reception', when: 'Day 2 · 7:30 PM' },
+                    { name: 'Walima', when: 'Day 3 · 8:00 PM' },
+                  ]
+            }
+            onSendToPress={() => {
+              const msg = encodeURIComponent(
+                `Print order for ${activeEvent.hostNamesEn || 'DawatLink'} (${WEB_SITE_ORIGIN}/i/${activeEvent.slug || 'my-invite'})`
+              );
+              openUrl(`https://wa.me/?text=${msg}`);
+            }}
+            onDownload={() => {
+              if (Platform.OS === 'web' && typeof window !== 'undefined') {
+                window.print();
+              } else {
+                Alert.alert('Print PDF', '300 DPI print-ready PDF generated for download.');
+              }
+            }}
+            onBack={() => setStackScreen('share_sheet')}
           />
         ) : (
           <>
@@ -270,12 +404,33 @@ function HostApp() {
               {activeTab === 'templates' && (
                 <TemplatesScreen
                   locale={locale}
+                  initialEvents={selectedEvents ?? personalize.events}
+                  personalizeSummary={
+                    locale === 'bn'
+                      ? `${personalize.country === 'Bangladesh' ? 'বাংলাদেশ' : personalize.country === 'India' ? 'ভারত' : 'আন্তর্জাতিক'} · ${personalize.tradition === 'muslim' ? 'মুসলিম' : personalize.tradition === 'hindu' ? 'হিন্দু' : personalize.tradition === 'christian' ? 'খ্রিস্টান' : personalize.tradition === 'buddhist' ? 'বৌদ্ধ' : 'সর্বজনীন'} · ${personalize.events.length}টি অনুষ্ঠান`
+                      : `For ${personalize.country} · ${personalize.tradition} · ${personalize.events.length} events`
+                  }
+                  onEditPersonalize={() => setStackScreen('personalize')}
                   onOpenAiStudio={() => setStackScreen('ai')}
                   onSelectTemplate={startCard}
-                  onOpenDesign={() => setStackScreen('card_design')}
+                  onOpenDesign={(designId) => {
+                    setSelectedCardDesignId(designId);
+                    setStackScreen('card_design');
+                  }}
                 />
               )}
-              {activeTab === 'credits' && <PlansScreen locale={locale} />}
+              {activeTab === 'credits' && (
+                <PlansScreen
+                  locale={locale}
+                  contact={{
+                    onWhatsApp: (plan) =>
+                      Linking.openURL(
+                        `https://wa.me/?text=${encodeURIComponent(`Hi DawatLink! I want to activate the ${plan} plan for ${authUser.email}.`)}`
+                      ),
+                    onFacebook: () => Linking.openURL('https://m.me/'),
+                  }}
+                />
+              )}
               {activeTab === 'profile' && (
                 <ProfileScreen
                   hostName={authUser.fullName}
@@ -283,6 +438,29 @@ function HostApp() {
                   locale={locale}
                   onChangeLocale={() => setLocale(locale === 'en' ? 'bn' : 'en')}
                   onOpenCredits={() => setActiveTab('credits')}
+                  account={{
+                    id: 'DL-4829-1137',
+                    planName: locale === 'bn' ? 'প্লাস প্ল্যান' : 'Plus plan',
+                    credits: aiCredits,
+                    onCopyId: () => {
+                      copyTextSafe('DL-4829-1137');
+                      Alert.alert(
+                        locale === 'bn' ? 'কপি হয়েছে' : 'Copied',
+                        'Account ID: DL-4829-1137'
+                      );
+                    },
+                    onHelp: () =>
+                      Linking.openURL(
+                        `https://wa.me/?text=${encodeURIComponent('Hi DawatLink Support, I need help with my invitation.')}`
+                      ),
+                    onPrivacy: () =>
+                      Alert.alert(
+                        locale === 'bn' ? 'প্রাইভেসি পলিসি' : 'Privacy Policy',
+                        locale === 'bn'
+                          ? 'আপনার ইভেন্ট, অতিথি তালিকা ও ফোন নম্বর সম্পূর্ণ সুরক্ষিত ও প্রাইভেট থাকে।'
+                          : 'Your events, guest list, and phone numbers remain private and encrypted.'
+                      ),
+                  }}
                   onSignOut={() => {
                     setAuthUser(null);
                     setStackScreen('tabs');

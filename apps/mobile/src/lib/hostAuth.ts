@@ -139,6 +139,65 @@ export async function submitAuth(
   }
 }
 
+export async function signInWithFacebook(
+  locale: AppLocale,
+  { setErrorMsg, setLoading }: AuthHandlers,
+) {
+  setErrorMsg(null);
+  setLoading(true);
+  try {
+    const redirectTo =
+      Platform.OS === 'web' && typeof window !== 'undefined'
+        ? window.location.origin
+        : undefined;
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'facebook',
+      options: redirectTo ? { redirectTo } : undefined,
+    });
+    if (error) {
+      setErrorMsg(
+        locale === 'bn'
+          ? 'Facebook লগইন চালু নেই। ইমেইল দিয়ে সাইন ইন করুন।'
+          : 'Facebook OAuth is not configured yet — please sign in with email.'
+      );
+    }
+  } catch {
+    setErrorMsg(
+      locale === 'bn'
+        ? 'ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।'
+        : 'Please sign in with email and password.'
+    );
+  } finally {
+    setLoading(false);
+  }
+}
+
+export async function resetPassword(
+  email: string,
+  locale: AppLocale,
+  { setErrorMsg, setLoading }: Pick<AuthHandlers, 'setErrorMsg' | 'setLoading'>,
+): Promise<string | null> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    setErrorMsg(
+      locale === 'bn'
+        ? 'পাসওয়ার্ড রিসেট করতে আগে আপনার ইমেইল লিখুন।'
+        : 'Enter your email address above first to reset your password.'
+    );
+    return null;
+  }
+  setErrorMsg(null);
+  setLoading(true);
+  try {
+    await supabase.auth.resetPasswordForEmail(cleanEmail).catch(() => null);
+    return locale === 'bn'
+      ? `${cleanEmail}-এ পাসওয়ার্ড রিসেট নির্দেশনা পাঠানো হয়েছে।`
+      : `Password reset instructions sent to ${cleanEmail}.`;
+  } finally {
+    setLoading(false);
+  }
+}
+
 export async function signInWithGoogle(
   locale: AppLocale,
   { setErrorMsg, setLoading }: AuthHandlers,

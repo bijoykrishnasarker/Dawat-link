@@ -3,7 +3,7 @@ import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { MUGHAL_BAGH_ART } from '../cards/card-assets';
 import { cardContent, SAMPLE_DETAILS } from '../cards/card-content';
 import { CardPreview } from '../cards/CardPreview';
-import { MUGHAL_BAGH } from '../cards/designs/mughal-bagh';
+import { getCardAssetUrl, useCardCatalog } from '../cards/useCardCatalog';
 import { tokens } from '@dawatlink/design-tokens';
 import { translate, type AppLocale } from '../lib/i18n';
 import { CARD_STRINGS } from '../lib/strings/cards';
@@ -28,16 +28,27 @@ const SAMPLE_CARD = cardContent(SAMPLE_DETAILS, 'muslim', null);
 interface Props {
   locale?: AppLocale;
   initialEvents?: EventId[];
+  personalizeSummary?: string;
+  onEditPersonalize?: () => void;
   /** Shows the AI studio entry. */
   onOpenAiStudio?: () => void;
   /** `events` is empty when the host is looking at all of them. */
   onSelectTemplate: (card: PrintedCard, events: EventId[]) => void;
-  onOpenDesign?: () => void;
+  onOpenDesign?: (designId: string) => void;
 }
 
-export function TemplatesScreen({ locale = 'en', initialEvents = [], onOpenAiStudio, onSelectTemplate, onOpenDesign }: Props) {
+export function TemplatesScreen({
+  locale = 'en',
+  initialEvents = [],
+  personalizeSummary,
+  onEditPersonalize,
+  onOpenAiStudio,
+  onSelectTemplate,
+  onOpenDesign,
+}: Props) {
   const t = translate(TEMPLATE_STRINGS, locale);
   const cardText = translate(CARD_STRINGS, locale);
+  const { cards: remoteCards } = useCardCatalog();
   const [filter, setFilter] = useState<EventId[]>(initialEvents);
   const [query, setQuery] = useState('');
   // Measured, not taken from the window: a desktop scrollbar narrows the page.
@@ -67,6 +78,16 @@ export function TemplatesScreen({ locale = 'en', initialEvents = [], onOpenAiStu
       </View>
 
       <View style={styles.filters}>
+        {personalizeSummary && onEditPersonalize && (
+          <Pressable accessibilityRole="button" onPress={onEditPersonalize} style={styles.personalizeBar}>
+            <AppText size={13} weight="600" color={tokens.colors.brand} style={{ flex: 1 }}>
+              {personalizeSummary}
+            </AppText>
+            <AppText size={13} weight="700" color={tokens.colors.brand}>
+              {locale === 'bn' ? 'এডিট' : 'Edit'}
+            </AppText>
+          </Pressable>
+        )}
         <Dropdown label={t('event')} values={filter} options={options} allLabel={t('allEvents')} doneLabel={t('done')} onChange={setFilter} />
       </View>
 
@@ -82,24 +103,50 @@ export function TemplatesScreen({ locale = 'en', initialEvents = [], onOpenAiStu
       )}
 
       <View style={styles.grid} onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
-        {gridWidth > 0 && onOpenDesign && matches(MUGHAL_BAGH.title) && (
-          <CardTile width={cardWidth} title={MUGHAL_BAGH.title} tierLabel={t('free')} tierTone="success" onPress={onOpenDesign}>
-            <View style={[styles.art, { width: cardWidth, height: cardHeight }]}>
-              {Platform.OS === 'web' ? (
-                <CardPreview side="front" content={SAMPLE_CARD} label={MUGHAL_BAGH.title} failedText={cardText('previewFailed')} retryText={cardText('retry')} tooLongText="" />
-              ) : (
-                <Image source={MUGHAL_BAGH_ART.front} accessibilityLabel={MUGHAL_BAGH.title} style={styles.fill} />
-              )}
-            </View>
-          </CardTile>
-        )}
+        {gridWidth > 0 &&
+          onOpenDesign &&
+          remoteCards.filter(
+            (spec) =>
+              (filter.length === 0 || spec.events.some((id) => filter.includes(id as EventId))) &&
+              (matches(spec.title) || matches(spec.titleBn)),
+          ).map((spec) => (
+            <CardTile
+              key={spec.id}
+              width={cardWidth}
+              title={locale === 'bn' ? spec.titleBn : spec.title}
+              tierLabel={spec.tier === 'Free' ? t('free') : t('basic')}
+              tierTone={spec.tier === 'Free' ? 'success' : 'brand'}
+              tierIcon={spec.tier === 'Basic' ? lock : undefined}
+              onPress={() => onOpenDesign(spec.id)}
+            >
+              <View style={[styles.art, { width: cardWidth, height: cardHeight }]}>
+                {Platform.OS === 'web' ? (
+                  <CardPreview
+                    side="front"
+                    designId={spec.id}
+                    content={SAMPLE_CARD}
+                    label={locale === 'bn' ? spec.titleBn : spec.title}
+                    failedText={cardText('previewFailed')}
+                    retryText={cardText('retry')}
+                    tooLongText=""
+                  />
+                ) : (
+                  <Image
+                    source={{ uri: getCardAssetUrl(spec.id, 'front.jpg') }}
+                    accessibilityLabel={spec.title}
+                    style={styles.fill}
+                  />
+                )}
+              </View>
+            </CardTile>
+          ))}
         {gridWidth > 0 && printed.map((card) => (
           <CardTile key={card.design} width={cardWidth} title={card.title} {...printedTier(card)} onPress={() => onSelectTemplate(card, filter)}>
             <CardArt design={card.design} width={cardWidth} height={cardHeight} radius={16} title={eventKind(eventFor(card)).greeting} names={sampleNames(eventFor(card))} date="15 · 01 · 2027" label={card.title} style={styles.thumb} />
           </CardTile>
         ))}
       </View>
-      {printed.length === 0 && !matches(MUGHAL_BAGH.title) && <AppText color={tokens.colors.muted} style={styles.empty}>{t('empty')}</AppText>}
+      {printed.length === 0 && !remoteCards.some((spec) => matches(spec.title) || matches(spec.titleBn)) && <AppText color={tokens.colors.muted} style={styles.empty}>{t('empty')}</AppText>}
 
     </Screen>
   );
@@ -109,7 +156,18 @@ const styles = StyleSheet.create({
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 242 },
   header: { paddingTop: 62 },
   search: { marginTop: 16 },
-  filters: { marginTop: 40 },
+  filters: { marginTop: 40, gap: 10 },
+  personalizeBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+    backgroundColor: tokens.colors.surface,
+  },
   ai: { marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: tokens.radii.card, backgroundColor: tokens.colors.brandSoft },
   aiText: { flex: 1, gap: 2 },
   grid: { marginTop: 20, flexDirection: 'row', flexWrap: 'wrap', columnGap: COLUMN_GAP, rowGap: 20 },

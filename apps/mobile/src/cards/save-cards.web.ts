@@ -17,16 +17,16 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-export async function saveDigitalCard(content: CardContent) {
-  const { canvas } = await renderCard('digital', content);
-  save(await toBlob(canvas, 'image/png'), 'dawatlink-invitation.png');
+export async function saveDigitalCard(content: CardContent, designId = 'mughal-bagh') {
+  const { canvas } = await renderCard('digital', content, designId);
+  save(await toBlob(canvas, 'image/png'), `dawatlink-${designId}.png`);
 }
 
-export async function savePrintCards(content: CardContent) {
+export async function savePrintCards(content: CardContent, designId = 'mughal-bagh') {
   const pages = await Promise.all((['front', 'back'] as const).map(async (side) => {
-    const { canvas } = await renderCard(side, content);
+    const { canvas } = await renderCard(side, content, designId);
     const jpeg = new Uint8Array(await (await toBlob(canvas, 'image/jpeg', 0.95)).arrayBuffer());
     return { jpeg, width: canvas.width, height: canvas.height };
   }));
-  save(new Blob([buildCardPdf(pages) as BlobPart], { type: 'application/pdf' }), 'dawatlink-print-5x7.pdf');
+  save(new Blob([buildCardPdf(pages) as BlobPart], { type: 'application/pdf' }), `dawatlink-${designId}-5x7.pdf`);
 }

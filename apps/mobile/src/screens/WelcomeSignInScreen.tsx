@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { signInWithGoogle, submitAuth, type AuthForm } from '../lib/hostAuth';
+import { resetPassword, signInWithFacebook, signInWithGoogle, submitAuth, type AuthForm } from '../lib/hostAuth';
 import type { AppLocale } from '../lib/i18n';
 import { SignInForm } from './auth/SignInForm';
 import { Welcome } from './auth/Welcome';
 
 interface Props {
   locale: AppLocale;
+  onChangeLocale?: (next: AppLocale) => void;
   onSignedIn: (user: { email: string; fullName: string }) => void;
 }
 
-export function WelcomeSignInScreen({ locale, onSignedIn }: Props) {
+export function WelcomeSignInScreen({ locale, onChangeLocale, onSignedIn }: Props) {
   const [isOnForm, setIsOnForm] = useState(false);
   const [fields, setFields] = useState({ mode: 'login' as AuthForm['mode'], email: '', password: '', fullName: '' });
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -22,9 +23,24 @@ export function WelcomeSignInScreen({ locale, onSignedIn }: Props) {
     setIsOnForm(true);
   };
   const google = () => signInWithGoogle(locale, handlers);
+  const facebook = () => signInWithFacebook(locale, handlers);
+  const forgot = async () => {
+    const info = await resetPassword(fields.email, locale, handlers);
+    if (info) setErrorMsg(info);
+  };
 
   if (!isOnForm) {
-    return <Welcome locale={locale} error={errorMsg} onGoogle={google} onSignUp={() => open('signup')} onSignIn={() => open('login')} />;
+    return (
+      <Welcome
+        locale={locale}
+        onChangeLocale={onChangeLocale}
+        error={errorMsg}
+        onGoogle={google}
+        onFacebook={facebook}
+        onSignUp={() => open('signup')}
+        onSignIn={() => open('login')}
+      />
+    );
   }
   return (
     <SignInForm
@@ -37,6 +53,8 @@ export function WelcomeSignInScreen({ locale, onSignedIn }: Props) {
       isLoading={isLoading}
       onSubmit={() => submitAuth({ ...fields, locale }, handlers)}
       onGoogle={google}
+      onFacebook={facebook}
+      onForgot={forgot}
       onBack={() => setIsOnForm(false)}
     />
   );

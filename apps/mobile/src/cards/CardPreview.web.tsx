@@ -5,26 +5,27 @@ import { Button } from '../shared/Button';
 import type { CardSide } from './card-assets';
 import type { CardContent } from './card-content';
 import { renderCard } from './card-render';
-import { MUGHAL_BAGH } from './designs/mughal-bagh';
+import { getCardDesign } from './designs/catalog';
 
 export interface CardPreviewProps {
   side: CardSide;
   content: CardContent;
+  designId?: string;
   label: string;
   failedText: string;
   retryText: string;
   tooLongText: string;
 }
 
-export function CardPreview({ side, content, label, failedText, retryText, tooLongText }: CardPreviewProps) {
+export function CardPreview({ side, content, designId = 'mughal-bagh', label, failedText, retryText, tooLongText }: CardPreviewProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<'ready' | 'too-long' | 'failed'>('ready');
   const [attempt, setAttempt] = useState(0);
-  const { width, height } = MUGHAL_BAGH[side];
+  const { width, height } = getCardDesign(designId)[side];
 
   useEffect(() => {
     let isCurrent = true;
-    renderCard(side, content)
+    renderCard(side, content, designId)
       .then(({ canvas, isTooLong }) => {
         const target = ref.current;
         if (!isCurrent || !target) return;
@@ -34,13 +35,13 @@ export function CardPreview({ side, content, label, failedText, retryText, tooLo
         setStatus(isTooLong ? 'too-long' : 'ready');
       })
       .catch((error: Error) => {
-        console.warn(`Card preview failed (mughal-bagh, ${side}): ${error.message}`);
+        console.warn(`Card preview failed (${designId}, ${side}): ${error.message}`);
         if (isCurrent) setStatus('failed');
       });
     return () => {
       isCurrent = false;
     };
-  }, [side, content, attempt]);
+  }, [side, content, designId, attempt]);
 
   return (
     <>

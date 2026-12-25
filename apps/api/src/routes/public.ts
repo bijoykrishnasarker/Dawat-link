@@ -1,4 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
+import { CARD_CATALOG_SPECS } from '../services/cardCatalog.js';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import {
   SubmitGuestRsvpDto,
@@ -111,6 +114,60 @@ export async function publicRoutes(app: FastifyInstance) {
     await purgeInviteCache(saved.slug);
     return reply.status(201).send({ data: saved, meta: { requestId: request.id } });
   });
+
+  // GET /api/v1/public/cards (Dynamic invitation card designs + backend image URLs)
+  app.get<{ Querystring: { event?: string; q?: string } }>(
+    '/public/cards',
+    async (request) => {
+      const eventFilter = request.query.event?.trim().toLowerCase();
+      const query = request.query.q?.trim().toLowerCase();
+
+      const withUrls = CARD_CATALOG_SPECS.map((spec) => ({
+        ...spec,
+        frontImageUrl: spec.hasFrontImage ? `/api/v1/public/card-assets/${spec.id}/front.jpg` : null,
+        backImageUrl: spec.hasBackImage ? `/api/v1/public/card-assets/${spec.id}/back.jpg` : null,
+        digitalImageUrl: spec.hasDigitalImage ? `/api/v1/public/card-assets/${spec.id}/digital.jpg` : null,
+        printedSetUrl: spec.id === 'mughal-bagh' ? `/api/v1/public/card-assets/mughal-bagh/printed-set.jpg` : null,
+        printedDetailUrl: spec.id === 'mughal-bagh' ? `/api/v1/public/card-assets/mughal-bagh/printed-detail.jpg` : null,
+      }));
+
+      const filtered = withUrls.filter((item) => {
+        const matchesEvent = !eventFilter || item.events.includes(eventFilter);
+        const matchesQuery =
+          !query ||
+          item.title.toLowerCase().includes(query) ||
+          item.titleBn.toLowerCase().includes(query);
+        return matchesEvent && matchesQuery;
+      });
+
+      return { data: filtered, meta: { requestId: request.id, total: filtered.length } };
+    }
+  );
+
+  // GET /api/v1/public/card-assets/:designId/:file (Streams card artwork from backend storage)
+  app.get<{ Params: { designId: string; file: string } }>(
+    '/public/card-assets/:designId/:file',
+    async (request, reply) => {
+      const { designId, file } = request.params;
+      if (!/^[a-z0-9-]+$/.test(designId) || !/^[a-z0-9-]+\.(jpg|png)$/i.test(file)) {
+        throw new ApiError(400, 'VALIDATION_ERROR', 'errors.invalidAssetPath');
+      }
+      const candidates = [
+        path.resolve(process.cwd(), 'assets/cards', designId, file),
+        path.resolve(process.cwd(), '../api/assets/cards', designId, file),
+        path.resolve(process.cwd(), 'apps/api/assets/cards', designId, file),
+      ];
+      const filePath = candidates.find((p) => fs.existsSync(p));
+      if (!filePath) {
+        throw new ApiError(404, 'NOT_FOUND', 'errors.assetNotFound');
+      }
+      const bytes = fs.readFileSync(filePath);
+      const mime = file.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+      reply.header('Content-Type', mime);
+      reply.header('Cache-Control', 'public, max-age=86400');
+      return reply.send(bytes);
+    }
+  );
 
   // GET /api/v1/public/demo-events (Lists persisted local events + RSVP totals)
   app.get('/public/demo-events', async (request) => {

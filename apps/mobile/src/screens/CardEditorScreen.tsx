@@ -20,6 +20,7 @@ const SIDES = [['front', 'front'], ['back', 'backSide'], ['digital', 'digital']]
 
 interface Props {
   locale: AppLocale;
+  designId?: string;
   tradition: Tradition;
   /** The published wedding's link name; empty before publishing. */
   slug: string;
@@ -27,7 +28,7 @@ interface Props {
   onBack: () => void;
 }
 
-export function CardEditorScreen({ locale, tradition, slug, onChangeTradition, onBack }: Props) {
+export function CardEditorScreen({ locale, designId = 'mughal-bagh', tradition, slug, onChangeTradition, onBack }: Props) {
   const t = translate(CARD_STRINGS, locale);
   const [details, setDetails] = useCardDetails();
   const [hasFailed, setHasFailed] = useState(false);
@@ -37,8 +38,8 @@ export function CardEditorScreen({ locale, tradition, slug, onChangeTradition, o
 
   const download = (save: typeof saveDigitalCard) => {
     setHasFailed(false);
-    save(cardContent(details, tradition, link)).catch((error: Error) => {
-      console.warn(`Card download failed (mughal-bagh): ${error.message}`);
+    save(cardContent(details, tradition, link), designId).catch((error: Error) => {
+      console.warn(`Card download failed (${designId}): ${error.message}`);
       setHasFailed(true);
     });
   };
@@ -50,7 +51,7 @@ export function CardEditorScreen({ locale, tradition, slug, onChangeTradition, o
         {SIDES.map(([side, label]) => (
           <View key={side} style={[styles.card, side === 'digital' && styles.digital]}>
             <AppText size={13} weight="600" color={tokens.colors.muted}>{t(label)}</AppText>
-            <CardPreview side={side} content={content} label={t(label)} failedText={t('previewFailed')} retryText={t('retry')} tooLongText={t('tooLong')} />
+            <CardPreview side={side} designId={designId} content={content} label={t(label)} failedText={t('previewFailed')} retryText={t('retry')} tooLongText={t('tooLong')} />
           </View>
         ))}
         <AppText size={13} color={tokens.colors.muted}>{t('sample')}</AppText>

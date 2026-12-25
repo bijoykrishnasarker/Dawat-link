@@ -27,7 +27,7 @@ interface Props {
   initialPhone: string;
   initialInvites: FamilyInvite[];
   onContacts: () => void;
-  onSave: () => void;
+  onSave: (payload?: { name: string; phone: string; invites: FamilyInvite[] }) => void;
   onBack: () => void;
 }
 
@@ -46,7 +46,7 @@ export function AddFamilyScreen({ locale = 'en', initialName, initialPhone, init
     <Screen
       backdrop={<HeaderStrip />}
       top={<TopBar title={t('addFamily')} backLabel={t('back')} onBack={onBack} right={<TextLink size={15} label={t('contacts')} onPress={onContacts} />} />}
-      footer={<Button label={t('saveFamily')} onPress={onSave} />}
+      footer={<Button label={t('saveFamily')} onPress={() => onSave({ name, phone, invites })} />}
     >
       <View style={styles.fields}>
         <Input label={t('familyName')} icon="person" value={name} onChangeText={setName} />
