@@ -1,0 +1,9 @@
+# Current State
+
+Project status: in progress
+
+## Features
+| # | Feature | Owner | Branch | Stage | Next |
+|---|---|---|---|---|---|
+| 007 | Card templates | bijoykrishnasarker | main | 07 | Released |
+| 012 | Colour redesign | mahadiatwork | main | 07 | Released |
