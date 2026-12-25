@@ -32,29 +32,31 @@ const nextConfig: NextConfig = {
     ],
   },
   async rewrites() {
-    const rules = [
-      {
-        source: '/',
-        destination: '/mobile-app.html',
-      },
-      {
-        source: '/app',
-        destination: '/mobile-app.html',
-      },
-      {
-        source: '/app/:path*',
-        destination: '/mobile-app.html',
-      },
-    ];
-
-    if (API_UPSTREAM_URL) {
-      rules.push({
-        source: '/api/v1/:path*',
-        destination: `${API_UPSTREAM_URL}/api/v1/:path*`,
-      });
-    }
-
-    return rules;
+    return {
+      beforeFiles: [
+        {
+          source: '/',
+          destination: '/mobile-app.html',
+        },
+        {
+          source: '/app',
+          destination: '/mobile-app.html',
+        },
+        {
+          source: '/app/:path*',
+          destination: '/mobile-app.html',
+        },
+      ],
+      afterFiles: API_UPSTREAM_URL
+        ? [
+            {
+              source: '/api/v1/:path*',
+              destination: `${API_UPSTREAM_URL}/api/v1/:path*`,
+            },
+          ]
+        : [],
+      fallback: [],
+    };
   },
 };
 
