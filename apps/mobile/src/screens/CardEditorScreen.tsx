@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { tokens } from '@dawatlink/design-tokens';
 import { cardContent, downloadBlock, weddingLink, withSamples } from '../cards/card-content';
@@ -32,6 +32,9 @@ export function CardEditorScreen({ locale, designId = 'mughal-bagh', tradition, 
   const t = translate(CARD_STRINGS, locale);
   const [details, setDetails] = useCardDetails();
   const [hasFailed, setHasFailed] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const digitalCaptureRef = useRef<View>(null);
+
   const fallbackSlug = useMemo(() => {
     const raw = `${details.bride}-${details.groom}`
       .toLowerCase()
@@ -47,14 +50,30 @@ export function CardEditorScreen({ locale, designId = 'mughal-bagh', tradition, 
   const content = useMemo(() => cardContent(withSamples(details), tradition, link), [details, tradition, link]);
   const block = downloadBlock(details, link);
 
-  const download = (save: typeof saveDigitalCard) => {
+  const exportDigital = () => {
     setHasFailed(false);
+    setIsExporting(true);
     const exportDetails = block === null ? details : withSamples(details);
-    save(cardContent(exportDetails, tradition, link), designId).catch((error: Error) => {
-      console.warn(`Card download failed (${designId}): ${error.message}`);
-      setHasFailed(true);
-    });
+    saveDigitalCard(cardContent(exportDetails, tradition, link), designId, digitalCaptureRef)
+      .catch((error: Error) => {
+        console.warn(`Card download failed (${designId}): ${error.message}`);
+        setHasFailed(true);
+      })
+      .finally(() => setIsExporting(false));
   };
+
+  const exportPdf = () => {
+    setHasFailed(false);
+    setIsExporting(true);
+    const exportDetails = block === null ? details : withSamples(details);
+    savePrintCards(cardContent(exportDetails, tradition, link), designId)
+      .catch((error: Error) => {
+        console.warn(`Card PDF export failed (${designId}): ${error.message}`);
+        setHasFailed(true);
+      })
+      .finally(() => setIsExporting(false));
+  };
+
   const notice = (text: string) => <AppText size={13} lineHeight={18} color={tokens.colors.brand}>{text}</AppText>;
 
   return (
@@ -63,7 +82,13 @@ export function CardEditorScreen({ locale, designId = 'mughal-bagh', tradition, 
         {SIDES.map(([side, label]) => (
           <View key={side} style={[styles.card, side === 'digital' && styles.digital]}>
             <AppText size={13} weight="600" color={tokens.colors.muted}>{t(label)}</AppText>
-            <CardPreview side={side} designId={designId} content={content} label={t(label)} failedText={t('previewFailed')} retryText={t('retry')} tooLongText={t('tooLong')} />
+            {side === 'digital' ? (
+              <View ref={digitalCaptureRef} collapsable={false}>
+                <CardPreview side={side} designId={designId} content={content} label={t(label)} failedText={t('previewFailed')} retryText={t('retry')} tooLongText={t('tooLong')} />
+              </View>
+            ) : (
+              <CardPreview side={side} designId={designId} content={content} label={t(label)} failedText={t('previewFailed')} retryText={t('retry')} tooLongText={t('tooLong')} />
+            )}
           </View>
         ))}
         <AppText size={13} color={tokens.colors.muted}>{t('sample')}</AppText>
@@ -73,8 +98,8 @@ export function CardEditorScreen({ locale, designId = 'mughal-bagh', tradition, 
 
         {!canDownload && notice(t('noAndroid'))}
         {hasFailed && notice(t('saveFailed'))}
-        <Button label={t('savePng')} disabled={!canDownload} onPress={() => download(saveDigitalCard)} />
-        <Button label={t('savePdf')} variant="outline" disabled={!canDownload} onPress={() => download(savePrintCards)} />
+        <Button label={t('savePng')} disabled={!canDownload || isExporting} onPress={exportDigital} />
+        <Button label={t('savePdf')} variant="outline" disabled={!canDownload || isExporting} onPress={exportPdf} />
       </View>
     </Screen>
   );

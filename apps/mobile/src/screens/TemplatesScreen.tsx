@@ -120,23 +120,15 @@ export function TemplatesScreen({
               onPress={() => onOpenDesign(spec.id)}
             >
               <View style={[styles.art, { width: cardWidth, height: cardHeight }]}>
-                {Platform.OS === 'web' ? (
-                  <CardPreview
-                    side="front"
-                    designId={spec.id}
-                    content={SAMPLE_CARD}
-                    label={locale === 'bn' ? spec.titleBn : spec.title}
-                    failedText={cardText('previewFailed')}
-                    retryText={cardText('retry')}
-                    tooLongText=""
-                  />
-                ) : (
-                  <Image
-                    source={{ uri: getCardAssetUrl(spec.id, 'front.jpg') }}
-                    accessibilityLabel={spec.title}
-                    style={styles.fill}
-                  />
-                )}
+                <CardPreview
+                  side="front"
+                  designId={spec.id}
+                  content={SAMPLE_CARD}
+                  label={locale === 'bn' ? spec.titleBn : spec.title}
+                  failedText={cardText('previewFailed')}
+                  retryText={cardText('retry')}
+                  tooLongText=""
+                />
               </View>
             </CardTile>
           ))}

@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { readStoredJson, writeStoredJson } from './device-storage';
 import type { AppLocale } from './i18n';
 import { supabase } from './supabase';
 
@@ -16,32 +17,23 @@ export interface AuthHandlers {
   onSignedIn: (user: { email: string; fullName: string }) => void;
 }
 
-// Local fallback registry for initial testing with any email (persisted in web localStorage across reloads)
+// Local fallback registry for offline/initial testing, persisted across app restarts.
 const localCreatedAccounts = new Map<string, { password: string; fullName: string }>();
 
-function getStoredLocalAccount(email: string): { password: string; fullName: string } | null {
+async function getStoredLocalAccount(email: string): Promise<{ password: string; fullName: string } | null> {
   const mem = localCreatedAccounts.get(email);
   if (mem) return mem;
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    try {
-      const raw = window.localStorage.getItem(`dawatlink_acc_${email}`);
-      if (raw) return JSON.parse(raw) as { password: string; fullName: string };
-    } catch {
-      return null;
-    }
+  const stored = await readStoredJson<{ password: string; fullName: string }>(`dawatlink_acc_${email}`);
+  if (stored) {
+    localCreatedAccounts.set(email, stored);
   }
-  return null;
+  return stored;
 }
 
 function saveStoredLocalAccount(email: string, password: string, fullName: string) {
-  localCreatedAccounts.set(email, { password, fullName });
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    try {
-      window.localStorage.setItem(`dawatlink_acc_${email}`, JSON.stringify({ password, fullName }));
-    } catch {
-      // ignore storage errors
-    }
-  }
+  const record = { password, fullName };
+  localCreatedAccounts.set(email, record);
+  void writeStoredJson(`dawatlink_acc_${email}`, record);
 }
 
 export async function submitAuth(
@@ -94,7 +86,7 @@ export async function submitAuth(
     }
 
     // LOGIN mode: verify local password if stored, otherwise sign in or auto-provision smoothly
-    const localAcc = getStoredLocalAccount(cleanEmail);
+    const localAcc = await getStoredLocalAccount(cleanEmail);
     if (localAcc) {
       if (localAcc.password !== password) {
         setErrorMsg(locale === 'bn' ? 'পাসওয়ার্ড ভুল হয়েছে।' : 'Incorrect password.');

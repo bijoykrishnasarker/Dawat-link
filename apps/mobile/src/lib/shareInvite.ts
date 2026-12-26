@@ -1,4 +1,5 @@
 import { Linking, Platform, Share } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 
 export type ShareChannel = 'WhatsApp' | 'imo' | 'Messenger' | 'SMS' | 'More';
 export type ShareResult = 'opened' | 'shared' | 'copied' | 'failed';
@@ -12,7 +13,15 @@ export function openUrl(url: string) {
 }
 
 export async function copyTextSafe(text: string): Promise<boolean> {
-  if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  if (Platform.OS !== 'web') {
+    try {
+      await Clipboard.setStringAsync(text);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  if (typeof document !== 'undefined') {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);

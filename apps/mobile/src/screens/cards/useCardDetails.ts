@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { EMPTY_DETAILS, type CardDetails } from '../../cards/card-content';
+import { readStoredJson, writeStoredJson } from '../../lib/device-storage';
 
 const STORAGE_KEY = 'dawatlink_card_details_v1';
-const canStore = Platform.OS === 'web' && typeof window !== 'undefined';
 
-function loadDetails(): CardDetails {
-  if (!canStore) return EMPTY_DETAILS;
+function loadInitialDetails(): CardDetails {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return EMPTY_DETAILS;
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     return saved ? { ...EMPTY_DETAILS, ...(JSON.parse(saved) as Partial<CardDetails>) } : EMPTY_DETAILS;
@@ -15,16 +15,30 @@ function loadDetails(): CardDetails {
   }
 }
 
-/** The host's card details, kept on this device. */
+/** The host's card details, kept on this device across restarts. */
 export function useCardDetails() {
-  const [details, setDetails] = useState<CardDetails>(loadDetails);
+  const [details, setDetails] = useState<CardDetails>(loadInitialDetails);
+  const hasHydrated = useRef(Platform.OS === 'web');
+
   useEffect(() => {
-    if (!canStore) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(details));
-    } catch {
-      console.warn('Card details were not saved: browser storage is full or blocked.');
-    }
+    if (Platform.OS === 'web') return;
+    let active = true;
+    void readStoredJson<Partial<CardDetails>>(STORAGE_KEY).then((saved) => {
+      if (!active) return;
+      hasHydrated.current = true;
+      if (saved) {
+        setDetails((prev) => ({ ...EMPTY_DETAILS, ...saved, ...prev }));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasHydrated.current && Platform.OS !== 'web') return;
+    void writeStoredJson(STORAGE_KEY, details);
   }, [details]);
+
   return [details, setDetails] as const;
 }

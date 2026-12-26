@@ -8,7 +8,7 @@ CI reads this block through `scripts/run-command.mjs`. Once the project has star
 ```commands
 install: pnpm install --frozen-lockfile
 run: pnpm dev
-test: node --test apps/mobile/tests/design.test.mjs apps/mobile/tests/share.test.mjs apps/mobile/tests/events.test.mjs apps/mobile/tests/schedule.test.mjs apps/mobile/tests/cards.test.mjs
+test: node --test apps/mobile/tests/design.test.mjs apps/mobile/tests/share.test.mjs apps/mobile/tests/events.test.mjs apps/mobile/tests/schedule.test.mjs apps/mobile/tests/cards.test.mjs apps/mobile/tests/android-cards.test.mjs
 lint: none: next lint was removed in Next.js 16 and no linter is configured
 type-check: pnpm typecheck
 build: pnpm build

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tokens } from '@dawatlink/design-tokens';
 
@@ -18,15 +18,23 @@ interface ScreenProps {
 export function Screen({ backdrop, top, footer, tabBar, contentStyle, children }: ScreenProps) {
   const bottom = useSafeAreaInsets().bottom;
   return (
-    <View style={styles.screen}>
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 12}
+    >
       {backdrop}
       {top}
-      <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, contentStyle]} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, contentStyle]}
+        keyboardShouldPersistTaps="handled"
+      >
         {children}
       </ScrollView>
       {footer && <View style={[styles.footer, { paddingBottom: Math.max(bottom + 12, FOOTER_BOTTOM) }]}>{footer}</View>}
       {tabBar}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

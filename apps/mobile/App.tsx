@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, Linking, Platform, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Alert, BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { tokens } from '@dawatlink/design-tokens';
@@ -9,6 +9,8 @@ import { TemplatesScreen } from './src/screens/TemplatesScreen';
 import { AiStudioScreen } from './src/screens/AiStudioScreen';
 import { CardDesignScreen } from './src/screens/CardDesignScreen';
 import { CardEditorScreen } from './src/screens/CardEditorScreen';
+import { cardContent, SAMPLE_DETAILS, weddingLink } from './src/cards/card-content';
+import { savePrintCards } from './src/cards/save-cards';
 import type { Tradition } from './src/cards/wording';
 import { PRINTED_CARDS, type PrintedCard } from './src/lib/templateCatalog';
 import type { EventId } from './src/lib/eventKinds';
@@ -22,6 +24,7 @@ import { PrintScreen } from './src/screens/PrintScreen';
 import { AddFamilyScreen } from './src/screens/AddFamilyScreen';
 import { PersonalizeScreen, type PersonalizationConfig } from './src/screens/PersonalizeScreen';
 import type { FrameVariant } from './src/components/DecorativeCardFrame';
+import { readStoredJson, writeStoredJson } from './src/lib/device-storage';
 import { copyTextSafe, openUrl } from './src/lib/shareInvite';
 import { API_BASE_URL, WEB_SITE_ORIGIN } from './src/lib/supabase';
 import { m, type AppLocale } from './src/lib/i18n';
@@ -136,26 +139,50 @@ function HostApp() {
   const [publishedEvents, setPublishedEvents] = useState<HomeEventItem[]>(
     saved.publishedEvents ?? []
   );
+  const hasHydratedSession = useRef(Platform.OS === 'web');
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-    try {
-      const payload: PersistedSessionState = {
-        authUser,
-        locale,
-        activeTab,
-        stackScreen,
-        wizardStartStep,
-        selectedDesign,
-        selectedEvents,
-        selectedVariant,
-        activeEvent,
-        publishedEvents,
-      };
-      window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      // ignore storage quota errors
-    }
+    if (Platform.OS === 'web') return;
+    let active = true;
+    void readStoredJson<Partial<PersistedSessionState>>(SESSION_STORAGE_KEY).then((stored) => {
+      if (!active) return;
+      hasHydratedSession.current = true;
+      if (!stored) return;
+      if (stored.authUser !== undefined) setAuthUser(stored.authUser);
+      if (stored.locale) setLocale(stored.locale);
+      if (stored.activeTab) setActiveTab(stored.activeTab);
+      if (stored.stackScreen && STACK_SCREENS.includes(stored.stackScreen)) {
+        setStackScreen(stored.stackScreen);
+      }
+      if (typeof stored.wizardStartStep === 'string') {
+        setWizardStartStep(stored.wizardStartStep);
+      }
+      if (stored.selectedDesign) setSelectedDesign(stored.selectedDesign);
+      if (stored.selectedEvents) setSelectedEvents(stored.selectedEvents);
+      if (stored.selectedVariant) setSelectedVariant(stored.selectedVariant);
+      if (stored.activeEvent) setActiveEvent(stored.activeEvent);
+      if (stored.publishedEvents) setPublishedEvents(stored.publishedEvents);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasHydratedSession.current && Platform.OS !== 'web') return;
+    const payload: PersistedSessionState = {
+      authUser,
+      locale,
+      activeTab,
+      stackScreen,
+      wizardStartStep,
+      selectedDesign,
+      selectedEvents,
+      selectedVariant,
+      activeEvent,
+      publishedEvents,
+    };
+    void writeStoredJson(SESSION_STORAGE_KEY, payload);
   }, [
     authUser,
     locale,
@@ -168,6 +195,31 @@ function HostApp() {
     activeEvent,
     publishedEvents,
   ]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!authUser) return false;
+      if (stackScreen === 'card_editor') {
+        setStackScreen('card_design');
+        return true;
+      }
+      if (stackScreen === 'print') {
+        setStackScreen('share_sheet');
+        return true;
+      }
+      if (stackScreen !== 'tabs') {
+        setStackScreen('tabs');
+        return true;
+      }
+      if (activeTab !== 'home') {
+        setActiveTab('home');
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [authUser, stackScreen, activeTab]);
 
   const startCard = (card: PrintedCard, events: EventId[]) => {
     setSelectedVariant(card.variant);
@@ -364,7 +416,15 @@ function HostApp() {
               if (Platform.OS === 'web' && typeof window !== 'undefined') {
                 window.print();
               } else {
-                Alert.alert('Print PDF', '300 DPI print-ready PDF generated for download.');
+                const slug = activeEvent.slug || 'dawatlink-invite';
+                const link = weddingLink(WEB_SITE_ORIGIN, slug);
+                const content = cardContent(SAMPLE_DETAILS, tradition, link);
+                void savePrintCards(content, selectedCardDesignId).catch((err: Error) => {
+                  Alert.alert(
+                    locale === 'bn' ? 'ডাউনলোড ব্যর্থ' : 'Download Failed',
+                    err.message,
+                  );
+                });
               }
             }}
             onBack={() => setStackScreen('share_sheet')}

@@ -17,7 +17,7 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-export async function saveDigitalCard(content: CardContent, designId = 'mughal-bagh') {
+export async function saveDigitalCard(content: CardContent, designId = 'mughal-bagh', _captureTarget?: unknown) {
   const { canvas } = await renderCard('digital', content, designId);
   save(await toBlob(canvas, 'image/png'), `dawatlink-${designId}.png`);
 }

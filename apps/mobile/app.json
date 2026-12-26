@@ -6,8 +6,11 @@
     "orientation": "portrait",
     "scheme": "dawatlink",
     "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
     "splash": {
-      "backgroundColor": "#FAF8F3"
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F5C44"
     },
     "ios": {
       "supportsTablet": false,
@@ -15,7 +18,11 @@
     },
     "android": {
       "package": "link.dawat.app",
+      "versionCode": 2,
+      "softwareKeyboardLayoutMode": "resize",
+      "permissions": [],
       "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0F5C44"
       }
     },
@@ -23,7 +30,6 @@
       "eas": {
         "projectId": "84a4322b-58d5-45af-9fd0-a0faf2f99ce0"
       }
-    },
-    "owner": "bijoysarker"
+    }
   }
 }

@@ -10,6 +10,9 @@ dist/
 out/
 apps/mobile/android/
 apps/mobile/ios/
+releases/
+artifacts/android/*.apk
+*.apk
 apps/guest-web/public/mobile-app.html
 apps/guest-web/public/_expo/
 apps/guest-web/public/assets/

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
+import { readStoredJson, writeStoredJson } from '../lib/device-storage';
 import { API_BASE_URL } from '../lib/supabase';
 import { CARD_SPECS, type CardPaletteSpec } from './designs/catalog';
 
@@ -16,7 +17,7 @@ export interface RemoteCardSpec extends CardPaletteSpec {
 
 let memoryCache: RemoteCardSpec[] | null = null;
 
-function loadCachedSpecs(): RemoteCardSpec[] | null {
+function loadWebCachedSpecs(): RemoteCardSpec[] | null {
   if (memoryCache) return memoryCache;
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
     try {
@@ -40,11 +41,20 @@ export function getCardAssetUrl(designId: string, file: string): string {
 }
 
 export function useCardCatalog() {
-  const [cards, setCards] = useState<RemoteCardSpec[]>(() => loadCachedSpecs() ?? CARD_SPECS);
+  const [cards, setCards] = useState<RemoteCardSpec[]>(() => loadWebCachedSpecs() ?? CARD_SPECS);
   const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
     let active = true;
+    if (Platform.OS !== 'web' && !memoryCache) {
+      void readStoredJson<RemoteCardSpec[]>(CATALOG_CACHE_KEY).then((cached) => {
+        if (active && Array.isArray(cached) && cached.length > 0) {
+          memoryCache = cached;
+          setCards(cached);
+        }
+      });
+    }
+
     setLoading(true);
     fetch(`${API_BASE_URL}/api/v1/public/cards`)
       .then((res) => (res.ok ? res.json() : null))
@@ -54,13 +64,7 @@ export function useCardCatalog() {
         if (Array.isArray(list) && list.length > 0) {
           memoryCache = list;
           setCards(list);
-          if (Platform.OS === 'web' && typeof window !== 'undefined') {
-            try {
-              window.localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(list));
-            } catch {
-              // ignore quota errors
-            }
-          }
+          void writeStoredJson(CATALOG_CACHE_KEY, list);
         }
       })
       .catch(() => null)

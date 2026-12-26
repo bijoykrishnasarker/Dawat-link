@@ -49,15 +49,11 @@ export function CardDesignScreen({ locale, designId = 'mughal-bagh', tradition, 
         <View style={styles.pair}>
           <View style={styles.cardBox}>
             <AppText size={12} weight="600" color={tokens.colors.muted}>{t('front')}</AppText>
-            {Platform.OS === 'web' ? (
-              <CardPreview side="front" designId={designId} content={sample} label={t('front')} failedText={t('previewFailed')} retryText={t('retry')} tooLongText="" />
-            ) : null}
+            <CardPreview side="front" designId={designId} content={sample} label={t('front')} failedText={t('previewFailed')} retryText={t('retry')} tooLongText="" />
           </View>
           <View style={styles.cardBox}>
             <AppText size={12} weight="600" color={tokens.colors.muted}>{t('backSide')}</AppText>
-            {Platform.OS === 'web' ? (
-              <CardPreview side="back" designId={designId} content={sample} label={t('backSide')} failedText={t('previewFailed')} retryText={t('retry')} tooLongText="" />
-            ) : null}
+            <CardPreview side="back" designId={designId} content={sample} label={t('backSide')} failedText={t('previewFailed')} retryText={t('retry')} tooLongText="" />
           </View>
         </View>
       )}
