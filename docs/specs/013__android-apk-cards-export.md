@@ -3,7 +3,7 @@
 Extends: 007
 Mode: Full
 Owner: bijoykrishnasarker
-Stage: 06-security
+Stage: 07-finish
 
 ## Goal
 Make the existing Expo React Native mobile app (`apps/mobile`) 100% compatible with standalone production Android APKs (no Expo Go, no Metro, no localhost) while preserving every existing screen, card design, layout, color token, and the public guest-web deployment. Deliver a verified, installable Android APK saved at `artifacts/android/digital-invitation.apk`.
@@ -94,7 +94,7 @@ Make the existing Expo React Native mobile app (`apps/mobile`) 100% compatible w
 - [x] Implement `device-storage.ts`, wire Android persistence in `App.tsx`, `supabase.ts`, `hostAuth.ts`, `useCardDetails.ts`, `useCardCatalog.ts`, and add Android `BackHandler` + `KeyboardAvoidingView`.
 - [x] Implement bundled offline-first artwork (`card-assets.ts`), native `NativeCardSvg` + `CardPreview.tsx`, `card-svg-markup.ts`, Android `save-cards.ts` (PNG & 2-page 5×7 PDF), and Android clipboard copy (`shareInvite.ts`).
 - [x] Enable native card previews on `TemplatesScreen.tsx` and `CardDesignScreen.tsx`, wire `PrintScreen` PDF export, and configure `app.json` icon/splash/versionCode + `eas.json` + `.gitignore`.
-- [ ] Run full verification (`check-kit`, `type-check`, `test`, `build`, `expo-doctor`), security diff audit (Stage 06), build standalone APK via EAS (`preview`), download to `artifacts/android/digital-invitation.apk`, and verify valid APK archive.
+- [x] Run full verification (`check-kit`, `type-check`, `test`, `build`, `expo-doctor`), security diff audit (Stage 06), build standalone APK via EAS (`preview`), download to `artifacts/android/digital-invitation.apk`, and verify valid APK archive.
 
 ## Handoff
-G1 approved and recorded in `docs/audit/013__gates.md`. Plan & tasks ready for Gate G2 approval.
+Released. EAS build `6bff6a23-c533-461d-b30d-c57bc4151b4c` finished cleanly; valid signed APK (`90,585,321` bytes) verified and saved at `artifacts/android/digital-invitation.apk`.

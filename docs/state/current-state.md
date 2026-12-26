@@ -7,4 +7,4 @@ Project status: in progress
 |---|---|---|---|---|---|
 | 007 | Card templates | bijoykrishnasarker | main | 07 | Released |
 | 012 | Colour redesign | mahadiatwork | main | 07 | Released |
-| 013 | Android APK cards & PDF export | bijoykrishnasarker | main | 06 | Build & verify APK |
+| 013 | Android APK cards & PDF export | bijoykrishnasarker | main | 07 | Released |
