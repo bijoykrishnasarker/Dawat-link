@@ -105,13 +105,14 @@ function HostApp() {
   );
   const [locale, setLocale] = useState<AppLocale>(saved.locale ?? 'en');
   const [activeTab, setActiveTab] = useState<TabKey>(saved.activeTab ?? 'home');
+  // Always open on the main tab shell (with bottom TabBar) after a reload instead of trapping inside a wizard sub-step.
   const [stackScreen, setStackScreen] = useState<StackScreen>(
-    saved.stackScreen && STACK_SCREENS.includes(saved.stackScreen) ? saved.stackScreen : 'tabs'
+    saved.stackScreen && saved.stackScreen !== 'create_wizard' && STACK_SCREENS.includes(saved.stackScreen)
+      ? saved.stackScreen
+      : 'tabs'
   );
   // Sessions saved before the redesign stored a step number.
-  const [wizardStartStep, setWizardStartStep] = useState<WizardStep>(
-    typeof saved.wizardStartStep === 'string' ? saved.wizardStartStep : 'details'
-  );
+  const [wizardStartStep, setWizardStartStep] = useState<WizardStep>('details');
   const [tradition, setTradition] = useState<Tradition>('universal');
   const [selectedCardDesignId, setSelectedCardDesignId] = useState<string>('mughal-bagh');
   const [aiCredits, setAiCredits] = useState<number>(18);
