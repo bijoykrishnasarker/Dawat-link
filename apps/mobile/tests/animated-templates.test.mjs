@@ -30,3 +30,10 @@ test('AnimatedCardPreviewModal supports onUseTemplate callback (criterion 3)', (
   const src = readFileSync(mobile('src/components/AnimatedCardPreviewModal.tsx'), 'utf8');
   assert.match(src, /onUseTemplate\?:\s*\(\)\s*=>\s*void/);
 });
+
+test('AnimatedCardPreviewModal fits cover image inside frame without bare absoluteFillObject cropping', () => {
+  const src = readFileSync(mobile('src/components/AnimatedCardPreviewModal.tsx'), 'utf8');
+  assert.ok(!src.includes('style={StyleSheet.absoluteFillObject}'), 'Image must use explicit 100% width/height style instead of bare absoluteFillObject');
+  assert.match(src, /fullStageImage/);
+  assert.match(src, /resizeMode="contain"/);
+});

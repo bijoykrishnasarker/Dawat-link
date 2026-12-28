@@ -341,7 +341,7 @@ export function AnimatedCardPreviewModal({
         <View style={styles.phoneFrame}>
           {/* Top Bar */}
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Live Animation Preview · {theme.label}</Text>
+            <Text style={styles.modalTitle} numberOfLines={1}>Live Animation Preview · {theme.label}</Text>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
               <Text style={styles.closeBtnText}>✕</Text>
             </TouchableOpacity>
@@ -388,8 +388,8 @@ export function AnimatedCardPreviewModal({
                       ? LOTUS_GATE_IMG
                       : DREAMY_ENVELOPE_IMG
                   }
-                  style={StyleSheet.absoluteFillObject}
-                  resizeMode="cover"
+                  style={styles.fullStageImage}
+                  resizeMode="contain"
                 />
               ) : (
                 <View style={[styles.flapTriangle, { backgroundColor: theme.flapBg }]} />
@@ -527,7 +527,7 @@ export function AnimatedCardPreviewModal({
                       ? LOTUS_DETAILS_IMG
                       : DREAMY_SKY_IMG
                   }
-                  style={StyleSheet.absoluteFillObject}
+                  style={styles.fullStageImage}
                   resizeMode="cover"
                 />
               )}
@@ -721,7 +721,14 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: '#18221E',
   },
-  modalTitle: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  modalTitle: { color: '#FFFFFF', fontSize: 13, fontWeight: '700', flex: 1, marginRight: 8 },
+  fullStageImage: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+  },
   closeBtn: {
     width: 28,
     height: 28,
