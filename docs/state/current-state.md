@@ -12,3 +12,4 @@ Project status: in progress
 | 015 | Live animated preview in wizard | bijoykrishnasarker | main | 07 | Released |
 | 016 | Live card editor before share | bijoykrishnasarker | main | 07 | Released |
 | 017 | Preserve current page on reload | bijoykrishnasarker | main | 07 | Released |
+| 018 | Bilingual EN/BN switch inside card preview | bijoykrishnasarker | main | 01 | Waiting for G1 approval |
