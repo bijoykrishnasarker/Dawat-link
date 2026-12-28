@@ -919,7 +919,21 @@ export function InteractivePhonePreview({
           )}
         </div>
 
-        {/* Bottom Safari-Style Translucent URL Bar */}
+        {/* Bottom Safari-Style Translucent URL Bar (or floating replay chip when embedded) */}
+        {embedded ? (
+          <button
+            type="button"
+            title="Replay Cover Envelope"
+            onClick={() => {
+              setEnvelopeOpen(false);
+              setActiveTab('invite');
+              setLotusResetTick((t) => t + 1);
+            }}
+            className="absolute right-3 bottom-3 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white shadow-md backdrop-blur-md transition hover:bg-black/75"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+        ) : (
         <div className="z-30 flex items-center justify-between gap-2 border-t border-white/15 bg-[#1C1B22]/90 px-3.5 py-2.5 text-white backdrop-blur-md">
           <button
             type="button"
@@ -941,6 +955,7 @@ export function InteractivePhonePreview({
 
           <div className="w-7" />
         </div>
+        )}
       </div>
     </div>
   );

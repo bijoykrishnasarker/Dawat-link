@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { tokens } from '@dawatlink/design-tokens';
 import { AnimatedCardPreviewModal } from '../components/AnimatedCardPreviewModal';
 import { buildAnimatedPreviewUrl } from '../lib/animatedPreviewUrl';
@@ -16,7 +16,6 @@ import { Button } from '../shared/Button';
 import { Input } from '../shared/Input';
 import { Ornament } from '../shared/Ornament';
 import { Segmented } from '../shared/Segmented';
-import { TextLink } from '../shared/TextLink';
 import { cardNames } from './create/CardThumb';
 import { InvitationPreview } from './create/InvitationPreview';
 import { StepLayout } from './create/StepLayout';
@@ -28,11 +27,19 @@ interface Props extends StepProps {
   onPublish: (slug: string) => void;
 }
 
+type EditorTab = 'design' | 'edit';
+
 export function PreviewScreen(props: Props) {
   const { draft, update, locale } = props;
   const t = translate(CREATE_STRINGS, locale);
   const slug = publishSlug(draft);
   const [isAnimOpen, setIsAnimOpen] = useState(false);
+  const [editorTab, setEditorTab] = useState<EditorTab>('design');
+
+  const { width: winW, height: winH } = useWindowDimensions();
+  const isCompact = winW < 360;
+  const frameWidth = Math.min(Math.max(winW - 48, 250), 340);
+  const frameHeight = Math.min(Math.round(frameWidth * 1.48), Math.max(380, Math.round(winH * 0.54)));
 
   const names = cardNames(draft, draft.cardLang);
   const resolved = eventNames(draft);
@@ -79,7 +86,7 @@ export function PreviewScreen(props: Props) {
     ]
   );
 
-  // Debounce iframe src updates while typing so the inline editor stays responsive.
+  // Debounce iframe src updates while typing so the inline editor stays smooth.
   const [debouncedUrl, setDebouncedUrl] = useState(liveUrl);
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedUrl(liveUrl), 300);
@@ -113,14 +120,15 @@ export function PreviewScreen(props: Props) {
       stepCaption={t('previewStep')}
       backdrop={<Ornament name="previewRosette" width={340} height={340} style={styles.watermark} />}
       footer={
-        <>
+        <View style={styles.footerStack}>
           <Button label={t('publish')} onPress={() => props.onPublish(slug)} />
           <Button variant="secondary" label={t('editDetails')} onPress={props.onEditDetails} />
-        </>
+        </View>
       }
     >
+      {/* Top Heading & Language Toggle */}
       <View style={styles.headingRow}>
-        <AppText accessibilityRole="header" size={24} lineHeight={28} weight="700">{t('previewHeading')}</AppText>
+        <AppText accessibilityRole="header" size={22} lineHeight={26} weight="700">{t('previewHeading')}</AppText>
         <Segmented
           label={t('cardLanguage')}
           options={[{ key: 'bn', label: 'বাংলা' }, { key: 'en', label: 'English' }]}
@@ -129,98 +137,129 @@ export function PreviewScreen(props: Props) {
         />
       </View>
 
-      {/* Live Interactive Output: tap cover to watch the exact inside animation */}
-      <View style={styles.card}>
-        {Platform.OS === 'web' ? (
-          <View style={styles.liveFrame}>
-            {React.createElement('iframe', {
-              key: debouncedUrl,
-              src: debouncedUrl,
-              title: eventTitle,
-              style: { width: '100%', height: '100%', border: 'none', display: 'block' },
-              allow: 'autoplay; fullscreen',
-            })}
-          </View>
-        ) : (
-          <InvitationPreview draft={draft} side="inside" />
-        )}
-        <AppText size={12} color={tokens.colors.muted} style={styles.tapHint}>
-          {locale === 'bn'
-            ? '👆 কার্ডের কভারে ক্লিক করলে ভিতরের আসল অ্যানিমেশন দেখতে পাবেন'
-            : '👆 Tap the card cover above to preview the live inside animation'}
-        </AppText>
-      </View>
+      {/* Clean Responsive Live Card Stage */}
+      <View style={styles.stageCard}>
+        <View style={styles.stageHeader}>
+          <AppText size={12} weight="600" color={tokens.colors.muted}>
+            {locale === 'bn' ? '✨ কভারে ক্লিক করে ভিতরের ডিজাইন দেখুন' : '✨ Tap cover to open inside animation'}
+          </AppText>
+          <Pressable onPress={() => setIsAnimOpen(true)} style={styles.expandChip}>
+            <AppText size={11.5} weight="700" color={tokens.colors.brand}>
+              {locale === 'bn' ? 'ফুল-স্ক্রিন ↗' : 'Full screen ↗'}
+            </AppText>
+          </Pressable>
+        </View>
 
-      <View style={styles.animAction}>
-        <Button
-          variant="outline"
-          label={locale === 'bn' ? 'লাইভ অ্যানিমেশন ফুল-স্ক্রিন ✨' : 'Play Full-Screen Animation ✨'}
-          onPress={() => setIsAnimOpen(true)}
-        />
-      </View>
-
-      {/* 12 Animated Designs Switcher */}
-      <View style={styles.section}>
-        <AppText size={15} weight="700">
-          {locale === 'bn' ? 'কার্ডের ডিজাইন বদলান (১২টি অ্যানিমেশন)' : 'Switch Card Design (12 Animated)'}
-        </AppText>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tplStrip}>
-          {GUEST_TEMPLATES.map((tpl) => {
-            const animKey = TEMPLATE_ANIMATIONS[tpl.id];
-            const isSelected = draft.animStyle === animKey;
-            const cover = animKey ? ANIMATION_COVERS[animKey] : undefined;
-            return (
-              <Pressable
-                key={tpl.id}
-                onPress={() => pickTemplate(tpl)}
-                style={[styles.tplItem, isSelected && styles.tplItemActive]}
-              >
-                {cover ? (
-                  <Image source={cover} style={styles.tplThumb} resizeMode="cover" />
-                ) : (
-                  <View style={[styles.tplThumb, styles.tplFallback]} />
-                )}
-                <AppText size={11} weight={isSelected ? '700' : '500'} numberOfLines={1} style={styles.tplLabel}>
-                  {tpl.title}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </View>
-
-      {/* Inline Live Card Text Editor */}
-      <View style={styles.section}>
-        <AppText size={15} weight="700">
-          {locale === 'bn' ? 'কার্ডের লেখা লাইভ এডিট করুন' : 'Edit Card Details Live'}
-        </AppText>
-        <View style={styles.fields}>
-          <Input
-            label={locale === 'bn' ? 'শুভেচ্ছা / ধর্মীয় হেডার' : 'Greeting / Header'}
-            value={draft.religiousHeader}
-            onChangeText={(religiousHeader) => update({ religiousHeader })}
-            placeholder={locale === 'bn' ? 'বিসমিল্লাহির রাহমানির রাহীম / শুভ বিবাহ' : 'Bismillah / Shubho Bibaho'}
-          />
-          {isCoupleEvent(draft) ? (
-            <View style={styles.row}>
-              <Input label={t('brideName')} containerStyle={styles.half} {...textField('brideName')} />
-              <Input label={t('groomName')} containerStyle={styles.half} {...textField('groomName')} />
+        <View style={styles.stageBody}>
+          {Platform.OS === 'web' ? (
+            <View style={[styles.liveFrame, { width: frameWidth, height: frameHeight }]}>
+              {React.createElement('iframe', {
+                key: debouncedUrl,
+                src: debouncedUrl,
+                title: eventTitle,
+                style: { width: '100%', height: '100%', border: 'none', display: 'block' },
+                allow: 'autoplay; fullscreen',
+              })}
             </View>
           ) : (
-            <Input label={t('honoree')} {...textField('honoree')} />
+            <InvitationPreview draft={draft} side="inside" />
           )}
-          <Input label={t('familyLine')} {...textField('parents')} />
-          <View style={styles.row}>
-            <Input label={t('date')} icon="calendar" value={draft.dateStr} onChangeText={(dateStr) => update({ dateStr })} containerStyle={styles.date} />
-            <Input label={t('time')} icon="clock" value={draft.timeStr} onChangeText={(timeStr) => update({ timeStr })} containerStyle={styles.time} />
-          </View>
-          <Input label={t('venue')} value={draft.venueStr} onChangeText={(venueStr) => update({ venueStr })} />
-          <Input label={t('area')} icon="pin" value={draft.landmarkStr} onChangeText={(landmarkStr) => update({ landmarkStr })} />
         </View>
       </View>
 
-      <View style={styles.center}>
-        <TextLink label={t('changeCard')} icon={<Ornament name="changeCard" width={18} height={18} />} onPress={props.onChangeCard} />
+      {/* Organized Tabbed Editor Panel (Design vs Details) */}
+      <View style={styles.editorCard}>
+        <View style={styles.tabBar}>
+          <Pressable
+            onPress={() => setEditorTab('design')}
+            style={[styles.tabPill, editorTab === 'design' && styles.tabPillActive]}
+          >
+            <AppText
+              size={13}
+              weight="700"
+              color={editorTab === 'design' ? tokens.colors.brand : tokens.colors.muted}
+            >
+              {locale === 'bn' ? 'ডিজাইন বদলান (১২)' : 'Designs (12)'}
+            </AppText>
+          </Pressable>
+          <Pressable
+            onPress={() => setEditorTab('edit')}
+            style={[styles.tabPill, editorTab === 'edit' && styles.tabPillActive]}
+          >
+            <AppText
+              size={13}
+              weight="700"
+              color={editorTab === 'edit' ? tokens.colors.brand : tokens.colors.muted}
+            >
+              {locale === 'bn' ? 'তথ্য এডিট করুন' : 'Edit Details'}
+            </AppText>
+          </Pressable>
+        </View>
+
+        {editorTab === 'design' ? (
+          <View style={styles.panelBody}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tplStrip}>
+              {GUEST_TEMPLATES.map((tpl) => {
+                const animKey = TEMPLATE_ANIMATIONS[tpl.id];
+                const isSelected = draft.animStyle === animKey;
+                const cover = animKey ? ANIMATION_COVERS[animKey] : undefined;
+                return (
+                  <Pressable
+                    key={tpl.id}
+                    onPress={() => pickTemplate(tpl)}
+                    style={[styles.tplItem, isSelected && styles.tplItemActive]}
+                  >
+                    <View style={styles.tplThumbWrap}>
+                      {cover ? (
+                        <Image source={cover} style={styles.tplThumb} resizeMode="cover" />
+                      ) : (
+                        <View style={[styles.tplThumb, styles.tplFallback]} />
+                      )}
+                      {isSelected && (
+                        <View style={styles.selectedBadge}>
+                          <AppText size={10} weight="700" color={tokens.colors.surface}>✓</AppText>
+                        </View>
+                      )}
+                    </View>
+                    <AppText
+                      size={11}
+                      weight={isSelected ? '700' : '500'}
+                      color={isSelected ? tokens.colors.brand : tokens.colors.ink}
+                      numberOfLines={1}
+                      style={styles.tplLabel}
+                    >
+                      {tpl.title}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        ) : (
+          <View style={[styles.panelBody, styles.fields]}>
+            <Input
+              label={locale === 'bn' ? 'শুভেচ্ছা / ধর্মীয় হেডার' : 'Greeting / Header'}
+              value={draft.religiousHeader}
+              onChangeText={(religiousHeader) => update({ religiousHeader })}
+              placeholder={locale === 'bn' ? 'বিসমিল্লাহির রাহমানির রাহীম / শুভ বিবাহ' : 'Bismillah / Shubho Bibaho'}
+            />
+            {isCoupleEvent(draft) ? (
+              <View style={isCompact ? styles.fields : styles.row}>
+                <Input label={t('brideName')} containerStyle={isCompact ? undefined : styles.half} {...textField('brideName')} />
+                <Input label={t('groomName')} containerStyle={isCompact ? undefined : styles.half} {...textField('groomName')} />
+              </View>
+            ) : (
+              <Input label={t('honoree')} {...textField('honoree')} />
+            )}
+            <Input label={t('familyLine')} {...textField('parents')} />
+            <View style={isCompact ? styles.fields : styles.row}>
+              <Input label={t('date')} icon="calendar" value={draft.dateStr} onChangeText={(dateStr) => update({ dateStr })} containerStyle={isCompact ? undefined : styles.date} />
+              <Input label={t('time')} icon="clock" value={draft.timeStr} onChangeText={(timeStr) => update({ timeStr })} containerStyle={isCompact ? undefined : styles.time} />
+            </View>
+            <Input label={t('venue')} value={draft.venueStr} onChangeText={(venueStr) => update({ venueStr })} />
+            <Input label={t('area')} icon="pin" value={draft.landmarkStr} onChangeText={(landmarkStr) => update({ landmarkStr })} />
+          </View>
+        )}
       </View>
 
       <AnimatedCardPreviewModal
@@ -244,45 +283,113 @@ export function PreviewScreen(props: Props) {
 }
 
 const styles = StyleSheet.create({
-  watermark: { position: 'absolute', top: 222, left: 25, opacity: 0.11 },
-  headingRow: { marginTop: 18, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  card: { marginTop: 16, alignItems: 'center', gap: 8 },
+  watermark: { position: 'absolute', top: 222, left: 25, opacity: 0.08 },
+  footerStack: { gap: 10 },
+  headingRow: {
+    marginTop: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  stageCard: {
+    marginTop: 14,
+    backgroundColor: tokens.colors.surface,
+    borderRadius: tokens.radii.card,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+    padding: 12,
+    gap: 10,
+  },
+  stageHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  expandChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: tokens.radii.pill,
+    backgroundColor: tokens.colors.surfaceTint,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+  },
+  stageBody: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   liveFrame: {
-    width: '100%',
-    maxWidth: 340,
-    height: 520,
-    borderRadius: 20,
+    borderRadius: 16,
     overflow: 'hidden',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: tokens.colors.border,
     backgroundColor: tokens.colors.ink,
     ...tokens.shadows.invitation,
   },
-  tapHint: { textAlign: 'center' },
-  animAction: { marginTop: 12 },
-  section: { marginTop: 20, gap: 10 },
-  tplStrip: { gap: 10, paddingVertical: 4 },
+  editorCard: {
+    marginTop: 14,
+    marginBottom: 8,
+    backgroundColor: tokens.colors.surface,
+    borderRadius: tokens.radii.card,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+    overflow: 'hidden',
+  },
+  tabBar: {
+    flexDirection: 'row',
+    backgroundColor: tokens.colors.surfaceMuted,
+    padding: 4,
+    gap: 4,
+  },
+  tabPill: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabPillActive: {
+    backgroundColor: tokens.colors.surface,
+    ...tokens.shadows.card,
+  },
+  panelBody: {
+    padding: 12,
+  },
+  tplStrip: { gap: 10, paddingVertical: 2 },
   tplItem: {
-    width: 82,
+    width: 86,
     borderRadius: 12,
     padding: 4,
     borderWidth: 1.5,
     borderColor: tokens.colors.border,
     backgroundColor: tokens.colors.surface,
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
   },
   tplItemActive: {
     borderColor: tokens.colors.brand,
     backgroundColor: tokens.colors.surfaceTint,
   },
-  tplThumb: { width: 72, height: 96, borderRadius: 8 },
+  tplThumbWrap: { position: 'relative', width: 76, height: 102 },
+  tplThumb: { width: 76, height: 102, borderRadius: 8 },
   tplFallback: { backgroundColor: tokens.colors.surfaceMuted },
+  selectedBadge: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: tokens.colors.brand,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   tplLabel: { width: '100%', textAlign: 'center' },
   fields: { gap: 12 },
   row: { flexDirection: 'row', gap: 10 },
   half: { flex: 1 },
   date: { flex: 3 },
   time: { flex: 2 },
-  center: { alignItems: 'center', marginTop: 14, marginBottom: 6 },
 });

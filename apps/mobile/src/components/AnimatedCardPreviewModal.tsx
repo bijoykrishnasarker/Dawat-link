@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { buildAnimatedPreviewUrl } from '../lib/animatedPreviewUrl';
@@ -275,6 +276,9 @@ export function AnimatedCardPreviewModal({
   onClose,
 }: Props) {
   const [opened, setOpened] = useState(false);
+  const { width: winW, height: winH } = useWindowDimensions();
+  const modalWidth = Math.min(Math.max(winW - 24, 280), 400);
+  const modalHeight = Math.min(Math.max(winH - 48, 460), 700);
 
   const sealScale = useRef(new Animated.Value(1)).current;
   const cloudDrift = useRef(new Animated.Value(0)).current;
@@ -368,7 +372,7 @@ export function AnimatedCardPreviewModal({
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <View style={styles.phoneFrame}>
+        <View style={[styles.phoneFrame, { width: modalWidth, height: modalHeight }]}>
           {/* Top Bar */}
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle} numberOfLines={1}>Live Animation Preview · {theme.label}</Text>
@@ -738,20 +742,17 @@ export function AnimatedCardPreviewModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.72)',
+    backgroundColor: 'rgba(15, 23, 42, 0.76)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    padding: 12,
   },
   phoneFrame: {
-    width: '100%',
-    maxWidth: 390,
-    height: Platform.OS === 'web' ? 640 : 580,
-    borderRadius: 24,
+    borderRadius: 22,
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#E2DFD7',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.22)',
   },
   webIframeWrap: {
     flex: 1,
