@@ -37,3 +37,12 @@ test('AnimatedCardPreviewModal fits cover image inside frame without bare absolu
   assert.match(src, /fullStageImage/);
   assert.match(src, /resizeMode="contain"/);
 });
+
+test('CreateEventWizard wires onSelectGuestTemplate and CardThumb resolves animated template titles', () => {
+  const wizardSrc = readFileSync(mobile('src/screens/CreateEventWizard.tsx'), 'utf8');
+  assert.match(wizardSrc, /onSelectGuestTemplate=/);
+  const thumbSrc = readFileSync(mobile('src/screens/create/CardThumb.tsx'), 'utf8');
+  assert.match(thumbSrc, /GUEST_TEMPLATES/);
+  const appSrc = readFileSync(mobile('App.tsx'), 'utf8');
+  assert.match(appSrc, /onSignedIn=\{\(user\)\s*=>\s*\{[\s\S]*setStackScreen\('tabs'\)[\s\S]*setActiveTab\('home'\)/);
+});

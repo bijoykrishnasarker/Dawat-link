@@ -255,7 +255,11 @@ function HostApp() {
           <WelcomeSignInScreen
             locale={locale}
             onChangeLocale={setLocale}
-            onSignedIn={(user) => setAuthUser(user)}
+            onSignedIn={(user) => {
+              setAuthUser(user);
+              setStackScreen('tabs');
+              setActiveTab('home');
+            }}
           />
         ) : stackScreen === 'personalize' ? (
           <PersonalizeScreen

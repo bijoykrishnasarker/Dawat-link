@@ -4,7 +4,7 @@ import { DecorativeCardFrame } from '../../components/DecorativeCardFrame';
 import { combinedNames, isCoupleEvent, type EventDraft } from '../../lib/eventDraft';
 import { eventKind } from '../../lib/eventKinds';
 import { cardEvent } from '../../lib/eventSchedule';
-import { PRINTED_CARDS } from '../../lib/templateCatalog';
+import { GUEST_TEMPLATES, PRINTED_CARDS } from '../../lib/templateCatalog';
 import { CardArt } from '../../shared/CardArt';
 
 /** The names on the card, bride first as drawn, with sample names until the host types them. */
@@ -17,6 +17,8 @@ export function cardNames(draft: EventDraft, lang: 'en' | 'bn'): string[] {
 }
 
 export function chosenCardTitle(draft: EventDraft, fallback: string): string {
+  const guest = GUEST_TEMPLATES.find((tpl) => tpl.templateId === draft.templateId || tpl.id === draft.templateId);
+  if (guest) return guest.title;
   return PRINTED_CARDS.find((card) => card.design === draft.design)?.title ?? fallback;
 }
 

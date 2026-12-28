@@ -4,7 +4,8 @@ import type { FrameVariant } from '../components/DecorativeCardFrame';
 import { createDraft, suggestSlug, type EventDraft } from '../lib/eventDraft';
 import type { EventId } from '../lib/eventKinds';
 import { withEvents } from '../lib/eventSchedule';
-import type { PrintedCard } from '../lib/templateCatalog';
+import { TEMPLATE_ANIMATIONS } from '../lib/eventCatalog';
+import type { GuestTemplate, PrintedCard } from '../lib/templateCatalog';
 import type { AppLocale } from '../lib/i18n';
 import { eventNames, publishEvent } from '../lib/publishEvent';
 import type { CardDesign } from '../shared/CardArt';
@@ -71,10 +72,22 @@ export function CreateEventWizard({ initialStep = 'details', initialVariant = 'e
     setStep('details');
   };
 
+  const chooseGuestTemplate = (tpl: GuestTemplate, events: EventId[]) => {
+    const isSame = events.length === 0 || (events.length === draft.events.length && events.every((id) => draft.events.includes(id)));
+    update({
+      variant: tpl.variant,
+      design: undefined,
+      templateId: tpl.templateId,
+      animStyle: TEMPLATE_ANIMATIONS[tpl.id] ?? draft.animStyle,
+      ...(isSame ? {} : withEvents(draft, events)),
+    });
+    setStep('details');
+  };
+
   return (
     <>
       {step === 'details' && <DetailsScreen {...shared} onBack={onCancel} onChangeCard={() => setStep('design')} onNext={() => setStep('venue')} />}
-      {step === 'design' && <TemplatesScreen locale={locale} initialEvents={draft.events} onSelectTemplate={chooseCard} />}
+      {step === 'design' && <TemplatesScreen locale={locale} initialEvents={draft.events} onSelectTemplate={chooseCard} onSelectGuestTemplate={chooseGuestTemplate} />}
       {step === 'venue' && <VenueScreen {...shared} onBack={() => setStep('details')} onNext={toPreview} />}
       {step === 'preview' && <PreviewScreen {...shared} onBack={() => setStep('venue')} onChangeCard={() => setStep('design')} onEditDetails={() => setStep('details')} onPublish={publish} />}
     </>
