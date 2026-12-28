@@ -481,6 +481,7 @@ function HostApp() {
                     }));
                     setStackScreen('share_sheet');
                   }}
+                  onSeeAll={() => setActiveTab('templates')}
                 />
               )}
               {activeTab === 'templates' && (

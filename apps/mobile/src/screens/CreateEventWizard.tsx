@@ -42,6 +42,7 @@ interface Props {
 
 export function CreateEventWizard({ initialStep = 'details', initialVariant = 'emerald', initialDesign, initialTemplateId, initialAnimStyle, initialEvents, locale = 'en', onStepChange, onCancel, onPublished }: Props) {
   const [step, setStep] = useState<WizardStep>(initialStep);
+  const [isMapOn, setIsMapOn] = useState(true);
   const [draft, setDraft] = useState<EventDraft>(() => ({
     ...createDraft(initialVariant, initialDesign, locale, initialEvents),
     ...(initialTemplateId ? { templateId: initialTemplateId } : {}),
@@ -88,7 +89,7 @@ export function CreateEventWizard({ initialStep = 'details', initialVariant = 'e
     <>
       {step === 'details' && <DetailsScreen {...shared} onBack={onCancel} onChangeCard={() => setStep('design')} onNext={() => setStep('venue')} />}
       {step === 'design' && <TemplatesScreen locale={locale} initialEvents={draft.events} onSelectTemplate={chooseCard} onSelectGuestTemplate={chooseGuestTemplate} />}
-      {step === 'venue' && <VenueScreen {...shared} onBack={() => setStep('details')} onNext={toPreview} />}
+      {step === 'venue' && <VenueScreen {...shared} mapButton={{ isOn: isMapOn, onChange: setIsMapOn }} onBack={() => setStep('details')} onNext={toPreview} />}
       {step === 'preview' && <PreviewScreen {...shared} onBack={() => setStep('venue')} onChangeCard={() => setStep('design')} onEditDetails={() => setStep('details')} onPublish={publish} />}
     </>
   );

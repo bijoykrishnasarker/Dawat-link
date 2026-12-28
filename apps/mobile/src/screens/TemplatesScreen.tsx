@@ -79,20 +79,20 @@ export function TemplatesScreen({
       </View>
       <View style={styles.header}>
         <AppText accessibilityRole="header" size={28} lineHeight={32} weight="700" color={tokens.colors.headerInk}>{t('heading')}</AppText>
-        <View style={styles.search}><SearchField label={t('search')} value={query} onChangeText={setQuery} /></View>
-      </View>
-
-      <View style={styles.filters}>
         {personalizeSummary && onEditPersonalize && (
-          <Pressable accessibilityRole="button" onPress={onEditPersonalize} style={styles.personalizeBar}>
-            <AppText size={13} weight="600" color={tokens.colors.brand} style={{ flex: 1 }}>
+          <Pressable accessibilityRole="button" onPress={onEditPersonalize} style={styles.personalizeInline}>
+            <AppText size={13} lineHeight={18} color={tokens.colors.headerAccent}>
               {personalizeSummary}
             </AppText>
-            <AppText size={13} weight="700" color={tokens.colors.brand}>
+            <AppText size={13} lineHeight={18} weight="700" color={tokens.colors.headerInk} style={styles.editLink}>
               {locale === 'bn' ? 'এডিট' : 'Edit'}
             </AppText>
           </Pressable>
         )}
+        <View style={styles.search}><SearchField label={t('search')} value={query} onChangeText={setQuery} /></View>
+      </View>
+
+      <View style={styles.filters}>
         <Dropdown label={t('event')} values={filter} options={options} allLabel={t('allEvents')} doneLabel={t('done')} onChange={setFilter} />
       </View>
 
@@ -194,20 +194,18 @@ export function TemplatesScreen({
 
 const styles = StyleSheet.create({
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 242 },
-  header: { paddingTop: 62 },
-  search: { marginTop: 16 },
-  filters: { marginTop: 40, gap: 10 },
-  personalizeBar: {
+  header: { paddingTop: 52 },
+  personalizeInline: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    backgroundColor: tokens.colors.surface,
+    gap: 6,
+    marginTop: 4,
   },
+  editLink: {
+    textDecorationLine: 'underline',
+  },
+  search: { marginTop: 12 },
+  filters: { marginTop: 34, gap: 10 },
   ai: { marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: tokens.radii.card, backgroundColor: tokens.colors.brandSoft },
   aiText: { flex: 1, gap: 2 },
   grid: { marginTop: 20, flexDirection: 'row', flexWrap: 'wrap', columnGap: COLUMN_GAP, rowGap: 20 },
