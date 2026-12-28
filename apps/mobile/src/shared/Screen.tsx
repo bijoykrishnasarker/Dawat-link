@@ -17,12 +17,8 @@ interface ScreenProps {
 
 export function Screen({ backdrop, top, footer, tabBar, contentStyle, children }: ScreenProps) {
   const bottom = useSafeAreaInsets().bottom;
-  return (
-    <KeyboardAvoidingView
-      style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 12}
-    >
+  const inner = (
+    <>
       {backdrop}
       {top}
       <ScrollView
@@ -34,6 +30,20 @@ export function Screen({ backdrop, top, footer, tabBar, contentStyle, children }
       </ScrollView>
       {footer && <View style={[styles.footer, { paddingBottom: Math.max(bottom + 12, FOOTER_BOTTOM) }]}>{footer}</View>}
       {tabBar}
+    </>
+  );
+
+  if (Platform.OS === 'web') {
+    return <View style={styles.screen}>{inner}</View>;
+  }
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 12}
+    >
+      {inner}
     </KeyboardAvoidingView>
   );
 }

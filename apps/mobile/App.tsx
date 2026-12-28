@@ -570,6 +570,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 430,
     alignSelf: 'center',
+    overflow: 'hidden',
   },
-  body: { flex: 1 },
+  body: { flex: 1, minHeight: 0, overflow: 'hidden' },
 });
