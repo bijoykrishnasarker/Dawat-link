@@ -46,3 +46,9 @@ test('CreateEventWizard wires onSelectGuestTemplate and CardThumb resolves anima
   const appSrc = readFileSync(mobile('App.tsx'), 'utf8');
   assert.match(appSrc, /onSignedIn=\{\(user\)\s*=>\s*\{[\s\S]*setStackScreen\('tabs'\)[\s\S]*setActiveTab\('home'\)/);
 });
+
+test('PreviewScreen launches AnimatedCardPreviewModal with user draft details (Spec 015)', () => {
+  const src = readFileSync(mobile('src/screens/PreviewScreen.tsx'), 'utf8');
+  assert.match(src, /AnimatedCardPreviewModal/);
+  assert.match(src, /draft\.animStyle/);
+});

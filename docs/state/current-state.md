@@ -9,3 +9,4 @@ Project status: in progress
 | 012 | Colour redesign | mahadiatwork | main | 07 | Released |
 | 013 | Android APK cards & PDF export | bijoykrishnasarker | main | 07 | Released |
 | 014 | 12 animated templates gallery | bijoykrishnasarker | main | 07 | Released |
+| 015 | Live animated preview in wizard | bijoykrishnasarker | main | 07 | Released |
