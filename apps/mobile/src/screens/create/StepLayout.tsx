@@ -10,6 +10,8 @@ interface StepLayoutProps {
   title: string;
   backLabel: string;
   onBack: () => void;
+  right?: React.ReactNode;
+  compactTop?: boolean;
   step?: number;
   stepCaption?: string;
   heading?: string;
@@ -24,7 +26,7 @@ export function StepLayout(props: StepLayoutProps) {
       backdrop={<><HeaderStrip />{props.backdrop}</>}
       top={
         <>
-          <TopBar title={props.title} backLabel={props.backLabel} onBack={props.onBack} />
+          <TopBar title={props.title} backLabel={props.backLabel} onBack={props.onBack} right={props.right} compact={props.compactTop} />
           {props.step ? <StepBar current={props.step} total={3} caption={props.stepCaption ?? ''} /> : null}
         </>
       }

@@ -38,8 +38,8 @@ export function PreviewScreen(props: Props) {
 
   const { width: winW, height: winH } = useWindowDimensions();
   const isCompact = winW < 360;
-  const frameWidth = Math.min(Math.max(winW - 48, 250), 340);
-  const frameHeight = Math.min(Math.round(frameWidth * 1.48), Math.max(380, Math.round(winH * 0.54)));
+  const frameWidth = Math.min(Math.max(winW - 44, 240), 330);
+  const frameHeight = Math.min(Math.round(frameWidth * 1.42), Math.max(360, Math.round(winH * 0.56)));
 
   const names = cardNames(draft, draft.cardLang);
   const resolved = eventNames(draft);
@@ -116,27 +116,29 @@ export function PreviewScreen(props: Props) {
       title={t('previewTitle')}
       backLabel={t('back')}
       onBack={props.onBack}
-      step={3}
-      stepCaption={t('previewStep')}
-      backdrop={<Ornament name="previewRosette" width={340} height={340} style={styles.watermark} />}
-      footer={
-        <View style={styles.footerStack}>
-          <Button label={t('publish')} onPress={() => props.onPublish(slug)} />
-          <Button variant="secondary" label={t('editDetails')} onPress={props.onEditDetails} />
-        </View>
-      }
-    >
-      {/* Top Heading & Language Toggle */}
-      <View style={styles.headingRow}>
-        <AppText accessibilityRole="header" size={22} lineHeight={26} weight="700">{t('previewHeading')}</AppText>
+      compactTop
+      right={
         <Segmented
           label={t('cardLanguage')}
-          options={[{ key: 'bn', label: 'বাংলা' }, { key: 'en', label: 'English' }]}
+          options={[{ key: 'bn', label: 'বাংলা' }, { key: 'en', label: 'EN' }]}
           value={draft.cardLang}
           onChange={(cardLang) => update({ cardLang })}
         />
-      </View>
-
+      }
+      step={3}
+      stepCaption={t('previewStep')}
+      backdrop={<Ornament name="previewRosette" width={300} height={300} style={styles.watermark} />}
+      footer={
+        <View style={styles.footerRow}>
+          <View style={styles.footerSecondary}>
+            <Button variant="secondary" label={t('editDetails')} onPress={props.onEditDetails} />
+          </View>
+          <View style={styles.footerPrimary}>
+            <Button label={t('publish')} onPress={() => props.onPublish(slug)} />
+          </View>
+        </View>
+      }
+    >
       {/* Clean Responsive Live Card Stage */}
       <View style={styles.stageCard}>
         <View style={styles.stageHeader}>
@@ -283,24 +285,18 @@ export function PreviewScreen(props: Props) {
 }
 
 const styles = StyleSheet.create({
-  watermark: { position: 'absolute', top: 222, left: 25, opacity: 0.08 },
-  footerStack: { gap: 10 },
-  headingRow: {
-    marginTop: 14,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
+  watermark: { position: 'absolute', top: 180, left: 25, opacity: 0.08 },
+  footerRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  footerSecondary: { flex: 1 },
+  footerPrimary: { flex: 1.4 },
   stageCard: {
-    marginTop: 14,
+    marginTop: 8,
     backgroundColor: tokens.colors.surface,
     borderRadius: tokens.radii.card,
     borderWidth: 1,
     borderColor: tokens.colors.border,
-    padding: 12,
-    gap: 10,
+    padding: 10,
+    gap: 8,
   },
   stageHeader: {
     flexDirection: 'row',
