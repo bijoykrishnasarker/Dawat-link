@@ -100,18 +100,11 @@ export default function App() {
 
 function HostApp() {
   const [saved] = useState<Partial<PersistedSessionState>>(() => loadPersistedSession());
-  const [authUser, setAuthUser] = useState<{ email: string; fullName: string } | null>(
-    saved.authUser ?? null
-  );
+  // Always start on the Welcome / Sign-In screen first, then land on Home after sign-in.
+  const [authUser, setAuthUser] = useState<{ email: string; fullName: string } | null>(null);
   const [locale, setLocale] = useState<AppLocale>(saved.locale ?? 'en');
-  const [activeTab, setActiveTab] = useState<TabKey>(saved.activeTab ?? 'home');
-  // Always open on the main tab shell (with bottom TabBar) after a reload instead of trapping inside a wizard sub-step.
-  const [stackScreen, setStackScreen] = useState<StackScreen>(
-    saved.stackScreen && saved.stackScreen !== 'create_wizard' && STACK_SCREENS.includes(saved.stackScreen)
-      ? saved.stackScreen
-      : 'tabs'
-  );
-  // Sessions saved before the redesign stored a step number.
+  const [activeTab, setActiveTab] = useState<TabKey>('home');
+  const [stackScreen, setStackScreen] = useState<StackScreen>('tabs');
   const [wizardStartStep, setWizardStartStep] = useState<WizardStep>('details');
   const [tradition, setTradition] = useState<Tradition>('universal');
   const [selectedCardDesignId, setSelectedCardDesignId] = useState<string>('mughal-bagh');
@@ -153,15 +146,7 @@ function HostApp() {
       if (!active) return;
       hasHydratedSession.current = true;
       if (!stored) return;
-      if (stored.authUser !== undefined) setAuthUser(stored.authUser);
       if (stored.locale) setLocale(stored.locale);
-      if (stored.activeTab) setActiveTab(stored.activeTab);
-      if (stored.stackScreen && STACK_SCREENS.includes(stored.stackScreen)) {
-        setStackScreen(stored.stackScreen);
-      }
-      if (typeof stored.wizardStartStep === 'string') {
-        setWizardStartStep(stored.wizardStartStep);
-      }
       if (stored.selectedDesign) setSelectedDesign(stored.selectedDesign);
       if (stored.selectedEvents) setSelectedEvents(stored.selectedEvents);
       if (stored.selectedVariant) setSelectedVariant(stored.selectedVariant);
