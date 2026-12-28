@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AnimatedCardPreviewModal, type AnimationStyleKey } from '../components/AnimatedCardPreviewModal';
 // import { cardContent, SAMPLE_DETAILS } from '../cards/card-content';
 // import { CardPreview } from '../cards/CardPreview';
@@ -15,7 +15,7 @@ import { EVENTS, type EventId } from '../lib/eventKinds';
 import { GUEST_TEMPLATES, type GuestTemplate, type PrintedCard } from '../lib/templateCatalog';
 import { AppText } from '../shared/AppText';
 // import { CardArt } from '../shared/CardArt';
-import { Dropdown } from '../shared/Dropdown';
+import { Chip } from '../shared/Chip';
 import { MaroonHeader } from '../shared/MaroonHeader';
 import { Ornament } from '../shared/Ornament';
 import { Screen } from '../shared/Screen';
@@ -92,9 +92,33 @@ export function TemplatesScreen({
         <View style={styles.search}><SearchField label={t('search')} value={query} onChangeText={setQuery} /></View>
       </View>
 
-      <View style={styles.filters}>
-        <Dropdown label={t('event')} values={filter} options={options} allLabel={t('allEvents')} doneLabel={t('done')} onChange={setFilter} />
-      </View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.filters}
+        contentContainerStyle={styles.filterRow}
+      >
+        <Chip
+          label={t('allEvents')}
+          selected={filter.length === 0}
+          onPress={() => setFilter([])}
+        />
+        {options.map((opt) => {
+          const isSelected = filter.includes(opt.key);
+          return (
+            <Chip
+              key={opt.key}
+              label={opt.label}
+              selected={isSelected}
+              onPress={() =>
+                setFilter((prev) =>
+                  prev.includes(opt.key) ? prev.filter((id) => id !== opt.key) : [...prev, opt.key],
+                )
+              }
+            />
+          );
+        })}
+      </ScrollView>
 
       {onOpenAiStudio && (
         <Pressable accessibilityRole="button" onPress={onOpenAiStudio} style={styles.ai}>
@@ -205,7 +229,8 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
   search: { marginTop: 12 },
-  filters: { marginTop: 34, gap: 10 },
+  filters: { marginTop: 28, marginHorizontal: -20 },
+  filterRow: { paddingHorizontal: 20, gap: 8, alignItems: 'center' },
   ai: { marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: tokens.radii.card, backgroundColor: tokens.colors.brandSoft },
   aiText: { flex: 1, gap: 2 },
   grid: { marginTop: 20, flexDirection: 'row', flexWrap: 'wrap', columnGap: COLUMN_GAP, rowGap: 20 },
