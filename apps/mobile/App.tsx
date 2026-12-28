@@ -12,7 +12,9 @@ import { CardEditorScreen } from './src/screens/CardEditorScreen';
 import { cardContent, SAMPLE_DETAILS, weddingLink } from './src/cards/card-content';
 import { savePrintCards } from './src/cards/save-cards';
 import type { Tradition } from './src/cards/wording';
-import { PRINTED_CARDS, type PrintedCard } from './src/lib/templateCatalog';
+import { PRINTED_CARDS, type GuestTemplate, type PrintedCard } from './src/lib/templateCatalog';
+import { TEMPLATE_ANIMATIONS } from './src/lib/eventCatalog';
+import type { AnimationStyleKey } from './src/components/AnimatedCardPreviewModal';
 import type { EventId } from './src/lib/eventKinds';
 import { DashboardScreen } from './src/screens/DashboardScreen';
 import { PlansScreen } from './src/screens/PlansScreen';
@@ -120,6 +122,8 @@ function HostApp() {
     events: ['holud', 'nikah', 'walima'],
   });
   const [selectedDesign, setSelectedDesign] = useState<CardDesign | undefined>(saved.selectedDesign);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | undefined>(undefined);
+  const [selectedAnimStyle, setSelectedAnimStyle] = useState<AnimationStyleKey | undefined>(undefined);
   const [selectedEvents, setSelectedEvents] = useState<EventId[] | undefined>(saved.selectedEvents);
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(
     saved.selectedVariant ?? 'emerald'
@@ -222,9 +226,21 @@ function HostApp() {
   }, [authUser, stackScreen, activeTab]);
 
   const startCard = (card: PrintedCard, events: EventId[]) => {
+    setSelectedTemplateId(undefined);
+    setSelectedAnimStyle(undefined);
     setSelectedVariant(card.variant);
     setSelectedDesign(card.design);
     setSelectedEvents(events.length > 0 ? events : [card.events[0]!]);
+    setWizardStartStep('details');
+    setStackScreen('create_wizard');
+  };
+
+  const startGuestTemplate = (tpl: GuestTemplate, events: EventId[]) => {
+    setSelectedTemplateId(tpl.templateId);
+    setSelectedAnimStyle(TEMPLATE_ANIMATIONS[tpl.id]);
+    setSelectedVariant(tpl.variant);
+    setSelectedDesign(undefined);
+    setSelectedEvents(events.length > 0 ? events : ['biye']);
     setWizardStartStep('details');
     setStackScreen('create_wizard');
   };
@@ -265,6 +281,8 @@ function HostApp() {
             initialStep={wizardStartStep}
             initialVariant={selectedVariant}
             initialDesign={selectedDesign}
+            initialTemplateId={selectedTemplateId}
+            initialAnimStyle={selectedAnimStyle}
             initialEvents={selectedEvents}
             locale={locale}
             onStepChange={(s) => setWizardStartStep(s)}
@@ -473,6 +491,7 @@ function HostApp() {
                   onEditPersonalize={() => setStackScreen('personalize')}
                   onOpenAiStudio={() => setStackScreen('ai')}
                   onSelectTemplate={startCard}
+                  onSelectGuestTemplate={startGuestTemplate}
                   onOpenDesign={(designId) => {
                     setSelectedCardDesignId(designId);
                     setStackScreen('card_design');

@@ -238,6 +238,8 @@ interface Props {
   timeText: string;
   venueText: string;
   mapsUrl?: string;
+  useLabel?: string;
+  onUseTemplate?: () => void;
   onClose: () => void;
 }
 
@@ -257,6 +259,8 @@ export function AnimatedCardPreviewModal({
   timeText,
   venueText,
   mapsUrl,
+  useLabel = 'Use This Design →',
+  onUseTemplate,
   onClose,
 }: Props) {
   const [opened, setOpened] = useState(false);
@@ -668,6 +672,22 @@ export function AnimatedCardPreviewModal({
               </TouchableOpacity>
               </ScrollView>
             </View>
+          )}
+          {onUseTemplate && (
+            <TouchableOpacity
+              onPress={() => {
+                onClose();
+                onUseTemplate();
+              }}
+              style={{
+                backgroundColor: '#0F5C44',
+                paddingVertical: 13,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>{useLabel}</Text>
+            </TouchableOpacity>
           )}
         </View>
       </View>

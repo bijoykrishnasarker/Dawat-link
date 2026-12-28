@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import type { AnimationStyleKey } from '../components/AnimatedCardPreviewModal';
 import type { FrameVariant } from '../components/DecorativeCardFrame';
 import { createDraft, suggestSlug, type EventDraft } from '../lib/eventDraft';
 import type { EventId } from '../lib/eventKinds';
@@ -29,6 +30,8 @@ interface Props {
   initialStep?: WizardStep;
   initialVariant?: FrameVariant;
   initialDesign?: CardDesign;
+  initialTemplateId?: string;
+  initialAnimStyle?: AnimationStyleKey;
   initialEvents?: EventId[];
   locale?: AppLocale;
   onStepChange?: (step: WizardStep) => void;
@@ -36,9 +39,13 @@ interface Props {
   onPublished: (evt: PublishedEventDraft) => void;
 }
 
-export function CreateEventWizard({ initialStep = 'details', initialVariant = 'emerald', initialDesign, initialEvents, locale = 'en', onStepChange, onCancel, onPublished }: Props) {
+export function CreateEventWizard({ initialStep = 'details', initialVariant = 'emerald', initialDesign, initialTemplateId, initialAnimStyle, initialEvents, locale = 'en', onStepChange, onCancel, onPublished }: Props) {
   const [step, setStep] = useState<WizardStep>(initialStep);
-  const [draft, setDraft] = useState<EventDraft>(() => createDraft(initialVariant, initialDesign, locale, initialEvents));
+  const [draft, setDraft] = useState<EventDraft>(() => ({
+    ...createDraft(initialVariant, initialDesign, locale, initialEvents),
+    ...(initialTemplateId ? { templateId: initialTemplateId } : {}),
+    ...(initialAnimStyle ? { animStyle: initialAnimStyle } : {}),
+  }));
   useEffect(() => {
     onStepChange?.(step);
   }, [step, onStepChange]);
