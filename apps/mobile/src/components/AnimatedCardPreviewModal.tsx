@@ -680,7 +680,7 @@ export function AnimatedCardPreviewModal({
                 onUseTemplate();
               }}
               style={{
-                backgroundColor: '#0F5C44',
+                backgroundColor: '#8C2234',
                 paddingVertical: 13,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -719,7 +719,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#18221E',
+    backgroundColor: '#6D1D2C',
   },
   modalTitle: { color: '#FFFFFF', fontSize: 13, fontWeight: '700', flex: 1, marginRight: 8 },
   fullStageImage: {

@@ -118,12 +118,12 @@ export function TemplatesScreen({
                 key={tpl.id}
                 width={cardWidth}
                 title={tpl.title}
-                tierLabel={isFree ? t('free') : 'Premium'}
+                tierLabel={isFree ? t('free') : (locale === 'bn' ? 'প্রিমিয়াম' : 'Premium')}
                 tierTone={isFree ? 'success' : 'brand'}
                 tierIcon={isFree ? undefined : lock}
                 onPress={() => setPreviewTemplate(tpl)}
               >
-                <View style={[styles.art, { width: cardWidth, height: cardHeight }]}>
+                <View style={[styles.art, styles.thumb, { width: cardWidth, height: cardHeight }]}>
                   <Image source={cover} accessibilityLabel={tpl.title} style={styles.fill} resizeMode="cover" />
                 </View>
               </CardTile>
