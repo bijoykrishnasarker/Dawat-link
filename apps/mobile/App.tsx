@@ -66,6 +66,8 @@ interface PersistedSessionState {
   stackScreen: StackScreen;
   wizardStartStep: WizardStep;
   selectedDesign?: CardDesign;
+  selectedTemplateId?: string;
+  selectedAnimStyle?: AnimationStyleKey;
   selectedEvents?: EventId[];
   selectedVariant: FrameVariant;
   activeEvent: PublishedEventDraft;
@@ -100,12 +102,14 @@ export default function App() {
 
 function HostApp() {
   const [saved] = useState<Partial<PersistedSessionState>>(() => loadPersistedSession());
-  // Always start on the Welcome / Sign-In screen first, then land on Home after sign-in.
-  const [authUser, setAuthUser] = useState<{ email: string; fullName: string } | null>(null);
+  // Restore signed-in user & current page across reloads; first-time visitors start on Welcome / Sign-In.
+  const [authUser, setAuthUser] = useState<{ email: string; fullName: string } | null>(saved.authUser ?? null);
   const [locale, setLocale] = useState<AppLocale>(saved.locale ?? 'en');
-  const [activeTab, setActiveTab] = useState<TabKey>('home');
-  const [stackScreen, setStackScreen] = useState<StackScreen>('tabs');
-  const [wizardStartStep, setWizardStartStep] = useState<WizardStep>('details');
+  const [activeTab, setActiveTab] = useState<TabKey>(saved.activeTab ?? 'home');
+  const [stackScreen, setStackScreen] = useState<StackScreen>(
+    saved.stackScreen && STACK_SCREENS.includes(saved.stackScreen) ? saved.stackScreen : 'tabs'
+  );
+  const [wizardStartStep, setWizardStartStep] = useState<WizardStep>(saved.wizardStartStep ?? 'details');
   const [tradition, setTradition] = useState<Tradition>('universal');
   const [selectedCardDesignId, setSelectedCardDesignId] = useState<string>('mughal-bagh');
   const [aiCredits, setAiCredits] = useState<number>(18);
@@ -116,8 +120,8 @@ function HostApp() {
     events: ['holud', 'nikah', 'walima'],
   });
   const [selectedDesign, setSelectedDesign] = useState<CardDesign | undefined>(saved.selectedDesign);
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string | undefined>(undefined);
-  const [selectedAnimStyle, setSelectedAnimStyle] = useState<AnimationStyleKey | undefined>(undefined);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | undefined>(saved.selectedTemplateId);
+  const [selectedAnimStyle, setSelectedAnimStyle] = useState<AnimationStyleKey | undefined>(saved.selectedAnimStyle);
   const [selectedEvents, setSelectedEvents] = useState<EventId[] | undefined>(saved.selectedEvents);
   const [selectedVariant, setSelectedVariant] = useState<FrameVariant>(
     saved.selectedVariant ?? 'emerald'
@@ -146,8 +150,16 @@ function HostApp() {
       if (!active) return;
       hasHydratedSession.current = true;
       if (!stored) return;
+      if (stored.authUser) setAuthUser(stored.authUser);
       if (stored.locale) setLocale(stored.locale);
+      if (stored.activeTab) setActiveTab(stored.activeTab);
+      if (stored.stackScreen && STACK_SCREENS.includes(stored.stackScreen)) {
+        setStackScreen(stored.stackScreen);
+      }
+      if (stored.wizardStartStep) setWizardStartStep(stored.wizardStartStep);
       if (stored.selectedDesign) setSelectedDesign(stored.selectedDesign);
+      if (stored.selectedTemplateId) setSelectedTemplateId(stored.selectedTemplateId);
+      if (stored.selectedAnimStyle) setSelectedAnimStyle(stored.selectedAnimStyle);
       if (stored.selectedEvents) setSelectedEvents(stored.selectedEvents);
       if (stored.selectedVariant) setSelectedVariant(stored.selectedVariant);
       if (stored.activeEvent) setActiveEvent(stored.activeEvent);
@@ -167,6 +179,8 @@ function HostApp() {
       stackScreen,
       wizardStartStep,
       selectedDesign,
+      selectedTemplateId,
+      selectedAnimStyle,
       selectedEvents,
       selectedVariant,
       activeEvent,
@@ -180,6 +194,8 @@ function HostApp() {
     stackScreen,
     wizardStartStep,
     selectedDesign,
+    selectedTemplateId,
+    selectedAnimStyle,
     selectedEvents,
     selectedVariant,
     activeEvent,

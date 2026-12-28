@@ -11,3 +11,4 @@ Project status: in progress
 | 014 | 12 animated templates gallery | bijoykrishnasarker | main | 07 | Released |
 | 015 | Live animated preview in wizard | bijoykrishnasarker | main | 07 | Released |
 | 016 | Live card editor before share | bijoykrishnasarker | main | 07 | Released |
+| 017 | Preserve current page on reload | bijoykrishnasarker | main | 07 | Released |

@@ -100,3 +100,13 @@ test('PreviewScreen includes 12-template live switcher, inline text editor, and 
   assert.match(src, /religiousHeader/);
   assert.match(src, /venueStr/);
 });
+
+test('App preserves signed-in page, wizard step, and selected animated template on reload (Spec 017)', () => {
+  const appSrc = readFileSync(mobile('App.tsx'), 'utf8');
+  assert.match(appSrc, /useState<\{ email: string; fullName: string \} \| null>\(saved\.authUser \?\? null\)/);
+  assert.match(appSrc, /useState<TabKey>\(saved\.activeTab \?\? 'home'\)/);
+  assert.match(appSrc, /saved\.stackScreen && STACK_SCREENS\.includes\(saved\.stackScreen\)/);
+  assert.match(appSrc, /useState<WizardStep>\(saved\.wizardStartStep \?\? 'details'\)/);
+  assert.match(appSrc, /saved\.selectedTemplateId/);
+  assert.match(appSrc, /saved\.selectedAnimStyle/);
+});
