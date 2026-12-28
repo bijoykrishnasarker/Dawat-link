@@ -53,6 +53,8 @@ interface Props {
   resetKey?: string;
   /** Optional initial language ('en' | 'bn') */
   initialLocale?: 'en' | 'bn';
+  /** If true, renders full-bleed inside an iframe without the outer iPhone bezel */
+  embedded?: boolean;
 }
 
 function getMonogram(groom: string, bride: string): string {
@@ -69,6 +71,7 @@ export function InteractivePhonePreview({
   isHostPreview = false,
   resetKey,
   initialLocale = 'en',
+  embedded = false,
 }: Props) {
   const template = templateProp ?? getTemplateById(event.templateId);
   const primary = event.primaryColor || template.primaryColor;
@@ -212,13 +215,24 @@ export function InteractivePhonePreview({
 
   return (
     <div
-      className={`mx-auto flex flex-col items-center ${
-        standalone ? 'w-full max-w-[430px]' : 'w-[356px] sm:w-[376px]'
-      }`}
+      className={
+        embedded
+          ? 'flex h-screen w-full flex-col overflow-hidden'
+          : `mx-auto flex flex-col items-center ${
+              standalone ? 'w-full max-w-[430px]' : 'w-[356px] sm:w-[376px]'
+            }`
+      }
     >
-      {/* Realistic Vertical iPhone Frame */}
-      <div className="relative flex h-[740px] w-full flex-col overflow-hidden rounded-[50px] border-[10px] border-[#1A1A1F] bg-[#1A1A1F] shadow-[0_28px_70px_rgba(15,23,42,0.34)] ring-1 ring-white/15">
+      {/* Realistic Vertical iPhone Frame (or full-bleed embedded stage) */}
+      <div
+        className={
+          embedded
+            ? 'relative flex h-full w-full flex-col overflow-hidden bg-[#1A1A1F]'
+            : 'relative flex h-[740px] w-full flex-col overflow-hidden rounded-[50px] border-[10px] border-[#1A1A1F] bg-[#1A1A1F] shadow-[0_28px_70px_rgba(15,23,42,0.34)] ring-1 ring-white/15'
+        }
+      >
         {/* Top iOS Status Bar + Dynamic Island */}
+        {!embedded && (
         <div className="pointer-events-none absolute top-0 right-0 left-0 z-30 flex items-center justify-between px-6 pt-2.5 pb-1 text-[11px] font-semibold text-[#1E1B2E]">
           <span>10:17</span>
           <div className="h-[24px] w-[96px] rounded-full bg-[#09090B] shadow-inner" />
@@ -229,6 +243,7 @@ export function InteractivePhonePreview({
             </span>
           </div>
         </div>
+        )}
 
         {/* Floating Top-Right Language Pill (EN / বাংলা) */}
         {envelopeOpen && (

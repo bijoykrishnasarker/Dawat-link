@@ -1,0 +1,56 @@
+import type { AnimationStyleKey } from '../components/AnimatedCardPreviewModal';
+
+const ANIM_STYLE_TO_STUDIO_TPL: Record<AnimationStyleKey, string> = {
+  sacred_hands_temple: 'sacred-hands-temple',
+  royal_crimson_palace: 'royal-crimson-palace',
+  crimson_tulip_olive: 'crimson-tulip-olive',
+  crimson_satin_curtain: 'crimson-satin-curtain',
+  paper_cut_gazebo: 'paper-cut-gazebo',
+  bangla_illustrated: 'bangla-illustrated',
+  rose_gold: 'rose-gold-mughal',
+  ever_after: 'ever-after-burgundy',
+  pearl_arch: 'pearl-arch-linen',
+  botanical_curtain: 'botanical-curtain-olive',
+  royal_lotus: 'royal-lotus-nikkah',
+  dreamy_lavender: 'lavender-cloud',
+  royal_emerald: 'royal-lotus-nikkah',
+  marigold_holud: 'royal-lotus-nikkah',
+  midnight_shimmer: 'lavender-cloud',
+};
+
+export interface AnimatedPreviewUrlParams {
+  animStyle: AnimationStyleKey;
+  groomName?: string;
+  brideName?: string;
+  eventTitle?: string;
+  headerText?: string;
+  parentsText?: string;
+  dateText?: string;
+  timeText?: string;
+  venueText?: string;
+  areaText?: string;
+  mapsUrl?: string;
+  lang?: 'bn' | 'en';
+}
+
+export function studioTemplateIdFor(animStyle: AnimationStyleKey): string {
+  return ANIM_STYLE_TO_STUDIO_TPL[animStyle] ?? 'royal-lotus-nikkah';
+}
+
+export function buildAnimatedPreviewUrl(origin: string, params: AnimatedPreviewUrlParams): string {
+  const base = origin.replace(/\/+$/, '');
+  const query = new URLSearchParams();
+  query.set('tpl', studioTemplateIdFor(params.animStyle));
+  if (params.groomName?.trim()) query.set('groom', params.groomName.trim());
+  if (params.brideName?.trim()) query.set('bride', params.brideName.trim());
+  if (params.eventTitle?.trim()) query.set('title', params.eventTitle.trim());
+  if (params.headerText?.trim()) query.set('header', params.headerText.trim());
+  if (params.parentsText?.trim()) query.set('parents', params.parentsText.trim());
+  if (params.dateText?.trim()) query.set('date', params.dateText.trim());
+  if (params.timeText?.trim()) query.set('time', params.timeText.trim());
+  if (params.venueText?.trim()) query.set('venue', params.venueText.trim());
+  if (params.areaText?.trim()) query.set('area', params.areaText.trim());
+  if (params.mapsUrl?.trim()) query.set('maps', params.mapsUrl.trim());
+  if (params.lang) query.set('lang', params.lang);
+  return `${base}/preview?${query.toString()}`;
+}

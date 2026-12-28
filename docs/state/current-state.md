@@ -10,3 +10,4 @@ Project status: in progress
 | 013 | Android APK cards & PDF export | bijoykrishnasarker | main | 07 | Released |
 | 014 | 12 animated templates gallery | bijoykrishnasarker | main | 07 | Released |
 | 015 | Live animated preview in wizard | bijoykrishnasarker | main | 07 | Released |
+| 016 | Live card editor before share | bijoykrishnasarker | main | 07 | Released |

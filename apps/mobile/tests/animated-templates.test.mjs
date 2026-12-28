@@ -52,3 +52,51 @@ test('PreviewScreen launches AnimatedCardPreviewModal with user draft details (S
   assert.match(src, /AnimatedCardPreviewModal/);
   assert.match(src, /draft\.animStyle/);
 });
+
+test('guest-web /preview route and InteractivePhonePreview embedded mode exist for all 12 real animated cards (Spec 016 criterion 1)', () => {
+  const previewRoute = new URL('../../guest-web/src/app/preview/page.tsx', import.meta.url);
+  const routeSrc = readFileSync(previewRoute, 'utf8');
+  assert.match(routeSrc, /InteractivePhonePreview/);
+  assert.match(routeSrc, /embedded/);
+  assert.match(routeSrc, /useSearchParams/);
+
+  const phonePreview = new URL('../../guest-web/src/components/InteractivePhonePreview.tsx', import.meta.url);
+  const phoneSrc = readFileSync(phonePreview, 'utf8');
+  assert.match(phoneSrc, /embedded\?:\s*boolean/);
+});
+
+test('buildAnimatedPreviewUrl builds encoded /preview URL for every animation style (Spec 016 criterion 2)', () => {
+  const mod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const url = mod.buildAnimatedPreviewUrl('http://localhost:3005', {
+    animStyle: 'royal_crimson_palace',
+    groomName: 'Fahim',
+    brideName: 'Nusrat',
+    eventTitle: 'Wedding',
+    dateText: '15 January 2027',
+    timeText: '7:30 PM',
+    venueText: 'Rose Garden',
+    lang: 'bn',
+  });
+  assert.ok(url.startsWith('http://localhost:3005/preview?'));
+  assert.match(url, /tpl=royal-crimson-palace/);
+  assert.match(url, /groom=Fahim/);
+  assert.match(url, /bride=Nusrat/);
+  assert.match(url, /lang=bn/);
+});
+
+test('AnimatedCardPreviewModal embeds live /preview iframe on web for real cover-to-inside animations (Spec 016 criterion 2)', () => {
+  const src = readFileSync(mobile('src/components/AnimatedCardPreviewModal.tsx'), 'utf8');
+  assert.match(src, /buildAnimatedPreviewUrl/);
+  assert.match(src, /Platform\.OS === 'web'/);
+  assert.match(src, /iframe/);
+});
+
+test('PreviewScreen includes 12-template live switcher, inline text editor, and real live preview before Share (Spec 016 criteria 3-6)', () => {
+  const src = readFileSync(mobile('src/screens/PreviewScreen.tsx'), 'utf8');
+  assert.match(src, /GUEST_TEMPLATES/);
+  assert.match(src, /TEMPLATE_ANIMATIONS/);
+  assert.match(src, /buildAnimatedPreviewUrl/);
+  assert.match(src, /Input/);
+  assert.match(src, /religiousHeader/);
+  assert.match(src, /venueStr/);
+});

@@ -1,14 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Image,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { buildAnimatedPreviewUrl } from '../lib/animatedPreviewUrl';
+import { WEB_SITE_ORIGIN } from '../lib/supabase';
 
 const DREAMY_ENVELOPE_IMG = require('../../assets/themes/dreamy-lavender/envelope-bg.jpg');
 const DREAMY_SKY_IMG = require('../../assets/themes/dreamy-lavender/sky-clouds-bg.jpg');
@@ -234,10 +237,14 @@ interface Props {
   groomName: string;
   brideName: string;
   eventTitle: string;
+  headerText?: string;
+  parentsText?: string;
   dateText: string;
   timeText: string;
   venueText: string;
+  areaText?: string;
   mapsUrl?: string;
+  lang?: 'bn' | 'en';
   useLabel?: string;
   onUseTemplate?: () => void;
   onClose: () => void;
@@ -255,10 +262,14 @@ export function AnimatedCardPreviewModal({
   groomName,
   brideName,
   eventTitle,
+  headerText,
+  parentsText,
   dateText,
   timeText,
   venueText,
+  areaText,
   mapsUrl,
+  lang,
   useLabel = 'Use This Design →',
   onUseTemplate,
   onClose,
@@ -330,6 +341,25 @@ export function AnimatedCardPreviewModal({
   const bDisplay = brideName.trim() || 'Bride Name';
   const initials = getInitials(gDisplay, bDisplay);
 
+  const webPreviewUrl = useMemo(
+    () =>
+      buildAnimatedPreviewUrl(WEB_SITE_ORIGIN, {
+        animStyle,
+        groomName: gDisplay,
+        brideName: bDisplay,
+        eventTitle,
+        headerText,
+        parentsText,
+        dateText,
+        timeText,
+        venueText,
+        areaText,
+        mapsUrl,
+        lang,
+      }),
+    [animStyle, gDisplay, bDisplay, eventTitle, headerText, parentsText, dateText, timeText, venueText, areaText, mapsUrl, lang]
+  );
+
   const particleTranslateY = particleY.interpolate({
     inputRange: [0, 1],
     outputRange: [-20, 280],
@@ -347,7 +377,17 @@ export function AnimatedCardPreviewModal({
             </TouchableOpacity>
           </View>
 
-          {!opened ? (
+          {Platform.OS === 'web' ? (
+            <View style={styles.webIframeWrap}>
+              {React.createElement('iframe', {
+                key: webPreviewUrl,
+                src: webPreviewUrl,
+                title: theme.label,
+                style: { width: '100%', height: '100%', border: 'none', display: 'block' },
+                allow: 'autoplay; fullscreen',
+              })}
+            </View>
+          ) : !opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
               {animStyle === 'dreamy_lavender' ||
@@ -706,12 +746,17 @@ const styles = StyleSheet.create({
   phoneFrame: {
     width: '100%',
     maxWidth: 390,
-    height: 580,
+    height: Platform.OS === 'web' ? 640 : 580,
     borderRadius: 24,
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
     borderWidth: 2,
     borderColor: '#E2DFD7',
+  },
+  webIframeWrap: {
+    flex: 1,
+    width: '100%',
+    backgroundColor: '#1A1A1F',
   },
   modalHeader: {
     flexDirection: 'row',
