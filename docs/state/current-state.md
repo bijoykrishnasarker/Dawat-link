@@ -13,3 +13,4 @@ Project status: in progress
 | 016 | Live card editor before share | bijoykrishnasarker | main | 07 | Released |
 | 017 | Preserve current page on reload | bijoykrishnasarker | main | 07 | Released |
 | 018 | Bilingual EN/BN switch inside card preview | bijoykrishnasarker | main | 01 | Waiting for G1 approval |
+| 019 | Jamdani Royal Scroll & Mughal Jali Archway templates | bijoykrishnasarker | main | 07 | Released |

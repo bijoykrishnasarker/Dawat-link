@@ -30,8 +30,12 @@ const CRIMSON_CURTAIN_COVER_IMG = require('../../assets/themes/crimson-satin-cur
 const CRIMSON_TULIP_COVER_IMG = require('../../assets/themes/crimson-tulip-olive/cover.png');
 const ROYAL_PALACE_COVER_IMG = require('../../assets/themes/royal-crimson-palace/cover.png');
 const SACRED_HANDS_COVER_IMG = require('../../assets/themes/sacred-hands-temple/cover.png');
+const JAMDANI_SCROLL_COVER_IMG = require('../../assets/themes/jamdani-royal-scroll/cover.jpg');
+const MUGHAL_JALI_COVER_IMG = require('../../assets/themes/mughal-jali-archway/cover.jpg');
 
 export type AnimationStyleKey =
+  | 'jamdani_royal_scroll'
+  | 'mughal_jali_archway'
   | 'sacred_hands_temple'
   | 'royal_crimson_palace'
   | 'crimson_tulip_olive'
@@ -62,6 +66,34 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'jamdani_royal_scroll',
+    label: 'Jamdani Royal Scroll ⚜️',
+    desc: '3D maroon velvet scroll, gold rollers, tassels & wax seal unroll',
+    envBg: '#3D0810',
+    flapBg: '#5B0F1A',
+    sealBg: '#D4AF37',
+    sealInk: '#3D0810',
+    skyTop: '#FAF3E0',
+    skyBottom: '#F2E5C6',
+    ink: '#5B0F1A',
+    accent: '#D4AF37',
+    particle: '✦',
+  },
+  {
+    id: 'mughal_jali_archway',
+    label: 'Mughal Jali Archway 🕌',
+    desc: 'Emerald Jali lattice doors, swaying lanterns & floral garlands',
+    envBg: '#06211A',
+    flapBg: '#0A3026',
+    sealBg: '#E6C587',
+    sealInk: '#06211A',
+    skyTop: '#0A3026',
+    skyBottom: '#06211A',
+    ink: '#FFE6A3',
+    accent: '#E6C587',
+    particle: '🌼',
+  },
   {
     id: 'sacred_hands_temple',
     label: 'Sacred Hands & Temple Parchment 🕉️',
@@ -394,7 +426,9 @@ export function AnimatedCardPreviewModal({
           ) : !opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'dreamy_lavender' ||
+              {animStyle === 'jamdani_royal_scroll' ||
+              animStyle === 'mughal_jali_archway' ||
+              animStyle === 'dreamy_lavender' ||
               animStyle === 'royal_lotus' ||
               animStyle === 'botanical_curtain' ||
               animStyle === 'pearl_arch' ||
@@ -408,7 +442,11 @@ export function AnimatedCardPreviewModal({
               animStyle === 'sacred_hands_temple' ? (
                 <Image
                   source={
-                    animStyle === 'sacred_hands_temple'
+                    animStyle === 'jamdani_royal_scroll'
+                      ? JAMDANI_SCROLL_COVER_IMG
+                      : animStyle === 'mughal_jali_archway'
+                      ? MUGHAL_JALI_COVER_IMG
+                      : animStyle === 'sacred_hands_temple'
                       ? SACRED_HANDS_COVER_IMG
                       : animStyle === 'royal_crimson_palace'
                       ? ROYAL_PALACE_COVER_IMG

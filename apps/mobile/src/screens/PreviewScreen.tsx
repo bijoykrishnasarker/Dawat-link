@@ -181,7 +181,7 @@ export function PreviewScreen(props: Props) {
               weight="700"
               color={editorTab === 'design' ? tokens.colors.brand : tokens.colors.muted}
             >
-              {locale === 'bn' ? 'ডিজাইন বদলান (১২)' : 'Designs (12)'}
+              {locale === 'bn' ? `ডিজাইন বদলান (${GUEST_TEMPLATES.length})` : `Designs (${GUEST_TEMPLATES.length})`}
             </AppText>
           </Pressable>
           <Pressable

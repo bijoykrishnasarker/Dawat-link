@@ -1,6 +1,8 @@
 import type { AnimationStyleKey } from '../components/AnimatedCardPreviewModal';
 
 const ANIM_STYLE_TO_STUDIO_TPL: Record<AnimationStyleKey, string> = {
+  jamdani_royal_scroll: 'jamdani-royal-scroll',
+  mughal_jali_archway: 'mughal-jali-archway',
   sacred_hands_temple: 'sacred-hands-temple',
   royal_crimson_palace: 'royal-crimson-palace',
   crimson_tulip_olive: 'crimson-tulip-olive',

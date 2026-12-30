@@ -1,6 +1,8 @@
 import type { ImageSourcePropType } from 'react-native';
 
 export const ANIMATION_COVERS: Record<string, ImageSourcePropType> = {
+  jamdani_royal_scroll: require('../../assets/themes/jamdani-royal-scroll/cover.jpg'),
+  mughal_jali_archway: require('../../assets/themes/mughal-jali-archway/cover.jpg'),
   sacred_hands_temple: require('../../assets/themes/sacred-hands-temple/cover.png'),
   royal_crimson_palace: require('../../assets/themes/royal-crimson-palace/cover.png'),
   crimson_tulip_olive: require('../../assets/themes/crimson-tulip-olive/cover.png'),

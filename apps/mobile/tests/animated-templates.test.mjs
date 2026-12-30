@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 12 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 14 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 12);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 14);
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
     assert.ok(animKey, `missing TEMPLATE_ANIMATIONS entry for ${tpl.id}`);
@@ -109,4 +109,21 @@ test('App preserves signed-in page, wizard step, and selected animated template 
   assert.match(appSrc, /useState<WizardStep>\(saved\.wizardStartStep \?\? 'details'\)/);
   assert.match(appSrc, /saved\.selectedTemplateId/);
   assert.match(appSrc, /saved\.selectedAnimStyle/);
+});
+
+test('Jamdani Royal Scroll and Mughal Jali Archway experiences and preview URLs are wired (Spec 019)', () => {
+  const jamdaniPath = new URL('../../guest-web/src/components/JamdaniRoyalScrollExperience.tsx', import.meta.url);
+  const mughalPath = new URL('../../guest-web/src/components/MughalJaliArchwayExperience.tsx', import.meta.url);
+  const jamdaniSrc = readFileSync(jamdaniPath, 'utf8');
+  const mughalSrc = readFileSync(mughalPath, 'utf8');
+  assert.match(jamdaniSrc, /JamdaniRoyalScrollExperience/);
+  assert.match(mughalSrc, /MughalJaliArchwayExperience/);
+
+  const phoneSrc = readFileSync(new URL('../../guest-web/src/components/InteractivePhonePreview.tsx', import.meta.url), 'utf8');
+  assert.match(phoneSrc, /jamdani-royal-scroll/);
+  assert.match(phoneSrc, /mughal-jali-archway/);
+
+  const mod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  assert.match(mod.buildAnimatedPreviewUrl('http://localhost:3005', { animStyle: 'jamdani_royal_scroll' }), /tpl=jamdani-royal-scroll/);
+  assert.match(mod.buildAnimatedPreviewUrl('http://localhost:3005', { animStyle: 'mughal_jali_archway' }), /tpl=mughal-jali-archway/);
 });
