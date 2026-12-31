@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { WebView } from 'react-native-webview';
 import { tokens } from '@dawatlink/design-tokens';
 import { AnimatedCardPreviewModal } from '../components/AnimatedCardPreviewModal';
@@ -69,6 +70,8 @@ export function PreviewScreen(props: Props) {
         venueText,
         areaText,
         mapsUrl: draft.mapsUrl.trim() || undefined,
+        groomPhotoUrl: draft.groomPhotoUrl || undefined,
+        bridePhotoUrl: draft.bridePhotoUrl || undefined,
         lang: draft.cardLang,
       }),
     [
@@ -83,6 +86,8 @@ export function PreviewScreen(props: Props) {
       venueText,
       areaText,
       draft.mapsUrl,
+      draft.groomPhotoUrl,
+      draft.bridePhotoUrl,
       draft.cardLang,
     ]
   );
@@ -108,10 +113,33 @@ export function PreviewScreen(props: Props) {
         venueText,
         areaText,
         mapsUrl: draft.mapsUrl.trim() || undefined,
+        groomPhotoUrl: draft.groomPhotoUrl || undefined,
+        bridePhotoUrl: draft.bridePhotoUrl || undefined,
         lang: draft.cardLang,
       }),
-    [draft.animStyle, groomName, brideName, eventTitle, draft.religiousHeader, parentsText, draft.dateStr, draft.timeStr, venueText, areaText, draft.mapsUrl, draft.cardLang]
+    [draft.animStyle, groomName, brideName, eventTitle, draft.religiousHeader, parentsText, draft.dateStr, draft.timeStr, venueText, areaText, draft.mapsUrl, draft.groomPhotoUrl, draft.bridePhotoUrl, draft.cardLang]
   );
+
+  const pickPhoto = async (who: 'groom' | 'bride') => {
+    try {
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.5,
+        base64: true,
+      });
+      if (res.canceled || !res.assets?.[0]) return;
+      const asset = res.assets[0];
+      const uri = asset.base64
+        ? `data:${asset.mimeType || 'image/jpeg'};base64,${asset.base64}`
+        : asset.uri;
+      if (who === 'groom') update({ groomPhotoUrl: uri });
+      else update({ bridePhotoUrl: uri });
+    } catch {
+      // ignore cancelled/denied picker
+    }
+  };
 
   const langSuffix = draft.cardLang === 'en' ? 'En' : 'Bn';
   const textField = (field: 'brideName' | 'groomName' | 'honoree' | 'parents') => {
@@ -268,6 +296,34 @@ export function PreviewScreen(props: Props) {
           </View>
         ) : (
           <View style={[styles.panelBody, styles.fields]}>
+            {/* Bride & Groom Photo Picker Row */}
+            <View style={styles.photoRow}>
+              <Pressable onPress={() => void pickPhoto('groom')} style={styles.photoBtn}>
+                {draft.groomPhotoUrl ? (
+                  <Image source={{ uri: draft.groomPhotoUrl }} style={styles.photoThumb} />
+                ) : (
+                  <View style={styles.photoPlaceholder}>
+                    <AppText size={16}>📷</AppText>
+                  </View>
+                )}
+                <AppText size={12} weight="600" color={tokens.colors.ink}>
+                  {locale === 'bn' ? 'বরের ছবি' : 'Groom Photo'}
+                </AppText>
+              </Pressable>
+              <Pressable onPress={() => void pickPhoto('bride')} style={styles.photoBtn}>
+                {draft.bridePhotoUrl ? (
+                  <Image source={{ uri: draft.bridePhotoUrl }} style={styles.photoThumb} />
+                ) : (
+                  <View style={styles.photoPlaceholder}>
+                    <AppText size={16}>📷</AppText>
+                  </View>
+                )}
+                <AppText size={12} weight="600" color={tokens.colors.ink}>
+                  {locale === 'bn' ? 'কনের ছবি' : 'Bride Photo'}
+                </AppText>
+              </Pressable>
+            </View>
+
             <Input
               label={locale === 'bn' ? 'শুভেচ্ছা / ধর্মীয় হেডার' : 'Greeting / Header'}
               value={draft.religiousHeader}
@@ -306,6 +362,8 @@ export function PreviewScreen(props: Props) {
         venueText={fullVenue}
         areaText={areaText}
         mapsUrl={draft.mapsUrl.trim() || undefined}
+        groomPhotoUrl={draft.groomPhotoUrl || undefined}
+        bridePhotoUrl={draft.bridePhotoUrl || undefined}
         lang={draft.cardLang}
         onClose={() => setIsAnimOpen(false)}
       />
@@ -413,6 +471,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tplLabel: { width: '100%', textAlign: 'center' },
+  photoRow: { flexDirection: 'row', gap: 10 },
+  photoBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+    backgroundColor: tokens.colors.surfaceMuted,
+  },
+  photoThumb: { width: 36, height: 36, borderRadius: 18 },
+  photoPlaceholder: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: tokens.colors.surface,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   fields: { gap: 12 },
   row: { flexDirection: 'row', gap: 10 },
   half: { flex: 1 },

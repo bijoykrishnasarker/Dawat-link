@@ -34,8 +34,10 @@ const ROYAL_PALACE_COVER_IMG = require('../../assets/themes/royal-crimson-palace
 const SACRED_HANDS_COVER_IMG = require('../../assets/themes/sacred-hands-temple/cover.png');
 const JAMDANI_SCROLL_COVER_IMG = require('../../assets/themes/jamdani-royal-scroll/cover.jpg');
 const MUGHAL_JALI_COVER_IMG = require('../../assets/themes/mughal-jali-archway/cover.jpg');
+const SHAHI_MAHAL_COVER_IMG = require('../../assets/themes/shahi-mahal-palace/hero-marble-mandap.jpg');
 
 export type AnimationStyleKey =
+  | 'shahi_mahal_palace'
   | 'jamdani_royal_scroll'
   | 'mughal_jali_archway'
   | 'sacred_hands_temple'
@@ -68,6 +70,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'shahi_mahal_palace',
+    label: 'Shahi Mahal Palace 🕌',
+    desc: 'Starry marble mandap, couple photos, celebrations & maps',
+    envBg: '#0B1D3A',
+    flapBg: '#14122B',
+    sealBg: '#8B1E24',
+    sealInk: '#FFFDF8',
+    skyTop: '#FAF3E3',
+    skyBottom: '#F5EAD3',
+    ink: '#3B261C',
+    accent: '#C5A467',
+    particle: '✦',
+  },
   {
     id: 'jamdani_royal_scroll',
     label: 'Jamdani Royal Scroll ⚜️',
@@ -279,6 +295,8 @@ interface Props {
   venueText: string;
   areaText?: string;
   mapsUrl?: string;
+  groomPhotoUrl?: string;
+  bridePhotoUrl?: string;
   lang?: 'bn' | 'en';
   useLabel?: string;
   onUseTemplate?: () => void;
@@ -304,6 +322,8 @@ export function AnimatedCardPreviewModal({
   venueText,
   areaText,
   mapsUrl,
+  groomPhotoUrl,
+  bridePhotoUrl,
   lang,
   useLabel = 'Use This Design →',
   onUseTemplate,
@@ -393,9 +413,11 @@ export function AnimatedCardPreviewModal({
         venueText,
         areaText,
         mapsUrl,
+        groomPhotoUrl,
+        bridePhotoUrl,
         lang,
       }),
-    [animStyle, gDisplay, bDisplay, eventTitle, headerText, parentsText, dateText, timeText, venueText, areaText, mapsUrl, lang]
+    [animStyle, gDisplay, bDisplay, eventTitle, headerText, parentsText, dateText, timeText, venueText, areaText, mapsUrl, groomPhotoUrl, bridePhotoUrl, lang]
   );
 
   const nativeCardHtml = useMemo(
@@ -412,9 +434,11 @@ export function AnimatedCardPreviewModal({
         venueText,
         areaText,
         mapsUrl,
+        groomPhotoUrl,
+        bridePhotoUrl,
         lang,
       }),
-    [animStyle, gDisplay, bDisplay, eventTitle, headerText, parentsText, dateText, timeText, venueText, areaText, mapsUrl, lang]
+    [animStyle, gDisplay, bDisplay, eventTitle, headerText, parentsText, dateText, timeText, venueText, areaText, mapsUrl, groomPhotoUrl, bridePhotoUrl, lang]
   );
 
   const particleTranslateY = particleY.interpolate({
@@ -458,7 +482,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'jamdani_royal_scroll' ||
+              {animStyle === 'shahi_mahal_palace' ||
+              animStyle === 'jamdani_royal_scroll' ||
               animStyle === 'mughal_jali_archway' ||
               animStyle === 'dreamy_lavender' ||
               animStyle === 'royal_lotus' ||
@@ -474,7 +499,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'sacred_hands_temple' ? (
                 <Image
                   source={
-                    animStyle === 'jamdani_royal_scroll'
+                    animStyle === 'shahi_mahal_palace'
+                      ? SHAHI_MAHAL_COVER_IMG
+                      : animStyle === 'jamdani_royal_scroll'
                       ? JAMDANI_SCROLL_COVER_IMG
                       : animStyle === 'mughal_jali_archway'
                       ? MUGHAL_JALI_COVER_IMG

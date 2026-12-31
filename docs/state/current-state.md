@@ -17,3 +17,4 @@ Project status: in progress
 | 020 | App speed & instant live preview optimization | bijoykrishnasarker | main | 01 | Waiting for G1 approval |
 | 021 | Fix Android half-screen layout glitch in Screen | bijoykrishnasarker | main | 07 | Released |
 | 022 | Android WebView real animations & self-contained share links | bijoykrishnasarker | main | 07 | Released |
+| 023 | Shahi Mahal Palace animated card with couple photos | bijoykrishnasarker | main | 07 | Released |

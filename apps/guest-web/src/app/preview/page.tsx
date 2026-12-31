@@ -25,6 +25,8 @@ function LivePreviewContent() {
   const venueName = params.get('venue')?.trim() || 'Rose Garden Convention Hall';
   const venueAddress = params.get('area')?.trim() || 'Dhanmondi, Dhaka';
   const mapsQuery = params.get('maps')?.trim() || `${venueName}, ${venueAddress}`;
+  const groomPhotoUrl = params.get('groomPhoto')?.trim() || undefined;
+  const bridePhotoUrl = params.get('bridePhoto')?.trim() || undefined;
 
   const event: StudioEventRecord = {
     ...SEEDED_EVENTS[0],
@@ -32,6 +34,8 @@ function LivePreviewContent() {
     templateId: template.id,
     groomName,
     brideName,
+    groomPhotoUrl,
+    bridePhotoUrl,
     eventTitle,
     eventTitleBn: lang === 'bn' ? eventTitle : 'শুভ বিবাহ',
     religiousHeader,

@@ -1,6 +1,7 @@
 import type { AnimationStyleKey } from '../components/AnimatedCardPreviewModal';
 
 const ANIM_STYLE_TO_STUDIO_TPL: Record<AnimationStyleKey, string> = {
+  shahi_mahal_palace: 'shahi-mahal-palace',
   jamdani_royal_scroll: 'jamdani-royal-scroll',
   mughal_jali_archway: 'mughal-jali-archway',
   sacred_hands_temple: 'sacred-hands-temple',
@@ -32,6 +33,8 @@ export interface AnimatedPreviewUrlParams {
   venueText?: string;
   areaText?: string;
   mapsUrl?: string;
+  groomPhotoUrl?: string;
+  bridePhotoUrl?: string;
   lang?: 'bn' | 'en';
 }
 
@@ -66,6 +69,12 @@ function buildQuery(params: AnimatedPreviewUrlParams): URLSearchParams {
   if (params.venueText?.trim()) query.set('venue', params.venueText.trim());
   if (params.areaText?.trim()) query.set('area', params.areaText.trim());
   if (params.mapsUrl?.trim()) query.set('maps', params.mapsUrl.trim());
+  if (params.groomPhotoUrl?.trim() && params.groomPhotoUrl.trim().length < 2000) {
+    query.set('groomPhoto', params.groomPhotoUrl.trim());
+  }
+  if (params.bridePhotoUrl?.trim() && params.bridePhotoUrl.trim().length < 2000) {
+    query.set('bridePhoto', params.bridePhotoUrl.trim());
+  }
   if (params.lang) query.set('lang', params.lang);
   return query;
 }

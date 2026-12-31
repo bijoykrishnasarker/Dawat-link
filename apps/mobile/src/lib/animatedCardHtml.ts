@@ -285,6 +285,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'shahi-mahal-palace') {
+    return buildShahiMahalHtml(params);
+  }
   const theme = THEMES[tplId] ?? THEMES['jamdani-royal-scroll']!;
   const lang = params.lang === 'en' ? 'en' : 'bn';
   const groom = escapeHtml(params.groomName?.trim() || (lang === 'bn' ? 'আদনান' : 'Adnan'));
@@ -641,6 +644,209 @@ export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string 
       if (++f < 90) requestAnimationFrame(step); else ctx.clearRect(0, 0, c.width, c.height);
     }
     step();
+  }
+</script>
+</body>
+</html>`;
+}
+
+function safeImgSrc(raw?: string): string | null {
+  const s = raw?.trim();
+  if (!s) return null;
+  if (/^(data:image\/|https?:\/\/|file:\/\/)/i.test(s)) return escapeHtml(s);
+  return null;
+}
+
+function buildShahiMahalHtml(params: AnimatedPreviewUrlParams): string {
+  const lang = params.lang === 'bn' ? 'bn' : 'en';
+  const groom = escapeHtml(params.groomName?.trim() || 'Omar');
+  const bride = escapeHtml(params.brideName?.trim() || 'Mousumi');
+  const header = escapeHtml(params.headerText?.trim() || 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ');
+  const parents = escapeHtml(params.parentsText?.trim() || 'Mr. Yusuf Rahman & Mrs. Amina Rahman');
+  const dateText = escapeHtml(params.dateText?.trim() || '14 · 12 · 2026');
+  const timeText = escapeHtml(params.timeText?.trim() || '7 PM – 11 PM');
+  const venue = escapeHtml(params.venueText?.trim() || 'Senakunja');
+  const area = escapeHtml(params.areaText?.trim() || 'Dhaka Cantonment, Dhaka');
+  const groomImg = safeImgSrc(params.groomPhotoUrl);
+  const brideImg = safeImgSrc(params.bridePhotoUrl);
+  const mapsHref = escapeHtml(`https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Senakunja'} ${params.areaText || 'Dhaka'}`)}`);
+
+  const groomAvatar = groomImg
+    ? `<img src="${groomImg}" alt="${groom}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`
+    : `<div class="mono">${escapeHtml((params.groomName?.trim() || 'O')[0]?.toUpperCase() || 'O')}</div>`;
+  const brideAvatar = brideImg
+    ? `<img src="${brideImg}" alt="${bride}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`
+    : `<div class="mono">${escapeHtml((params.brideName?.trim() || 'M')[0]?.toUpperCase() || 'M')}</div>`;
+
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — Shahi Mahal Palace</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; min-height: 100%; font-family: Georgia, "Noto Serif Bengali", serif; background: #F5EAD3; color: #3B261C; overflow-x: hidden; }
+  .hero {
+    min-height: 520px; padding: 22px 18px 20px; text-align: center; color: #FFF8EC;
+    background: radial-gradient(circle at 50% 72%, rgba(244,193,104,0.42) 0%, rgba(16,38,74,0.92) 55%, #07142C 100%);
+    display: flex; flex-direction: column; justify-content: space-between; position: relative;
+  }
+  .hero-arch {
+    margin: 18px auto 6px; width: 220px; height: 150px; border-radius: 110px 110px 8px 8px;
+    border: 2px solid rgba(235,204,136,0.75);
+    background: radial-gradient(circle at 50% 65%, rgba(255,222,150,0.42), rgba(255,244,218,0.12) 60%, transparent 100%);
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px;
+    box-shadow: 0 0 36px rgba(242,193,98,0.32);
+  }
+  .hero-lbl { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.9; }
+  .hero-names { font-size: 34px; font-style: italic; font-weight: 600; margin-top: 6px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+  .hero-names span { color: #E5BC66; }
+  .hero-date { margin-top: 10px; font-size: 13px; letter-spacing: 2.5px; color: #FFF5DE; }
+  .hero-venue { margin-top: 4px; font-size: 13px; opacity: 0.92; }
+  .scroll-cue { font-size: 10px; letter-spacing: 3px; opacity: 0.85; margin-top: 10px; animation: bob 2.2s infinite; }
+  .sec { padding: 22px 14px; text-align: center; }
+  .frame-outer { border: 1px solid #D8C5A0; border-radius: 22px; background: #FAF3E3; padding: 6px; box-shadow: 0 6px 20px rgba(59,38,28,0.06); }
+  .frame-inner { border: 1px solid #E2D2B2; border-radius: 17px; padding: 22px 16px; }
+  .medallion { width: 54px; height: 54px; border-radius: 50%; margin: -44px auto 10px; border: 2px solid #D8C5A0; background: radial-gradient(circle, #C93B52 22%, #2E6B47 58%, #8B1E24 100%); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+  .bismillah { font-size: 19px; color: #8B1E24; font-weight: 700; }
+  .sub-uc { font-size: 9.5px; letter-spacing: 2.2px; text-transform: uppercase; color: #B5924E; font-weight: 700; margin-top: 6px; }
+  .photos { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 16px 0; }
+  .avatar-wrap { width: 76px; height: 76px; border-radius: 50%; border: 2px solid #C5A467; padding: 3px; background: #EFE3CA; overflow: hidden; }
+  .mono { width: 100%; height: 100%; border-radius: 50%; background: rgba(139,30,36,0.1); color: #8B1E24; display: flex; align-items: center; justify-content: center; font-size: 22px; font-style: italic; font-weight: 700; }
+  .script-name { font-size: 28px; font-style: italic; color: #8B1E24; margin-top: 8px; }
+  .muted { font-size: 12px; color: #7A6A58; margin-top: 4px; }
+  .tabs { display: flex; background: #FBF6EA; border: 1px solid #E2D3B5; border-radius: 999px; padding: 4px; max-width: 300px; margin: 14px auto; }
+  .tab { flex: 1; border: none; background: transparent; padding: 8px 6px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #6A5A4A; cursor: pointer; }
+  .tab.active { background: #8B1E24; color: #fff; }
+  .map-btn { display: inline-block; margin-top: 14px; background: #8B1E24; color: #fff; padding: 10px 22px; border-radius: 999px; font-size: 12px; font-weight: 700; text-decoration: none; }
+  .rsvp-in { width: 100%; border: 1px solid #DFCFAE; background: #FFFBF2; border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-top: 10px; color: #3B261C; }
+  .rsvp-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .rsvp-opt { border: 1px solid #DFCFAE; background: #FFFBF2; color: #5C4C3D; border-radius: 10px; padding: 8px 4px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .rsvp-opt.active { background: #8B1E24; border-color: #8B1E24; color: #fff; }
+  .night-footer { background: #14122B; color: #FFF8EC; padding: 34px 18px 26px; text-align: center; margin-top: 16px; }
+  .wa-btn { display: inline-block; background: #1FA356; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 12px; font-weight: 700; border: none; margin: 10px 4px 0; cursor: pointer; }
+  .cp-btn { display: inline-block; background: transparent; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.35); margin: 10px 4px 0; cursor: pointer; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(5px)} }
+</style>
+</head>
+<body>
+  <!-- 1. HERO COVER -->
+  <section class="hero">
+    <div>
+      <div class="hero-lbl">${lang === 'bn' ? 'শুভ বিবাহের আমন্ত্রণ' : 'THE WEDDING OF'}</div>
+      <div class="hero-names">${groom} <span>&amp;</span> ${bride}</div>
+      <div class="hero-date">${dateText}</div>
+      <div class="hero-venue">${venue} · ${area}</div>
+    </div>
+    <div class="hero-arch"><span style="font-size:26px;">🕌 ✨ 🪔</span></div>
+    <div class="scroll-cue">${lang === 'bn' ? 'নিচে স্ক্রল করুন ∨' : 'SCROLL ∨'}</div>
+  </section>
+
+  <!-- 2. BISMILLAH & COUPLE PHOTOS -->
+  <section class="sec" style="padding-top:34px;">
+    <div class="frame-outer"><div class="frame-inner">
+      <div class="medallion"></div>
+      <div class="bismillah">${header}</div>
+      <div class="sub-uc">BISMILLAHIR RAHMANIR RAHIM</div>
+      <p class="muted" style="font-style:italic;margin-top:8px;">${lang === 'bn' ? 'পরিবারের সবার দোয়া ও ভালোবাসাসহ' : 'With the blessings of our families'}</p>
+      <div class="photos">
+        <div><div class="avatar-wrap">${groomAvatar}</div><div class="sub-uc">${lang === 'bn' ? 'বর' : 'Groom'}</div></div>
+        <div style="font-size:22px;color:#C5A467;font-style:italic;">&amp;</div>
+        <div><div class="avatar-wrap">${brideAvatar}</div><div class="sub-uc">${lang === 'bn' ? 'কনে' : 'Bride'}</div></div>
+      </div>
+      <div class="script-name">${groom}</div>
+      <div class="muted">${parents}</div>
+      <div style="font-size:20px;color:#C5A467;margin:6px 0;">&amp;</div>
+      <div class="script-name">${bride}</div>
+    </div></div>
+  </section>
+
+  <!-- 3. THE CELEBRATIONS -->
+  <section class="sec">
+    <div class="sub-uc">${lang === 'bn' ? 'প্রতিটি আনন্দঘন দিন আপনার সাথে' : 'EVERY DAY WE WOULD LOVE TO SHARE WITH YOU'}</div>
+    <h2 style="font-size:26px;font-weight:500;margin-top:4px;">${lang === 'bn' ? 'অনুষ্ঠানসূচি' : 'The celebrations'}</h2>
+    <div class="tabs">
+      <button class="tab active" onclick="pickTab('holud',this)">${lang === 'bn' ? 'গায়ে হলুদ' : 'Gaye Holud'}</button>
+      <button class="tab" onclick="pickTab('wedding',this)">${lang === 'bn' ? 'বিবাহ' : 'Wedding'}</button>
+      <button class="tab" onclick="pickTab('reception',this)">${lang === 'bn' ? 'রিসেপশন' : 'Reception'}</button>
+    </div>
+    <div class="frame-outer"><div class="frame-inner" id="tabBox">
+      <div class="sub-uc" id="tabDate">SATURDAY, 12 DECEMBER 2026</div>
+      <div style="margin-top:10px;font-size:20px;color:#8B1E24;" id="tabVenue">${venue}</div>
+      <div class="muted" id="tabArea">${area}</div>
+    </div></div>
+  </section>
+
+  <!-- 4. WHERE TO FIND US -->
+  <section class="sec">
+    <div class="sub-uc">${lang === 'bn' ? 'দিকনির্দেশনা' : 'TAP FOR DIRECTIONS'}</div>
+    <h2 style="font-size:26px;font-weight:500;margin-top:4px;margin-bottom:14px;">Where to find us</h2>
+    <div class="frame-outer"><div class="frame-inner">
+      <div class="sub-uc" style="color:#8B1E24;">WEDDING</div>
+      <p style="font-size:13px;margin-top:6px;">${dateText} · ${timeText}</p>
+      <div style="font-size:26px;margin:8px 0;color:#8B1E24;">📍</div>
+      <h3 style="font-size:22px;color:#8B1E24;font-weight:500;">${venue}</h3>
+      <div class="muted">${area}</div>
+      <a class="map-btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">${lang === 'bn' ? 'গুগল ম্যাপে দেখুন' : 'Open in Google Maps'}</a>
+    </div></div>
+  </section>
+
+  <!-- 5. WILL YOU JOIN US? RSVP -->
+  <section class="sec" style="padding-top:30px;">
+    <div class="frame-outer"><div class="frame-inner">
+      <div class="medallion"></div>
+      <h2 style="font-size:26px;color:#8B1E24;font-weight:500;">Will you join us?</h2>
+      <p class="muted">${lang === 'bn' ? 'আপনার উপস্থিতি নিচে নিশ্চিত করুন।' : 'Will you celebrate with us? Let us know below.'}</p>
+      <form id="rf" onsubmit="sendRsvp(event)">
+        <input id="rn" class="rsvp-in" required placeholder="${lang === 'bn' ? 'আপনার নাম' : 'Your name'}" />
+        <input id="rp" class="rsvp-in" placeholder="${lang === 'bn' ? 'ফোন নম্বর' : 'Phone number'}" />
+        <div class="rsvp-row">
+          <button type="button" class="rsvp-opt active" onclick="pickRsvp(this)">Joining</button>
+          <button type="button" class="rsvp-opt" onclick="pickRsvp(this)">Maybe</button>
+          <button type="button" class="rsvp-opt" onclick="pickRsvp(this)">Can't make it</button>
+        </div>
+        <button type="submit" class="map-btn" style="border:none;width:100%;cursor:pointer;">${lang === 'bn' ? 'উত্তর পাঠান' : 'Send Reply'}</button>
+      </form>
+      <div id="rd" style="display:none;margin-top:12px;color:#8B1E24;font-weight:700;font-size:13px;"></div>
+    </div></div>
+  </section>
+
+  <!-- 6. MIDNIGHT ROYAL FOOTER & FINALE -->
+  <footer class="night-footer">
+    <p style="font-style:italic;font-size:13px;opacity:0.9;max-width:280px;margin:0 auto;">Your prayers, your laughter, and your presence are the best gifts we could ask for.</p>
+    <div class="hero-names" style="font-size:28px;margin-top:14px;">${groom} <span>&amp;</span> ${bride}</div>
+    <div style="margin-top:12px;">
+      <button type="button" class="wa-btn" onclick="window.open('https://wa.me/?text='+encodeURIComponent('${groom} & ${bride} Wedding Invitation'),'_blank')">Send on WhatsApp</button>
+      <button type="button" class="cp-btn" onclick="this.textContent='Copied ✓'">Copy link</button>
+    </div>
+    <div class="hero-arch" style="margin-top:20px;height:120px;"><span style="font-size:24px;">🕌 ✨ 🪔</span></div>
+  </footer>
+
+<script>
+  var TABS = {
+    holud: { d: 'SATURDAY, 12 DECEMBER 2026', v: 'Rahman Bari Rooftop', a: 'Dhanmondi, Dhaka' },
+    wedding: { d: '${dateText}', v: '${venue}', a: '${area}' },
+    reception: { d: 'WEDNESDAY, 16 DECEMBER 2026', v: '${venue}', a: '${area}' }
+  };
+  function pickTab(k, btn) {
+    document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('tabDate').textContent = TABS[k].d;
+    document.getElementById('tabVenue').textContent = TABS[k].v;
+    document.getElementById('tabArea').textContent = TABS[k].a;
+  }
+  function pickRsvp(btn) {
+    document.querySelectorAll('.rsvp-opt').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+  }
+  function sendRsvp(e) {
+    e.preventDefault();
+    var n = document.getElementById('rn').value.trim();
+    document.getElementById('rf').style.display = 'none';
+    var d = document.getElementById('rd');
+    d.style.display = 'block';
+    d.textContent = 'Thank you ' + n + '! Your reply has been received.';
   }
 </script>
 </body>

@@ -66,6 +66,8 @@ export interface StudioEventRecord {
   dateDisplay: string;
   timeDisplay?: string;
   couplePhotoUrl?: string;
+  groomPhotoUrl?: string;
+  bridePhotoUrl?: string;
   venueName: string;
   venueAddress: string;
   mapsQuery: string;
@@ -78,6 +80,23 @@ export interface StudioEventRecord {
 }
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
+  {
+    id: 'shahi-mahal-palace',
+    name: 'Shahi Mahal Palace',
+    subtitle: 'Starry Marble Mandap · Couple Photos · Celebrations & Maps',
+    tier: 'Free',
+    thumbnailUrl: '/themes/shahi-mahal-palace/hero-marble-mandap.jpg',
+    envelopeBgUrl: '/themes/shahi-mahal-palace/hero-marble-mandap.jpg',
+    heroSkyUrl: '/themes/shahi-mahal-palace/hero-marble-mandap.jpg',
+    venueBgUrl: '/themes/shahi-mahal-palace/pavilion-holud.jpg',
+    primaryColor: '#8B1E24',
+    accentColor: '#C5A467',
+    surfaceBg: '#F5EAD3',
+    inkColor: '#3B261C',
+    sealBg: '#8B1E24',
+    sealInk: '#FFFDF8',
+    styleTag: 'Royal Mandap',
+  },
   {
     id: 'jamdani-royal-scroll',
     name: 'Jamdani Royal Scroll',

@@ -33,6 +33,7 @@ import { RoyalCrimsonPalaceExperience } from './RoyalCrimsonPalaceExperience';
 import { SacredHandsTempleExperience } from './SacredHandsTempleExperience';
 import { JamdaniRoyalScrollExperience } from './JamdaniRoyalScrollExperience';
 import { MughalJaliArchwayExperience } from './MughalJaliArchwayExperience';
+import { ShahiMahalPalaceExperience } from './ShahiMahalPalaceExperience';
 import {
   addEventVideo,
   getTemplateById,
@@ -291,7 +292,14 @@ export function InteractivePhonePreview({
           className="relative flex-1 overflow-y-auto overflow-x-hidden rounded-[40px] scroll-smooth"
           style={{ backgroundColor: template.surfaceBg }}
         >
-          {template.id === 'jamdani-royal-scroll' ? (
+          {template.id === 'shahi-mahal-palace' ? (
+            <ShahiMahalPalaceExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'jamdani-royal-scroll' ? (
             <JamdaniRoyalScrollExperience
               event={event}
               locale={locale}

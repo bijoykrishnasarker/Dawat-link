@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 14 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 15 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 14);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 15);
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
     assert.ok(animKey, `missing TEMPLATE_ANIMATIONS entry for ${tpl.id}`);
@@ -169,4 +169,34 @@ test('ShareSheetScreen uses self-contained share URL and public-invite GitHub Pa
   assert.ok(publicHtml.includes('URLSearchParams'));
   assert.ok(publicHtml.includes('jamdani-royal-scroll'));
   assert.ok(publicHtml.includes('mughal-jali-archway'));
+});
+
+test('Shahi Mahal Palace animated card with couple photos is wired across web, Android WebView, and PreviewScreen (Spec 023)', () => {
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/ShahiMahalPalaceExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /ShahiMahalPalaceExperience/);
+  assert.match(expSrc, /Gaye Holud/);
+  assert.match(expSrc, /Where to find us/);
+  assert.match(expSrc, /Will you join us\?/);
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'shahi_mahal_palace',
+    groomName: 'Omar',
+    brideName: 'Mousumi',
+    groomPhotoUrl: 'data:image/png;base64,AAAA',
+    bridePhotoUrl: 'data:image/png;base64,BBBB',
+    dateText: '14 · 12 · 2026',
+    venueText: 'Senakunja',
+    areaText: 'Dhaka Cantonment, Dhaka',
+    lang: 'en',
+  });
+  assert.ok(html.includes('Where to find us'));
+  assert.ok(html.includes('Will you join us?'));
+  assert.ok(html.includes('data:image/png;base64,AAAA'));
+  assert.ok(html.includes('data:image/png;base64,BBBB'));
+
+  const previewSrc = readFileSync(mobile('src/screens/PreviewScreen.tsx'), 'utf8');
+  assert.match(previewSrc, /groomPhotoUrl/);
+  assert.match(previewSrc, /bridePhotoUrl/);
 });
