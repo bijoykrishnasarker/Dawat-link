@@ -25,6 +25,8 @@ interface Props {
   hostNamesBn: string;
   locale?: AppLocale;
   design?: CardDesign;
+  /** Self-contained public invitation link (includes template + edited details). */
+  shareUrl?: string;
   /** Print export; hidden until it is built. */
   onPrint?: () => void;
   /** Plan that unlocks private links; hidden until plan limits are built. */
@@ -52,13 +54,13 @@ function IconTile({ icon, background, color }: { icon?: OrnamentName; background
   );
 }
 
-export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'jamdani', familyPlan = 'Plus plan', cardDate = '', onPrint, onBack, onDone = onBack }: Props) {
+export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'jamdani', shareUrl, familyPlan = 'Plus plan', cardDate = '', onPrint, onBack, onDone = onBack }: Props) {
   const t = translate(SHARE_STRINGS, locale);
   const [notice, setNotice] = useState<string | null>(null);
   const [showsPrivateLinks, setShowsPrivateLinks] = useState(false);
   const [familyToken, setFamilyToken] = useState(INITIAL_FAMILY_TOKEN);
 
-  const liveUrl = `${WEB_SITE_ORIGIN}/i/${slug}`;
+  const liveUrl = shareUrl?.trim() || `${WEB_SITE_ORIGIN}/i/${slug}`;
   const names = (hostNamesBn || slug).split(/ & | ও /);
 
   const showNotice = (message: string) => {

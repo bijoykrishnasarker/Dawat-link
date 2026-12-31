@@ -1,0 +1,648 @@
+import { studioTemplateIdFor, type AnimatedPreviewUrlParams } from './animatedPreviewUrl';
+
+interface CardThemeDef {
+  id: string;
+  name: string;
+  mechanism: 'scroll' | 'doors' | 'curtain' | 'envelope';
+  bg: string;
+  bg2: string;
+  cardBg: string;
+  ink: string;
+  accent: string;
+  sealBg: string;
+  sealInk: string;
+  particle: string;
+  coverTagBn: string;
+  coverTagEn: string;
+  tapBn: string;
+  tapEn: string;
+  badgeSymbol: string;
+}
+
+const THEMES: Record<string, CardThemeDef> = {
+  'jamdani-royal-scroll': {
+    id: 'jamdani-royal-scroll',
+    name: 'Jamdani Royal Scroll',
+    mechanism: 'scroll',
+    bg: '#3D0810',
+    bg2: '#5B0F1A',
+    cardBg: '#FAF3E0',
+    ink: '#3D0810',
+    accent: '#D4AF37',
+    sealBg: '#D4AF37',
+    sealInk: '#3D0810',
+    particle: '✦',
+    coverTagBn: 'রাজকীয় জামদানি স্ক্রল',
+    coverTagEn: 'Jamdani Royal Scroll',
+    tapBn: 'স্ক্রল খুলতে সিলে ক্লিক করুন',
+    tapEn: 'Tap Gold Seal to Unroll Scroll',
+    badgeSymbol: '⚜️',
+  },
+  'mughal-jali-archway': {
+    id: 'mughal-jali-archway',
+    name: 'Mughal Jali Archway',
+    mechanism: 'doors',
+    bg: '#06211A',
+    bg2: '#0F4235',
+    cardBg: '#092C23',
+    ink: '#F7E7CE',
+    accent: '#E6C587',
+    sealBg: '#E6C587',
+    sealInk: '#06211A',
+    particle: '🌼',
+    coverTagBn: 'মুঘল শাহী জালি দরজা',
+    coverTagEn: 'Mughal Jali Archway',
+    tapBn: 'জালি দরজা খুলতে সিলে ক্লিক করুন',
+    tapEn: 'Tap Copper Seal to Open Archway',
+    badgeSymbol: '🕌',
+  },
+  'sacred-hands-temple': {
+    id: 'sacred-hands-temple',
+    name: 'Sacred Hands & Temple Parchment',
+    mechanism: 'envelope',
+    bg: '#D9C09A',
+    bg2: '#E7D4B6',
+    cardBg: '#F6ECDC',
+    ink: '#4A2C1D',
+    accent: '#6E1420',
+    sealBg: '#6E1420',
+    sealInk: '#F4E9D6',
+    particle: '🪷',
+    coverTagBn: 'মঙ্গল বিবাহ পত্র',
+    coverTagEn: 'Sacred Temple Parchment',
+    tapBn: 'খুলতে সিলে ট্যাপ করুন',
+    tapEn: 'Tap Sacred Seal to Open',
+    badgeSymbol: '🕉️',
+  },
+  'royal-crimson-palace': {
+    id: 'royal-crimson-palace',
+    name: 'Royal Crimson Palace',
+    mechanism: 'curtain',
+    bg: '#42050B',
+    bg2: '#7A0D18',
+    cardBg: '#5B0A13',
+    ink: '#FAF0E1',
+    accent: '#E8C574',
+    sealBg: '#E8C574',
+    sealInk: '#42050B',
+    particle: '✦',
+    coverTagBn: 'রাজকীয় প্রাসাদ আমন্ত্রণ',
+    coverTagEn: 'Royal Crimson Palace',
+    tapBn: 'পর্দা সরাতে সিলে ক্লিক করুন',
+    tapEn: 'Tap Seal to Part Palace Curtains',
+    badgeSymbol: '👑',
+  },
+  'crimson-tulip-olive': {
+    id: 'crimson-tulip-olive',
+    name: 'Crimson Tulip & Olive Envelope',
+    mechanism: 'envelope',
+    bg: '#6B7B4E',
+    bg2: '#98A776',
+    cardBg: '#FCF8F4',
+    ink: '#4B3A40',
+    accent: '#8B2645',
+    sealBg: '#4F5E34',
+    sealInk: '#F7F9F1',
+    particle: '🌷',
+    coverTagBn: 'টিউলিপ ও অলিভ খাম',
+    coverTagEn: 'Crimson Tulip Envelope',
+    tapBn: 'খাম খুলতে সিলে ক্লিক করুন',
+    tapEn: 'Tap Olive Seal to Open',
+    badgeSymbol: '🌷',
+  },
+  'crimson-satin-curtain': {
+    id: 'crimson-satin-curtain',
+    name: 'Crimson Satin Curtain',
+    mechanism: 'curtain',
+    bg: '#4B0516',
+    bg2: '#7B112B',
+    cardBg: '#FAF3E9',
+    ink: '#6B0C23',
+    accent: '#D6AE68',
+    sealBg: '#FAF3E9',
+    sealInk: '#6B0C23',
+    particle: '🌹',
+    coverTagBn: 'সাটিন পর্দা ও আইভরি আর্চ',
+    coverTagEn: 'Crimson Satin Curtain',
+    tapBn: 'পর্দা সরাতে ট্যাপ করুন',
+    tapEn: 'Tap Crest to Part Curtains',
+    badgeSymbol: '🎭',
+  },
+  'paper-cut-gazebo': {
+    id: 'paper-cut-gazebo',
+    name: 'Paper-Cut Gazebo',
+    mechanism: 'doors',
+    bg: '#D5C3B0',
+    bg2: '#EFE5DA',
+    cardBg: '#FBF7F2',
+    ink: '#4B382D',
+    accent: '#5A6F88',
+    sealBg: '#5A6F88',
+    sealInk: '#FAF5EE',
+    particle: '✦',
+    coverTagBn: 'থ্রিডি পেপার-কাট গেজেবো',
+    coverTagEn: '3D Paper-Cut Gazebo',
+    tapBn: 'আর্চ খুলতে সিলে ট্যাপ করুন',
+    tapEn: 'Tap Slate Bow to Open Arch',
+    badgeSymbol: '🏛️',
+  },
+  'bangla-illustrated': {
+    id: 'bangla-illustrated',
+    name: 'Bangla Illustrated & Wax Seal',
+    mechanism: 'envelope',
+    bg: '#F2E7D8',
+    bg2: '#FBF7F2',
+    cardBg: '#FFFDF9',
+    ink: '#7A1F2B',
+    accent: '#C49A45',
+    sealBg: '#8B2230',
+    sealInk: '#FDF3E7',
+    particle: '❀',
+    coverTagBn: 'একটা দাওয়াত আছে',
+    coverTagEn: 'You Have an Invitation',
+    tapBn: 'সিলটা ছুঁয়ে খুলুন ✦',
+    tapEn: 'Tap Wax Seal to Open ✦',
+    badgeSymbol: '💌',
+  },
+  'rose-gold-mughal': {
+    id: 'rose-gold-mughal',
+    name: 'Rose Gold Mughal Tassel',
+    mechanism: 'scroll',
+    bg: '#9E3E50',
+    bg2: '#C96878',
+    cardBg: '#FFF6F4',
+    ink: '#7A2738',
+    accent: '#E8B4A0',
+    sealBg: '#F0C8B8',
+    sealInk: '#7A2738',
+    particle: '🌸',
+    coverTagBn: 'রোজ গোল্ড মুঘল ট্যাসেল',
+    coverTagEn: 'Rose Gold Mughal Tassel',
+    tapBn: 'খুলতে সিলে ক্লিক করুন',
+    tapEn: 'Tap Rose Gold Seal to Open',
+    badgeSymbol: '🎀',
+  },
+  'ever-after-burgundy': {
+    id: 'ever-after-burgundy',
+    name: 'Ever After Burgundy & Gold',
+    mechanism: 'doors',
+    bg: '#2F1016',
+    bg2: '#4A1C24',
+    cardBg: '#3D151D',
+    ink: '#F4ECE6',
+    accent: '#D4AF7A',
+    sealBg: '#D4AF7A',
+    sealInk: '#3A141B',
+    particle: '✦',
+    coverTagBn: 'বার্গান্ডি ভেলভেট পকেটফোল্ড',
+    coverTagEn: 'Ever After Burgundy',
+    tapBn: 'দরজা খুলতে সিলে ক্লিক করুন',
+    tapEn: 'Tap Gold Seal to Open',
+    badgeSymbol: '🍷',
+  },
+  'pearl-arch-linen': {
+    id: 'pearl-arch-linen',
+    name: 'Pearl Arch & Floral Linen',
+    mechanism: 'envelope',
+    bg: '#E8DDD0',
+    bg2: '#F6F1EA',
+    cardBg: '#FFFDFB',
+    ink: '#8C2D3A',
+    accent: '#C97A84',
+    sealBg: '#9E3B47',
+    sealInk: '#FFFFFF',
+    particle: '🌸',
+    coverTagBn: 'পার্ল আর্চ ও ফ্লোরাল লিনেন',
+    coverTagEn: 'Pearl Arch & Linen',
+    tapBn: 'খাম খুলতে ট্যাপ করুন',
+    tapEn: 'Tap Pearl Seal to Open',
+    badgeSymbol: '🦪',
+  },
+  'botanical-curtain-olive': {
+    id: 'botanical-curtain-olive',
+    name: 'Botanical Curtain & Olive Seal',
+    mechanism: 'curtain',
+    bg: '#E6D6D8',
+    bg2: '#F4E7E9',
+    cardBg: '#FCF7F6',
+    ink: '#4A3B3D',
+    accent: '#5B7044',
+    sealBg: '#6E7A4B',
+    sealInk: '#FFFFFF',
+    particle: '🌿',
+    coverTagBn: 'বোটানিক্যাল কার্টেন ও অলিভ সিল',
+    coverTagEn: 'Botanical Curtain',
+    tapBn: 'পর্দা সরাতে সিলে ক্লিক করুন',
+    tapEn: 'Tap Olive Seal to Open',
+    badgeSymbol: '🌿',
+  },
+  'royal-lotus-nikkah': {
+    id: 'royal-lotus-nikkah',
+    name: 'Royal Lotus Biye',
+    mechanism: 'doors',
+    bg: '#E8DFD3',
+    bg2: '#F5F1EB',
+    cardBg: '#FFFDF8',
+    ink: '#8B3A3A',
+    accent: '#B8925A',
+    sealBg: '#B8925A',
+    sealInk: '#FFFDF7',
+    particle: '🪷',
+    coverTagBn: 'রয়্যাল লোটাস বিয়ে',
+    coverTagEn: 'Royal Lotus Biye',
+    tapBn: 'লোটাস সিলে ট্যাপ করুন ✦',
+    tapEn: 'Tap Lotus Seal to Open ✦',
+    badgeSymbol: '🪷',
+  },
+  'lavender-cloud': {
+    id: 'lavender-cloud',
+    name: 'Lavender Cloud & Wax Seal',
+    mechanism: 'envelope',
+    bg: '#9E8CC9',
+    bg2: '#D8CEF2',
+    cardBg: '#FAF6FF',
+    ink: '#2B1F47',
+    accent: '#6B4EAE',
+    sealBg: '#F6CFE0',
+    sealInk: '#6E3552',
+    particle: '🕊️',
+    coverTagBn: 'ল্যাভেন্ডার ক্লাউড ও ওয়াক্স সিল',
+    coverTagEn: 'Dreamy Lavender Cloud',
+    tapBn: 'খাম খুলতে সিলে ক্লিক করুন',
+    tapEn: 'Tap Wax Seal to Open',
+    badgeSymbol: '🕊️',
+  },
+};
+
+export function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
+  const tplId = studioTemplateIdFor(params.animStyle);
+  const theme = THEMES[tplId] ?? THEMES['jamdani-royal-scroll']!;
+  const lang = params.lang === 'en' ? 'en' : 'bn';
+  const groom = escapeHtml(params.groomName?.trim() || (lang === 'bn' ? 'আদনান' : 'Adnan'));
+  const bride = escapeHtml(params.brideName?.trim() || (lang === 'bn' ? 'মাইশা' : 'Maisha'));
+  const initials = escapeHtml(
+    `${(params.groomName?.trim() || 'A')[0]?.toUpperCase() || 'A'} & ${(params.brideName?.trim() || 'M')[0]?.toUpperCase() || 'M'}`
+  );
+  const eventTitle = escapeHtml(params.eventTitle?.trim() || (lang === 'bn' ? 'শুভ বিবাহ' : 'Wedding Celebration'));
+  const headerText = escapeHtml(params.headerText?.trim() || 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم');
+  const parentsText = escapeHtml(
+    params.parentsText?.trim() ||
+      (lang === 'bn'
+        ? 'পরিবারের সবার ভালোবাসা ও দোয়াসহ সাদর আমন্ত্রণ'
+        : 'Together with our families, we warmly invite you')
+  );
+  const dateText = escapeHtml(params.dateText?.trim() || (lang === 'bn' ? 'শুক্রবার, ১৫ জানুয়ারি ২০২৭' : 'Friday, 15 January 2027'));
+  const timeText = escapeHtml(params.timeText?.trim() || (lang === 'bn' ? 'সন্ধ্যা ৭:৩০' : '7:30 PM'));
+  const venueText = escapeHtml(params.venueText?.trim() || 'Rose Garden Convention Hall');
+  const areaText = escapeHtml(params.areaText?.trim() || 'Dhaka, Bangladesh');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() && /^https?:\/\//i.test(params.mapsUrl.trim())
+      ? params.mapsUrl.trim()
+      : `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Dhaka'} ${params.areaText || ''}`.trim())}`
+  );
+
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — ${theme.name}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; width: 100%; overflow-x: hidden; font-family: Georgia, "Noto Serif Bengali", serif; }
+  body {
+    background: radial-gradient(circle at 50% 18%, ${theme.accent}33 0%, transparent 52%),
+                linear-gradient(170deg, ${theme.bg2} 0%, ${theme.bg} 100%);
+    color: ${theme.ink};
+    min-height: 100%;
+    padding: 12px 12px 28px;
+  }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 50; padding-bottom: 8px;
+  }
+  .pill {
+    border: 1px solid ${theme.accent}99; background: rgba(15,10,12,0.72);
+    color: #fff; font-size: 11px; font-weight: 700; padding: 5px 11px;
+    border-radius: 999px; cursor: pointer; backdrop-filter: blur(6px);
+  }
+  .pill.hidden { visibility: hidden; opacity: 0; }
+  .stage { max-width: 380px; margin: 4px auto 0; position: relative; }
+  .cover-title { text-align: center; margin-bottom: 12px; color: #FFF8E7; text-shadow: 0 1px 6px rgba(0,0,0,0.4); }
+  .cover-title small { display: block; font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: ${theme.accent}; font-weight: 700; }
+  .cover-title strong { font-size: 15px; }
+
+  /* Metallic rollers for scroll templates */
+  .roller {
+    height: 22px; margin: 0 -8px; border-radius: 999px; position: relative; z-index: 20;
+    background: linear-gradient(180deg, #7A5C12 0%, ${theme.accent} 25%, #FFF4C4 48%, ${theme.accent} 72%, #6E510E 100%);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 4px;
+  }
+  .finial { width: 16px; height: 28px; border-radius: 6px; background: linear-gradient(180deg, #6B4E0F, #FFF4C4, #6B4E0F); border: 1px solid #FFF4C4; }
+  .tassel { position: absolute; top: 20px; width: 10px; height: 26px; border-radius: 0 0 8px 8px;
+    background: linear-gradient(90deg, ${theme.accent}, #FFF4C4, #9A7B23); transform-origin: top center;
+    animation: sway 3.8s ease-in-out infinite; }
+  .tassel.l { left: 16px; } .tassel.r { right: 16px; animation-delay: -1.6s; }
+
+  /* Hanging lanterns for Mughal Jali */
+  .lanterns { display: flex; justify-content: space-between; padding: 0 12px; margin-bottom: -14px; position: relative; z-index: 25; pointer-events: none; }
+  .lantern { width: 18px; height: 28px; border-radius: 12px 12px 6px 6px;
+    background: linear-gradient(180deg, #FFE6A3, #C88D55); border: 1.5px solid #FFF4D4;
+    box-shadow: 0 0 16px ${theme.accent}AA; animation: sway 4.2s ease-in-out infinite; }
+
+  /* Card container */
+  .card-shell {
+    position: relative; width: 100%; border-radius: ${theme.mechanism === 'doors' ? '160px 160px 22px 22px' : '18px'};
+    border: 2px solid ${theme.accent}; background: ${theme.cardBg};
+    box-shadow: 0 18px 46px rgba(0,0,0,0.45); overflow: hidden;
+    transition: max-height 1.1s cubic-bezier(0.22,1,0.36,1), min-height 0.8s ease;
+    min-height: ${theme.mechanism === 'scroll' ? '136px' : '380px'};
+    max-height: ${theme.mechanism === 'scroll' ? '140px' : '420px'};
+  }
+  .card-shell.open { max-height: 2800px; min-height: 480px; }
+
+  /* Cover Overlay (Envelope / Doors / Curtains / Scroll Ribbon) */
+  .cover-overlay {
+    position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  .card-shell.open .cover-overlay { pointer-events: none; }
+  .panel {
+    position: absolute; top: 0; bottom: 0; width: 50%;
+    background: linear-gradient(160deg, ${theme.bg2}, ${theme.bg});
+    transition: transform 0.95s cubic-bezier(0.22,1,0.36,1), opacity 0.8s ease;
+    border-color: ${theme.accent}88;
+  }
+  .panel.left { left: 0; border-right: 1px solid ${theme.accent}88; transform-origin: left center; }
+  .panel.right { right: 0; border-left: 1px solid ${theme.accent}88; transform-origin: right center; }
+  .card-shell.open .panel.left { transform: translateX(-102%); opacity: 0.2; }
+  .card-shell.open .panel.right { transform: translateX(102%); opacity: 0.2; }
+
+  .flap {
+    position: absolute; inset: 0; background: linear-gradient(160deg, ${theme.bg2}, ${theme.bg});
+    transition: transform 0.85s ease, opacity 0.7s ease; transform-origin: top center;
+  }
+  .card-shell.open .flap { transform: scaleY(0.1) translateY(-100%); opacity: 0; }
+  .ribbon {
+    position: absolute; left: 0; right: 0; top: 50%; height: 20px; transform: translateY(-50%);
+    background: linear-gradient(180deg, #8F6D14, #FFF2BD, ${theme.accent}, #75580F);
+    transition: opacity 0.5s ease;
+  }
+  .card-shell.open .ribbon { opacity: 0; }
+
+  .seal {
+    position: relative; z-index: 35; width: 88px; height: 88px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, #FFF7D6 0%, ${theme.sealBg} 58%, ${theme.bg} 145%);
+    border: 2.5px solid #FFF4D2; color: ${theme.sealInk};
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+    animation: pulse 2.4s ease-in-out infinite;
+    transition: transform 0.5s ease, opacity 0.5s ease;
+  }
+  .card-shell.open .seal { transform: scale(1.25); opacity: 0; }
+  .seal small { font-size: 9.5px; font-weight: 700; }
+  .seal b { font-size: 16px; font-style: italic; margin-top: 2px; }
+
+  /* Inside Invitation */
+  .inside {
+    padding: 26px 18px 24px; text-align: center; opacity: 0; transform: translateY(16px);
+    transition: opacity 0.75s ease 0.35s, transform 0.75s ease 0.35s;
+  }
+  .card-shell.open .inside { opacity: 1; transform: translateY(0); }
+  .motif { font-size: 22px; margin-bottom: 6px; }
+  .bismillah { font-size: 14px; font-weight: 700; color: ${theme.accent}; letter-spacing: 0.5px; }
+  .badge {
+    display: inline-block; margin-top: 10px; padding: 4px 14px; border-radius: 999px;
+    border: 1px solid ${theme.accent}; background: ${theme.accent}22;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+  }
+  .names {
+    margin: 16px 0; padding: 14px 6px; border-top: 1px solid ${theme.accent}66; border-bottom: 1px solid ${theme.accent}66;
+    font-size: 28px; font-weight: 700; font-style: italic; line-height: 1.25;
+  }
+  .parents { font-size: 12px; opacity: 0.86; line-height: 1.5; margin-bottom: 14px; }
+  .date-box {
+    border: 1px solid ${theme.accent}88; border-radius: 14px; padding: 12px;
+    background: ${theme.accent}14; margin-bottom: 14px;
+  }
+  .date-box .lbl { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: ${theme.accent}; font-weight: 700; }
+  .date-box .val { font-size: 14px; font-weight: 700; margin-top: 4px; }
+  .cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0; }
+  .cd-cell {
+    border-radius: 12px; padding: 8px 4px; border: 1px solid ${theme.accent}88;
+    background: ${theme.bg2}; color: #FFF8E7;
+  }
+  .cd-cell b { display: block; font-size: 17px; }
+  .cd-cell span { font-size: 9px; opacity: 0.85; }
+  .ceremony {
+    text-align: left; border-radius: 14px; border: 1px solid ${theme.accent}55;
+    padding: 10px 12px; margin-bottom: 8px; background: ${theme.accent}10;
+  }
+  .ceremony h4 { font-size: 13px; color: ${theme.accent}; margin-bottom: 3px; }
+  .ceremony p { font-size: 11.5px; opacity: 0.88; line-height: 1.4; }
+  .map-btn {
+    display: inline-block; margin-top: 8px; padding: 9px 18px; border-radius: 999px;
+    background: ${theme.accent}; color: ${theme.sealInk}; font-size: 12px; font-weight: 700;
+    text-decoration: none;
+  }
+  .rsvp {
+    margin-top: 16px; border-radius: 16px; border: 1.5px solid ${theme.accent};
+    padding: 14px; background: ${theme.bg2}; color: #FFF8E7; text-align: left;
+  }
+  .rsvp h3 { text-align: center; font-size: 14px; color: ${theme.accent}; margin-bottom: 10px; }
+  .rsvp input, .rsvp textarea {
+    width: 100%; border-radius: 10px; border: 1px solid ${theme.accent}99;
+    padding: 8px 10px; font-size: 12px; margin-bottom: 8px; background: #FFFDF8; color: #221814;
+  }
+  .rsvp button.submit {
+    width: 100%; border: none; border-radius: 10px; padding: 10px; font-size: 12px; font-weight: 700;
+    background: ${theme.accent}; color: ${theme.sealInk}; cursor: pointer;
+  }
+  .tap-hint {
+    text-align: center; margin-top: 14px;
+  }
+  .tap-hint span {
+    display: inline-block; padding: 6px 14px; border-radius: 999px;
+    background: rgba(15,10,12,0.72); border: 1px solid ${theme.accent}88;
+    color: #FFF8E7; font-size: 11px; font-weight: 600; animation: pulse 2.2s infinite;
+  }
+  .tap-hint.hidden { display: none; }
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+  @keyframes sway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="topbar">
+  <button id="replayBtn" class="pill hidden" onclick="replay()">↺ <span id="replayTxt">Replay</span></button>
+  <button class="pill" onclick="toggleLang()" id="langBtn">${lang === 'bn' ? 'English' : 'বাংলা'}</button>
+</div>
+
+<div class="stage">
+  <div class="cover-title" id="coverTitle">
+    <small>${escapeHtml(theme.name)}</small>
+    <strong id="coverSub">${lang === 'bn' ? theme.coverTagBn : theme.coverTagEn}</strong>
+  </div>
+
+  ${theme.mechanism === 'doors' && theme.id === 'mughal-jali-archway' ? '<div class="lanterns"><div class="lantern"></div><div class="lantern"></div></div>' : ''}
+  ${theme.mechanism === 'scroll' ? '<div class="roller"><div class="finial"></div><div class="finial"></div><div class="tassel l"></div><div class="tassel r"></div></div>' : ''}
+
+  <div class="card-shell" id="shell">
+    <div class="cover-overlay" onclick="openCard()">
+      ${
+        theme.mechanism === 'doors' || theme.mechanism === 'curtain'
+          ? '<div class="panel left"></div><div class="panel right"></div>'
+          : '<div class="flap"></div>'
+      }
+      ${theme.mechanism === 'scroll' ? '<div class="ribbon"></div>' : ''}
+      <div class="seal">
+        <small id="sealTop">${lang === 'bn' ? 'শুভ বিবাহ' : 'INVITE'}</small>
+        <b>${initials}</b>
+      </div>
+    </div>
+
+    <div class="inside">
+      <div class="motif">${theme.badgeSymbol}</div>
+      <div class="bismillah">${headerText}</div>
+      <div class="badge" id="evBadge">${eventTitle}</div>
+      <div class="names">${groom} &amp; ${bride}</div>
+      <p class="parents">${parentsText}</p>
+
+      <div class="date-box">
+        <div class="lbl" id="stdLbl">${lang === 'bn' ? 'তারিখ ও সময়' : 'SAVE THE DATE'}</div>
+        <div class="val">${dateText} · ${timeText}</div>
+        <div class="val" style="font-size:12px;opacity:0.85;margin-top:4px;">📍 ${venueText}, ${areaText}</div>
+        <a class="map-btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer" id="mapLbl">${lang === 'bn' ? 'ম্যাপে দেখুন' : 'Open Google Maps'}</a>
+      </div>
+
+      <div class="cd-grid">
+        <div class="cd-cell"><b id="d">00</b><span id="dL">${lang === 'bn' ? 'দিন' : 'Days'}</span></div>
+        <div class="cd-cell"><b id="h">00</b><span id="hL">${lang === 'bn' ? 'ঘণ্টা' : 'Hours'}</span></div>
+        <div class="cd-cell"><b id="m">00</b><span id="mL">${lang === 'bn' ? 'মিনিট' : 'Mins'}</span></div>
+        <div class="cd-cell"><b id="s">00</b><span id="sL">${lang === 'bn' ? 'সেকেন্ড' : 'Secs'}</span></div>
+      </div>
+
+      <div class="ceremony">
+        <h4 id="c1T">${lang === 'bn' ? '🌼 গায়ে হলুদ' : '🌼 Gaye Holud'}</h4>
+        <p>${dateText} · ${venueText}</p>
+      </div>
+      <div class="ceremony">
+        <h4 id="c2T">${lang === 'bn' ? '💍 শুভ বিবাহ ও আকদ' : '💍 Wedding &amp; Akdh'}</h4>
+        <p>${dateText} · ${timeText} · ${venueText}, ${areaText}</p>
+      </div>
+      <div class="ceremony">
+        <h4 id="c3T">${lang === 'bn' ? '✨ বৌভাত / রিসেপশন' : '✨ Walima / Reception'}</h4>
+        <p>${dateText} · ${venueText}, ${areaText}</p>
+      </div>
+
+      <div class="rsvp">
+        <h3 id="rsvpT">${lang === 'bn' ? 'উপস্থিতি নিশ্চিত করুন (RSVP)' : 'Confirm Your RSVP'}</h3>
+        <form id="rsvpForm" onsubmit="submitRsvp(event)">
+          <input id="rName" required placeholder="${lang === 'bn' ? 'আপনার নাম *' : 'Your Name *'}" />
+          <input id="rCount" type="number" min="1" max="12" value="2" />
+          <textarea id="rMsg" rows="2" placeholder="${lang === 'bn' ? 'দোয়া ও শুভেচ্ছা...' : 'Blessings & wishes...'}"></textarea>
+          <button type="submit" class="submit" id="rBtn">${lang === 'bn' ? 'পাঠিয়ে দিন ✓' : 'Confirm RSVP ✓'}</button>
+        </form>
+        <div id="rDone" style="display:none;text-align:center;padding:8px 0;font-size:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  ${theme.mechanism === 'scroll' ? '<div class="roller"><div class="finial"></div><div class="finial"></div></div>' : ''}
+
+  <div class="tap-hint" id="tapHint"><span id="tapTxt">${lang === 'bn' ? theme.tapBn : theme.tapEn}</span></div>
+</div>
+
+<script>
+  var L = '${lang}';
+  var isOpen = false;
+  function openCard() {
+    if (isOpen) return;
+    isOpen = true;
+    document.getElementById('shell').classList.add('open');
+    document.getElementById('coverTitle').style.display = 'none';
+    document.getElementById('tapHint').classList.add('hidden');
+    document.getElementById('replayBtn').classList.remove('hidden');
+    confetti();
+  }
+  function replay() {
+    isOpen = false;
+    document.getElementById('shell').classList.remove('open');
+    document.getElementById('coverTitle').style.display = 'block';
+    document.getElementById('tapHint').classList.remove('hidden');
+    document.getElementById('replayBtn').classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleLang() {
+    L = L === 'bn' ? 'en' : 'bn';
+    document.getElementById('langBtn').textContent = L === 'bn' ? 'English' : 'বাংলা';
+    document.getElementById('coverSub').textContent = L === 'bn' ? '${theme.coverTagBn}' : '${theme.coverTagEn}';
+    document.getElementById('tapTxt').textContent = L === 'bn' ? '${theme.tapBn}' : '${theme.tapEn}';
+    document.getElementById('stdLbl').textContent = L === 'bn' ? 'তারিখ ও সময়' : 'SAVE THE DATE';
+    document.getElementById('mapLbl').textContent = L === 'bn' ? 'ম্যাপে দেখুন' : 'Open Google Maps';
+    document.getElementById('dL').textContent = L === 'bn' ? 'দিন' : 'Days';
+    document.getElementById('hL').textContent = L === 'bn' ? 'ঘণ্টা' : 'Hours';
+    document.getElementById('mL').textContent = L === 'bn' ? 'মিনিট' : 'Mins';
+    document.getElementById('sL').textContent = L === 'bn' ? 'সেকেন্ড' : 'Secs';
+    document.getElementById('c1T').textContent = L === 'bn' ? '🌼 গায়ে হলুদ' : '🌼 Gaye Holud';
+    document.getElementById('c2T').textContent = L === 'bn' ? '💍 শুভ বিবাহ ও আকদ' : '💍 Wedding & Akdh';
+    document.getElementById('c3T').textContent = L === 'bn' ? '✨ বৌভাত / রিসেপশন' : '✨ Walima / Reception';
+    document.getElementById('rsvpT').textContent = L === 'bn' ? 'উপস্থিতি নিশ্চিত করুন (RSVP)' : 'Confirm Your RSVP';
+    document.getElementById('rBtn').textContent = L === 'bn' ? 'পাঠিয়ে দিন ✓' : 'Confirm RSVP ✓';
+  }
+  function submitRsvp(e) {
+    e.preventDefault();
+    var n = document.getElementById('rName').value.trim();
+    var c = document.getElementById('rCount').value || '2';
+    document.getElementById('rsvpForm').style.display = 'none';
+    var d = document.getElementById('rDone');
+    d.style.display = 'block';
+    d.textContent = L === 'bn'
+      ? 'জাযাকাল্লাহু খাইরান! প্রিয় ' + n + ', ' + c + ' জন অতিথির উপস্থিতি নিশ্চিত হয়েছে।'
+      : 'Thank you ' + n + '! RSVP confirmed for ' + c + ' guest(s).';
+    confetti();
+  }
+  function tick() {
+    var diff = Math.max(0, new Date('2027-01-15T19:00:00+06:00').getTime() - Date.now());
+    document.getElementById('d').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+    document.getElementById('h').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+    document.getElementById('m').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    document.getElementById('s').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+  }
+  tick(); setInterval(tick, 1000);
+  function confetti() {
+    var c = document.getElementById('fx');
+    var ctx = c.getContext('2d');
+    c.width = window.innerWidth; c.height = window.innerHeight;
+    var cols = ['${theme.accent}', '#FFF5C8', '#FAF3E0', '${theme.bg2}'];
+    var ps = [];
+    for (var i = 0; i < 48; i++) {
+      ps.push({ x: c.width / 2, y: c.height * 0.35, vx: (Math.random() - 0.5) * 12, vy: Math.random() * -10 - 2, s: Math.random() * 6 + 4, col: cols[i % cols.length], a: 1 });
+    }
+    var f = 0;
+    function step() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (var i = 0; i < ps.length; i++) {
+        var p = ps[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.a -= 0.012;
+        ctx.globalAlpha = Math.max(0, p.a); ctx.fillStyle = p.col;
+        ctx.fillRect(p.x, p.y, p.s, p.s * 0.6);
+      }
+      if (++f < 90) requestAnimationFrame(step); else ctx.clearRect(0, 0, c.width, c.height);
+    }
+    step();
+  }
+</script>
+</body>
+</html>`;
+}

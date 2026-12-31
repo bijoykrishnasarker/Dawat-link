@@ -11,6 +11,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { WebView } from 'react-native-webview';
+import { buildAnimatedCardHtml } from '../lib/animatedCardHtml';
 import { buildAnimatedPreviewUrl } from '../lib/animatedPreviewUrl';
 import { WEB_SITE_ORIGIN } from '../lib/supabase';
 
@@ -396,6 +398,25 @@ export function AnimatedCardPreviewModal({
     [animStyle, gDisplay, bDisplay, eventTitle, headerText, parentsText, dateText, timeText, venueText, areaText, mapsUrl, lang]
   );
 
+  const nativeCardHtml = useMemo(
+    () =>
+      buildAnimatedCardHtml({
+        animStyle,
+        groomName: gDisplay,
+        brideName: bDisplay,
+        eventTitle,
+        headerText,
+        parentsText,
+        dateText,
+        timeText,
+        venueText,
+        areaText,
+        mapsUrl,
+        lang,
+      }),
+    [animStyle, gDisplay, bDisplay, eventTitle, headerText, parentsText, dateText, timeText, venueText, areaText, mapsUrl, lang]
+  );
+
   const particleTranslateY = particleY.interpolate({
     inputRange: [0, 1],
     outputRange: [-20, 280],
@@ -423,7 +444,18 @@ export function AnimatedCardPreviewModal({
                 allow: 'autoplay; fullscreen',
               })}
             </View>
-          ) : !opened ? (
+          ) : (
+            <View style={styles.webIframeWrap}>
+              <WebView
+                originWhitelist={['*']}
+                source={{ html: nativeCardHtml }}
+                javaScriptEnabled
+                domStorageEnabled
+                style={styles.webIframeWrap}
+              />
+            </View>
+          )}
+          {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
               {animStyle === 'jamdani_royal_scroll' ||
@@ -754,7 +786,7 @@ export function AnimatedCardPreviewModal({
               </TouchableOpacity>
               </ScrollView>
             </View>
-          )}
+          ))}
           {onUseTemplate && (
             <TouchableOpacity
               onPress={() => {

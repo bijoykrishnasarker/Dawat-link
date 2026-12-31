@@ -13,8 +13,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://dawat-link-mobile.vercel.app",
-        "EXPO_PUBLIC_WEB_URL": "https://dawat-link-mobile.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://bijoykrishnasarker.github.io/Dawat-link",
+        "EXPO_PUBLIC_WEB_URL": "https://bijoykrishnasarker.github.io/Dawat-link"
       }
     },
     "production": {
@@ -22,8 +22,8 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://dawat-link-mobile.vercel.app",
-        "EXPO_PUBLIC_WEB_URL": "https://dawat-link-mobile.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://bijoykrishnasarker.github.io/Dawat-link",
+        "EXPO_PUBLIC_WEB_URL": "https://bijoykrishnasarker.github.io/Dawat-link"
       }
     }
   }

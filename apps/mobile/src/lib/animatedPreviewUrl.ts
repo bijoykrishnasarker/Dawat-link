@@ -41,6 +41,19 @@ export function studioTemplateIdFor(animStyle: AnimationStyleKey): string {
 
 export function buildAnimatedPreviewUrl(origin: string, params: AnimatedPreviewUrlParams): string {
   const base = origin.replace(/\/+$/, '');
+  const query = buildQuery(params);
+  return `${base}/preview?${query.toString()}`;
+}
+
+export function buildPublicShareUrl(origin: string, params: AnimatedPreviewUrlParams): string {
+  const base = origin.replace(/\/+$/, '');
+  const query = buildQuery(params);
+  // Local dev guest-web serves the live viewer at /preview; GitHub Pages serves it at /.
+  const path = base.includes('localhost') || base.includes('127.0.0.1') ? '/preview' : '/';
+  return `${base}${path}?${query.toString()}`;
+}
+
+function buildQuery(params: AnimatedPreviewUrlParams): URLSearchParams {
   const query = new URLSearchParams();
   query.set('tpl', studioTemplateIdFor(params.animStyle));
   if (params.groomName?.trim()) query.set('groom', params.groomName.trim());
@@ -54,5 +67,5 @@ export function buildAnimatedPreviewUrl(origin: string, params: AnimatedPreviewU
   if (params.areaText?.trim()) query.set('area', params.areaText.trim());
   if (params.mapsUrl?.trim()) query.set('maps', params.mapsUrl.trim());
   if (params.lang) query.set('lang', params.lang);
-  return `${base}/preview?${query.toString()}`;
+  return query;
 }

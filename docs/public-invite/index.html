@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>DawatLink — Digital Wedding Invitation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; width: 100%; font-family: Georgia, "Noto Serif Bengali", serif; overflow-x: hidden; }
+    body { padding: 14px 12px 36px; transition: background 0.4s ease; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; max-width: 420px; margin: 0 auto 10px; }
+    .pill { border: 1px solid rgba(255,255,255,0.45); background: rgba(15,10,12,0.72); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 13px; border-radius: 999px; cursor: pointer; }
+    .pill.hidden { visibility: hidden; }
+    .stage { max-width: 420px; margin: 0 auto; position: relative; }
+    .cover-title { text-align: center; margin-bottom: 14px; color: #FFF8E7; }
+    .cover-title small { display: block; font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 700; }
+    .cover-title strong { font-size: 17px; }
+    .roller { height: 24px; margin: 0 -8px; border-radius: 999px; position: relative; z-index: 20; background: linear-gradient(180deg, #7A5C12, #D4AF37 25%, #FFF4C4 48%, #D4AF37 72%, #6E510E); box-shadow: 0 6px 16px rgba(0,0,0,0.45); display: none; align-items: center; justify-content: space-between; padding: 0 5px; }
+    .roller.show { display: flex; }
+    .finial { width: 18px; height: 30px; border-radius: 6px; background: linear-gradient(180deg, #6B4E0F, #FFF4C4, #6B4E0F); border: 1px solid #FFF4C4; }
+    .card-shell { position: relative; width: 100%; border-radius: 20px; border: 2px solid #D4AF37; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.45); min-height: 400px; max-height: 440px; transition: max-height 1.1s cubic-bezier(0.22,1,0.36,1); }
+    .card-shell.scroll-mode { min-height: 140px; max-height: 145px; }
+    .card-shell.doors-mode { border-radius: 170px 170px 24px 24px; }
+    .card-shell.open { max-height: 2800px; min-height: 520px; }
+    .cover-overlay { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .card-shell.open .cover-overlay { pointer-events: none; }
+    .panel { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform 0.95s cubic-bezier(0.22,1,0.36,1), opacity 0.8s ease; }
+    .panel.left { left: 0; border-right: 1px solid rgba(255,255,255,0.35); }
+    .panel.right { right: 0; border-left: 1px solid rgba(255,255,255,0.35); }
+    .card-shell.open .panel.left { transform: translateX(-102%); opacity: 0.15; }
+    .card-shell.open .panel.right { transform: translateX(102%); opacity: 0.15; }
+    .seal { position: relative; z-index: 35; width: 92px; height: 92px; border-radius: 50%; border: 2.5px solid #FFF4D2; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(0,0,0,0.45); animation: pulse 2.4s infinite; transition: transform 0.5s, opacity 0.5s; }
+    .card-shell.open .seal { transform: scale(1.25); opacity: 0; }
+    .inside { padding: 28px 20px 24px; text-align: center; opacity: 0; transform: translateY(16px); transition: opacity 0.75s ease 0.35s, transform 0.75s ease 0.35s; }
+    .card-shell.open .inside { opacity: 1; transform: translateY(0); }
+    .names { margin: 16px 0; padding: 14px 6px; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; font-size: 30px; font-weight: 700; font-style: italic; }
+    .cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 16px 0; }
+    .cd-cell { border-radius: 12px; padding: 9px 4px; color: #FFF8E7; }
+    .cd-cell b { display: block; font-size: 18px; }
+    .cd-cell span { font-size: 10px; opacity: 0.85; }
+    .ceremony { text-align: left; border-radius: 14px; border: 1px solid rgba(212,175,55,0.45); padding: 11px 13px; margin-bottom: 8px; }
+    .rsvp { margin-top: 16px; border-radius: 16px; border: 1.5px solid #D4AF37; padding: 16px; color: #FFF8E7; text-align: left; }
+    .rsvp input, .rsvp textarea { width: 100%; border-radius: 10px; border: 1px solid #D4AF37; padding: 9px 11px; font-size: 13px; margin-bottom: 8px; background: #FFFDF8; color: #221814; }
+    .rsvp button { width: 100%; border: none; border-radius: 10px; padding: 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .tap-hint { text-align: center; margin-top: 16px; }
+    .tap-hint span { display: inline-block; padding: 7px 16px; border-radius: 999px; background: rgba(15,10,12,0.75); border: 1px solid rgba(212,175,55,0.7); color: #FFF8E7; font-size: 12px; font-weight: 600; animation: pulse 2.2s infinite; }
+    #fx { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  </style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="topbar">
+  <button id="replayBtn" class="pill hidden" onclick="replay()">↺ Replay</button>
+  <button id="langBtn" class="pill" onclick="toggleLang()">English</button>
+</div>
+<div class="stage">
+  <div class="cover-title" id="coverTitle"><small id="tplName"></small><strong id="coverSub"></strong></div>
+  <div class="roller" id="rollerTop"><div class="finial"></div><div class="finial"></div></div>
+  <div class="card-shell" id="shell">
+    <div class="cover-overlay" onclick="openCard()">
+      <div class="panel left" id="pLeft"></div>
+      <div class="panel right" id="pRight"></div>
+      <div class="seal" id="seal"><small id="sealTop">শুভ বিবাহ</small><b id="initials">A &amp; M</b></div>
+    </div>
+    <div class="inside" id="inside">
+      <div id="motif" style="font-size:24px;margin-bottom:6px;"></div>
+      <div id="headerTxt" style="font-size:15px;font-weight:700;"></div>
+      <div id="evTitle" style="display:inline-block;margin-top:10px;padding:4px 14px;border-radius:999px;border:1px solid currentColor;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;"></div>
+      <div class="names" id="names"></div>
+      <p id="parentsTxt" style="font-size:13px;opacity:0.86;margin-bottom:14px;"></p>
+      <div style="border:1px solid rgba(212,175,55,0.6);border-radius:14px;padding:12px;margin-bottom:14px;">
+        <div id="stdLbl" style="font-size:10px;letter-spacing:2px;font-weight:700;">SAVE THE DATE</div>
+        <div id="dateTime" style="font-size:15px;font-weight:700;margin-top:4px;"></div>
+        <div id="venueFull" style="font-size:12.5px;margin-top:4px;opacity:0.88;"></div>
+        <a id="mapLink" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:9px;padding:9px 18px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;"></a>
+      </div>
+      <div class="cd-grid" id="cdGrid">
+        <div class="cd-cell"><b id="d">00</b><span id="dL">দিন</span></div>
+        <div class="cd-cell"><b id="h">00</b><span id="hL">ঘণ্টা</span></div>
+        <div class="cd-cell"><b id="m">00</b><span id="mL">মিনিট</span></div>
+        <div class="cd-cell"><b id="s">00</b><span id="sL">সেকেন্ড</span></div>
+      </div>
+      <div class="ceremony"><h4 id="c1T"></h4><p id="c1D"></p></div>
+      <div class="ceremony"><h4 id="c2T"></h4><p id="c2D"></p></div>
+      <div class="ceremony"><h4 id="c3T"></h4><p id="c3D"></p></div>
+      <div class="rsvp" id="rsvpBox">
+        <h3 id="rsvpT" style="text-align:center;font-size:15px;margin-bottom:10px;"></h3>
+        <form id="rsvpForm" onsubmit="submitRsvp(event)">
+          <input id="rName" required placeholder="Your Name *" />
+          <input id="rCount" type="number" min="1" max="12" value="2" />
+          <textarea id="rMsg" rows="2" placeholder="Blessings..."></textarea>
+          <button type="submit" id="rBtn"></button>
+        </form>
+        <div id="rDone" style="display:none;text-align:center;padding:8px 0;font-size:13px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="roller" id="rollerBot"><div class="finial"></div><div class="finial"></div></div>
+  <div class="tap-hint" id="tapHint"><span id="tapTxt"></span></div>
+</div>
+<script>
+  var THEMES = {
+    'jamdani-royal-scroll': { name:'Jamdani Royal Scroll', mode:'scroll', bg:'#3D0810', bg2:'#5B0F1A', card:'#FAF3E0', ink:'#3D0810', acc:'#D4AF37', seal:'#D4AF37', sInk:'#3D0810', sym:'⚜️', subBn:'রাজকীয় জামদানি স্ক্রল', subEn:'Jamdani Royal Scroll' },
+    'mughal-jali-archway': { name:'Mughal Jali Archway', mode:'doors', bg:'#06211A', bg2:'#0F4235', card:'#092C23', ink:'#F7E7CE', acc:'#E6C587', seal:'#E6C587', sInk:'#06211A', sym:'🕌', subBn:'মুঘল শাহী জালি দরজা', subEn:'Mughal Jali Archway' },
+    'sacred-hands-temple': { name:'Sacred Hands & Temple', mode:'env', bg:'#D9C09A', bg2:'#E7D4B6', card:'#F6ECDC', ink:'#4A2C1D', acc:'#6E1420', seal:'#6E1420', sInk:'#F4E9D6', sym:'🕉️', subBn:'মঙ্গল বিবাহ পত্র', subEn:'Sacred Temple Parchment' },
+    'royal-crimson-palace': { name:'Royal Crimson Palace', mode:'doors', bg:'#42050B', bg2:'#7A0D18', card:'#5B0A13', ink:'#FAF0E1', acc:'#E8C574', seal:'#E8C574', sInk:'#42050B', sym:'👑', subBn:'রাজকীয় প্রাসাদ আমন্ত্রণ', subEn:'Royal Crimson Palace' },
+    'crimson-tulip-olive': { name:'Crimson Tulip & Olive', mode:'env', bg:'#6B7B4E', bg2:'#98A776', card:'#FCF8F4', ink:'#4B3A40', acc:'#8B2645', seal:'#4F5E34', sInk:'#F7F9F1', sym:'🌷', subBn:'টিউলিপ ও অলিভ খাম', subEn:'Crimson Tulip Envelope' },
+    'crimson-satin-curtain': { name:'Crimson Satin Curtain', mode:'doors', bg:'#4B0516', bg2:'#7B112B', card:'#FAF3E9', ink:'#6B0C23', acc:'#D6AE68', seal:'#FAF3E9', sInk:'#6B0C23', sym:'🎭', subBn:'সাটিন পর্দা ও আইভরি আর্চ', subEn:'Crimson Satin Curtain' },
+    'paper-cut-gazebo': { name:'Paper-Cut Gazebo', mode:'doors', bg:'#D5C3B0', bg2:'#EFE5DA', card:'#FBF7F2', ink:'#4B382D', acc:'#5A6F88', seal:'#5A6F88', sInk:'#FAF5EE', sym:'🏛️', subBn:'থ্রিডি পেপার-কাট গেজেবো', subEn:'3D Paper-Cut Gazebo' },
+    'bangla-illustrated': { name:'Bangla Illustrated', mode:'env', bg:'#F2E7D8', bg2:'#FBF7F2', card:'#FFFDF9', ink:'#7A1F2B', acc:'#C49A45', seal:'#8B2230', sInk:'#FDF3E7', sym:'💌', subBn:'একটা দাওয়াত আছে', subEn:'You Have an Invitation' },
+    'rose-gold-mughal': { name:'Rose Gold Mughal', mode:'scroll', bg:'#9E3E50', bg2:'#C96878', card:'#FFF6F4', ink:'#7A2738', acc:'#E8B4A0', seal:'#F0C8B8', sInk:'#7A2738', sym:'🎀', subBn:'রোজ গোল্ড মুঘল ট্যাসেল', subEn:'Rose Gold Mughal' },
+    'ever-after-burgundy': { name:'Ever After Burgundy', mode:'doors', bg:'#2F1016', bg2:'#4A1C24', card:'#3D151D', ink:'#F4ECE6', acc:'#D4AF7A', seal:'#D4AF7A', sInk:'#3A141B', sym:'🍷', subBn:'বার্গান্ডি ভেলভেট পকেটফোল্ড', subEn:'Ever After Burgundy' },
+    'pearl-arch-linen': { name:'Pearl Arch & Linen', mode:'env', bg:'#E8DDD0', bg2:'#F6F1EA', card:'#FFFDFB', ink:'#8C2D3A', acc:'#C97A84', seal:'#9E3B47', sInk:'#FFFFFF', sym:'🦪', subBn:'পার্ল আর্চ ও ফ্লোরাল লিনেন', subEn:'Pearl Arch & Linen' },
+    'botanical-curtain-olive': { name:'Botanical Curtain', mode:'doors', bg:'#E6D6D8', bg2:'#F4E7E9', card:'#FCF7F6', ink:'#4A3B3D', acc:'#5B7044', seal:'#6E7A4B', sInk:'#FFFFFF', sym:'🌿', subBn:'বোটানিক্যাল কার্টেন', subEn:'Botanical Curtain' },
+    'royal-lotus-nikkah': { name:'Royal Lotus Biye', mode:'doors', bg:'#E8DFD3', bg2:'#F5F1EB', card:'#FFFDF8', ink:'#8B3A3A', acc:'#B8925A', seal:'#B8925A', sInk:'#FFFDF7', sym:'🪷', subBn:'রয়্যাল লোটাস বিয়ে', subEn:'Royal Lotus Biye' },
+    'lavender-cloud': { name:'Lavender Cloud', mode:'env', bg:'#9E8CC9', bg2:'#D8CEF2', card:'#FAF6FF', ink:'#2B1F47', acc:'#6B4EAE', seal:'#F6CFE0', sInk:'#6E3552', sym:'🕊️', subBn:'ল্যাভেন্ডার ক্লাউড', subEn:'Dreamy Lavender Cloud' }
+  };
+  var q = new URLSearchParams(window.location.search);
+  var T = THEMES[q.get('tpl')] || THEMES['jamdani-royal-scroll'];
+  var L = q.get('lang') === 'en' ? 'en' : 'bn';
+  var groom = q.get('groom') || 'Adnan';
+  var bride = q.get('bride') || 'Maisha';
+  var title = q.get('title') || (L === 'bn' ? 'শুভ বিবাহ' : 'Wedding Celebration');
+  var header = q.get('header') || 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم';
+  var parents = q.get('parents') || '';
+  var dateStr = q.get('date') || '15 January 2027';
+  var timeStr = q.get('time') || '7:30 PM';
+  var venue = q.get('venue') || 'Rose Garden Convention Hall';
+  var area = q.get('area') || 'Dhaka, Bangladesh';
+  var maps = q.get('maps') || ('https://maps.google.com/?q=' + encodeURIComponent(venue + ' ' + area));
+
+  document.title = groom + ' & ' + bride + ' — DawatLink';
+  document.body.style.background = 'linear-gradient(170deg,' + T.bg2 + ',' + T.bg + ')';
+  document.body.style.color = T.ink;
+  var shell = document.getElementById('shell');
+  shell.style.background = T.card;
+  shell.style.borderColor = T.acc;
+  if (T.mode === 'scroll') { shell.classList.add('scroll-mode'); document.getElementById('rollerTop').classList.add('show'); document.getElementById('rollerBot').classList.add('show'); }
+  if (T.mode === 'doors') shell.classList.add('doors-mode');
+  document.getElementById('pLeft').style.background = 'linear-gradient(160deg,' + T.bg2 + ',' + T.bg + ')';
+  document.getElementById('pRight').style.background = 'linear-gradient(160deg,' + T.bg2 + ',' + T.bg + ')';
+  var seal = document.getElementById('seal');
+  seal.style.background = T.seal; seal.style.color = T.sInk;
+  document.getElementById('initials').textContent = (groom[0] || 'A').toUpperCase() + ' & ' + (bride[0] || 'M').toUpperCase();
+  document.getElementById('tplName').textContent = T.name;
+  document.getElementById('motif').textContent = T.sym;
+  document.getElementById('headerTxt').textContent = header;
+  document.getElementById('headerTxt').style.color = T.acc;
+  document.getElementById('evTitle').textContent = title;
+  document.getElementById('names').textContent = groom + ' & ' + bride;
+  document.getElementById('parentsTxt').textContent = parents;
+  document.getElementById('dateTime').textContent = dateStr + ' · ' + timeStr;
+  document.getElementById('venueFull').textContent = '📍 ' + venue + ', ' + area;
+  var mapLink = document.getElementById('mapLink');
+  mapLink.href = /^https?:\/\//i.test(maps) ? maps : ('https://maps.google.com/?q=' + encodeURIComponent(venue + ' ' + area));
+  mapLink.style.background = T.acc; mapLink.style.color = T.sInk;
+  document.querySelectorAll('.cd-cell').forEach(function(el){ el.style.background = T.bg2; });
+  document.getElementById('rsvpBox').style.background = T.bg2;
+  document.getElementById('rBtn').style.background = T.acc;
+  document.getElementById('rBtn').style.color = T.sInk;
+  document.getElementById('c1D').textContent = dateStr + ' · ' + venue;
+  document.getElementById('c2D').textContent = dateStr + ' · ' + timeStr + ' · ' + venue + ', ' + area;
+  document.getElementById('c3D').textContent = dateStr + ' · ' + venue + ', ' + area;
+
+  function applyLang() {
+    document.getElementById('langBtn').textContent = L === 'bn' ? 'English' : 'বাংলা';
+    document.getElementById('coverSub').textContent = L === 'bn' ? T.subBn : T.subEn;
+    document.getElementById('tapTxt').textContent = L === 'bn' ? 'খুলতে সিলে ক্লিক করুন ✨' : 'Tap Seal to Open ✨';
+    document.getElementById('stdLbl').textContent = L === 'bn' ? 'তারিখ ও সময়' : 'SAVE THE DATE';
+    document.getElementById('mapLink').textContent = L === 'bn' ? 'ম্যাপে দেখুন' : 'Open Google Maps';
+    document.getElementById('dL').textContent = L === 'bn' ? 'দিন' : 'Days';
+    document.getElementById('hL').textContent = L === 'bn' ? 'ঘণ্টা' : 'Hours';
+    document.getElementById('mL').textContent = L === 'bn' ? 'মিনিট' : 'Mins';
+    document.getElementById('sL').textContent = L === 'bn' ? 'সেকেন্ড' : 'Secs';
+    document.getElementById('c1T').textContent = L === 'bn' ? '🌼 গায়ে হলুদ' : '🌼 Gaye Holud';
+    document.getElementById('c2T').textContent = L === 'bn' ? '💍 শুভ বিবাহ ও আকদ' : '💍 Wedding & Akdh';
+    document.getElementById('c3T').textContent = L === 'bn' ? '✨ বৌভাত / রিসেপশন' : '✨ Walima / Reception';
+    document.getElementById('rsvpT').textContent = L === 'bn' ? 'উপস্থিতি নিশ্চিত করুন (RSVP)' : 'Confirm Your RSVP';
+    document.getElementById('rBtn').textContent = L === 'bn' ? 'পাঠিয়ে দিন ✓' : 'Confirm RSVP ✓';
+  }
+  applyLang();
+
+  var opened = false;
+  function openCard() {
+    if (opened) return;
+    opened = true;
+    shell.classList.add('open');
+    document.getElementById('coverTitle').style.display = 'none';
+    document.getElementById('tapHint').style.display = 'none';
+    document.getElementById('replayBtn').classList.remove('hidden');
+  }
+  function replay() {
+    opened = false;
+    shell.classList.remove('open');
+    document.getElementById('coverTitle').style.display = 'block';
+    document.getElementById('tapHint').style.display = 'block';
+    document.getElementById('replayBtn').classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleLang() { L = L === 'bn' ? 'en' : 'bn'; applyLang(); }
+  function submitRsvp(e) {
+    e.preventDefault();
+    var n = document.getElementById('rName').value.trim();
+    var c = document.getElementById('rCount').value || '2';
+    document.getElementById('rsvpForm').style.display = 'none';
+    var d = document.getElementById('rDone');
+    d.style.display = 'block';
+    d.textContent = L === 'bn' ? 'জাযাকাল্লাহু খাইরান! প্রিয় ' + n + ', ' + c + ' জন অতিথির উপস্থিতি নিশ্চিত হয়েছে।' : 'Thank you ' + n + '! RSVP confirmed for ' + c + ' guest(s).';
+  }
+  function tick() {
+    var diff = Math.max(0, new Date('2027-01-15T19:00:00+06:00').getTime() - Date.now());
+    document.getElementById('d').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+    document.getElementById('h').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+    document.getElementById('m').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    document.getElementById('s').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+  }
+  tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

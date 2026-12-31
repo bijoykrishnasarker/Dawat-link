@@ -9,6 +9,9 @@ import type { GuestTemplate, PrintedCard } from '../lib/templateCatalog';
 import type { AppLocale } from '../lib/i18n';
 import { eventNames, publishEvent } from '../lib/publishEvent';
 import type { CardDesign } from '../shared/CardArt';
+import { buildPublicShareUrl } from '../lib/animatedPreviewUrl';
+import { WEB_SITE_ORIGIN } from '../lib/supabase';
+import { cardNames } from './create/CardThumb';
 import { DetailsScreen } from './DetailsScreen';
 import { PreviewScreen } from './PreviewScreen';
 import { TemplatesScreen } from './TemplatesScreen';
@@ -23,6 +26,7 @@ export interface PublishedEventDraft {
   hostNamesBn: string;
   subEventCount: number;
   variant: FrameVariant;
+  shareUrl?: string;
 }
 
 export type WizardStep = 'details' | 'design' | 'venue' | 'preview';
@@ -58,7 +62,28 @@ export function CreateEventWizard({ initialStep = 'details', initialVariant = 'e
   const publish = async (slug: string) => {
     update({ slug });
     await publishEvent(draft, slug);
-    onPublished({ slug, category: draft.category, ...eventNames(draft), subEventCount: draft.ceremonies.length, variant: draft.variant });
+    const resolved = eventNames(draft);
+    const names = cardNames(draft, draft.cardLang);
+    const brideName = names[0] ?? (draft.cardLang === 'bn' ? 'কনে' : 'Bride');
+    const groomName = names[1] ?? brideName;
+    const shareUrl = buildPublicShareUrl(WEB_SITE_ORIGIN, {
+      animStyle: draft.animStyle,
+      groomName,
+      brideName,
+      eventTitle: draft.cardLang === 'bn' ? resolved.titleBn : resolved.titleEn,
+      headerText: draft.religiousHeader.trim() || undefined,
+      parentsText:
+        draft.cardLang === 'bn'
+          ? (draft.parentsBn.trim() || draft.parentsEn.trim() || undefined)
+          : (draft.parentsEn.trim() || draft.parentsBn.trim() || undefined),
+      dateText: draft.dateStr.trim() || undefined,
+      timeText: draft.timeStr.trim() || undefined,
+      venueText: draft.venueStr.trim() || undefined,
+      areaText: draft.landmarkStr.trim() || undefined,
+      mapsUrl: draft.mapsUrl.trim() || undefined,
+      lang: draft.cardLang,
+    });
+    onPublished({ slug, category: draft.category, ...resolved, subEventCount: draft.ceremonies.length, variant: draft.variant, shareUrl });
   };
 
   const toPreview = () => {

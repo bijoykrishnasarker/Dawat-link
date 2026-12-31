@@ -406,6 +406,7 @@ function HostApp() {
           <ShareSheetScreen
             slug={activeEvent.slug || 'my-wedding-invite'}
             hostNamesBn={activeEvent.hostNamesBn || activeEvent.hostNamesEn}
+            shareUrl={activeEvent.shareUrl}
             locale={locale}
             design={selectedDesign}
             onPrint={() => setStackScreen('print')}

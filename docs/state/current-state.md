@@ -16,3 +16,4 @@ Project status: in progress
 | 019 | Jamdani Royal Scroll & Mughal Jali Archway templates | bijoykrishnasarker | main | 07 | Released |
 | 020 | App speed & instant live preview optimization | bijoykrishnasarker | main | 01 | Waiting for G1 approval |
 | 021 | Fix Android half-screen layout glitch in Screen | bijoykrishnasarker | main | 07 | Released |
+| 022 | Android WebView real animations & self-contained share links | bijoykrishnasarker | main | 07 | Released |

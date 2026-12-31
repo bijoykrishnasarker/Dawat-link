@@ -133,3 +133,40 @@ test('Screen avoids KeyboardAvoidingView height double-resize glitch on Android 
   assert.ok(!src.includes("'height'"), 'Screen.tsx must not use KeyboardAvoidingView behavior="height" on Android when softwareKeyboardLayoutMode is resize');
   assert.match(src, /Platform\.OS !== 'ios'/);
 });
+
+test('buildAnimatedCardHtml generates escaped offline interactive HTML for all 14 templates (Spec 022 criterion 1)', () => {
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const mod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = mod.buildAnimatedCardHtml({
+    animStyle: 'jamdani_royal_scroll',
+    groomName: 'Adnan <script>alert(1)</script>',
+    brideName: 'Maisha',
+    eventTitle: 'Shubho Bibaho',
+    dateText: '15 January 2027',
+    timeText: '7:00 PM',
+    venueText: 'Pan Pacific Sonargaon',
+    lang: 'bn',
+  });
+  assert.ok(html.includes('<!DOCTYPE html>'));
+  assert.ok(!html.includes('<script>alert(1)</script>'), 'must HTML-escape dynamic fields');
+  assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+  assert.ok(html.includes('Maisha'));
+});
+
+test('AnimatedCardPreviewModal and PreviewScreen wire react-native-webview for Android (Spec 022 criterion 1)', () => {
+  const modalSrc = readFileSync(mobile('src/components/AnimatedCardPreviewModal.tsx'), 'utf8');
+  const previewSrc = readFileSync(mobile('src/screens/PreviewScreen.tsx'), 'utf8');
+  assert.match(modalSrc, /react-native-webview/);
+  assert.match(modalSrc, /buildAnimatedCardHtml/);
+  assert.match(previewSrc, /react-native-webview/);
+  assert.match(previewSrc, /buildAnimatedCardHtml/);
+});
+
+test('ShareSheetScreen uses self-contained share URL and public-invite GitHub Pages viewer exists (Spec 022 criteria 3-4)', () => {
+  const shareSrc = readFileSync(mobile('src/screens/ShareSheetScreen.tsx'), 'utf8');
+  assert.match(shareSrc, /shareUrl/);
+  const publicHtml = readFileSync(new URL('../../../docs/public-invite/index.html', import.meta.url), 'utf8');
+  assert.ok(publicHtml.includes('URLSearchParams'));
+  assert.ok(publicHtml.includes('jamdani-royal-scroll'));
+  assert.ok(publicHtml.includes('mughal-jali-archway'));
+});

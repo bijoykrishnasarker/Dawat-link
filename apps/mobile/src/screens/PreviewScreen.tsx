@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { WebView } from 'react-native-webview';
 import { tokens } from '@dawatlink/design-tokens';
 import { AnimatedCardPreviewModal } from '../components/AnimatedCardPreviewModal';
+import { buildAnimatedCardHtml } from '../lib/animatedCardHtml';
 import { buildAnimatedPreviewUrl } from '../lib/animatedPreviewUrl';
 import { ANIMATION_COVERS } from '../lib/animationCovers';
 import { TEMPLATE_ANIMATIONS } from '../lib/eventCatalog';
@@ -17,7 +19,6 @@ import { Input } from '../shared/Input';
 import { Ornament } from '../shared/Ornament';
 import { Segmented } from '../shared/Segmented';
 import { cardNames } from './create/CardThumb';
-import { InvitationPreview } from './create/InvitationPreview';
 import { StepLayout } from './create/StepLayout';
 import type { StepProps } from './create/types';
 
@@ -86,12 +87,31 @@ export function PreviewScreen(props: Props) {
     ]
   );
 
-  // Debounce iframe src updates while typing so the inline editor stays smooth.
+  // Debounce iframe/WebView updates while typing so the inline editor stays smooth.
   const [debouncedUrl, setDebouncedUrl] = useState(liveUrl);
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedUrl(liveUrl), 300);
     return () => clearTimeout(timer);
   }, [liveUrl]);
+
+  const nativeCardHtml = useMemo(
+    () =>
+      buildAnimatedCardHtml({
+        animStyle: draft.animStyle,
+        groomName,
+        brideName,
+        eventTitle,
+        headerText: draft.religiousHeader.trim() || undefined,
+        parentsText: parentsText || undefined,
+        dateText: draft.dateStr.trim() || '15 January 2027',
+        timeText: draft.timeStr.trim() || '7:30 PM',
+        venueText,
+        areaText,
+        mapsUrl: draft.mapsUrl.trim() || undefined,
+        lang: draft.cardLang,
+      }),
+    [draft.animStyle, groomName, brideName, eventTitle, draft.religiousHeader, parentsText, draft.dateStr, draft.timeStr, venueText, areaText, draft.mapsUrl, draft.cardLang]
+  );
 
   const langSuffix = draft.cardLang === 'en' ? 'En' : 'Bn';
   const textField = (field: 'brideName' | 'groomName' | 'honoree' | 'parents') => {
@@ -164,7 +184,16 @@ export function PreviewScreen(props: Props) {
               })}
             </View>
           ) : (
-            <InvitationPreview draft={draft} side="inside" />
+            <View style={[styles.liveFrame, { width: frameWidth, height: frameHeight }]}>
+              <WebView
+                originWhitelist={['*']}
+                source={{ html: nativeCardHtml }}
+                javaScriptEnabled
+                domStorageEnabled
+                nestedScrollEnabled
+                style={styles.nativeWebView}
+              />
+            </View>
           )}
         </View>
       </View>
@@ -324,6 +353,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.ink,
     ...tokens.shadows.invitation,
   },
+  nativeWebView: { flex: 1, backgroundColor: tokens.colors.ink },
   editorCard: {
     marginTop: 14,
     marginBottom: 8,
