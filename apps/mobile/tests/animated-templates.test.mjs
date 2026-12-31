@@ -127,3 +127,9 @@ test('Jamdani Royal Scroll and Mughal Jali Archway experiences and preview URLs 
   assert.match(mod.buildAnimatedPreviewUrl('http://localhost:3005', { animStyle: 'jamdani_royal_scroll' }), /tpl=jamdani-royal-scroll/);
   assert.match(mod.buildAnimatedPreviewUrl('http://localhost:3005', { animStyle: 'mughal_jali_archway' }), /tpl=mughal-jali-archway/);
 });
+
+test('Screen avoids KeyboardAvoidingView height double-resize glitch on Android (Spec 021)', () => {
+  const src = readFileSync(mobile('src/shared/Screen.tsx'), 'utf8');
+  assert.ok(!src.includes("'height'"), 'Screen.tsx must not use KeyboardAvoidingView behavior="height" on Android when softwareKeyboardLayoutMode is resize');
+  assert.match(src, /Platform\.OS !== 'ios'/);
+});

@@ -14,3 +14,5 @@ Project status: in progress
 | 017 | Preserve current page on reload | bijoykrishnasarker | main | 07 | Released |
 | 018 | Bilingual EN/BN switch inside card preview | bijoykrishnasarker | main | 01 | Waiting for G1 approval |
 | 019 | Jamdani Royal Scroll & Mughal Jali Archway templates | bijoykrishnasarker | main | 07 | Released |
+| 020 | App speed & instant live preview optimization | bijoykrishnasarker | main | 01 | Waiting for G1 approval |
+| 021 | Fix Android half-screen layout glitch in Screen | bijoykrishnasarker | main | 07 | Released |

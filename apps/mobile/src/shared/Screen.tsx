@@ -33,16 +33,14 @@ export function Screen({ backdrop, top, footer, tabBar, contentStyle, children }
     </>
   );
 
-  if (Platform.OS === 'web') {
+  // Android already handles keyboard resizing natively via app.json softwareKeyboardLayoutMode="resize".
+  // Wrapping Android in KeyboardAvoidingView behavior="height" causes double-resizing and stuck half-screen layouts.
+  if (Platform.OS !== 'ios') {
     return <View style={styles.screen}>{inner}</View>;
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 12}
-    >
+    <KeyboardAvoidingView style={styles.screen} behavior="padding" keyboardVerticalOffset={0}>
       {inner}
     </KeyboardAvoidingView>
   );
