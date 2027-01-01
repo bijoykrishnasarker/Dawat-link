@@ -44,3 +44,4 @@ Project status: in progress
 | 047 | Exact Kollyani DawatLink cover & play-to-start video flow | bijoykrishnasarker | main | 07 | Released |
 | 048 | Porinoy (পরিণয়) peeking-bride 8-scene Bengali video card | bijoykrishnasarker | main | 07 | Released |
 | 049 | Shornomohol (স্বর্ণমহল) golden palace 6-scene video card | bijoykrishnasarker | main | 07 | Released |
+| 050 | Shubhodristi (শুভদৃষ্টি) Hindu wedding 4-scene video card | bijoykrishnasarker | main | 07 | Released |

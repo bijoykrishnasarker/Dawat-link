@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 25 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 26 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 25);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 26);
   assert.ok(!catalog.GUEST_TEMPLATES.some((t) => t.id === 'sacred-hands-temple'), 'sacred-hands-temple must be removed (Spec 028)');
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
@@ -378,7 +378,7 @@ test('TemplatesScreen filters cards by Event and Basic / Premium / Video Invitat
   assert.equal(catalog.GUEST_TEMPLATES.find((t) => t.id === 'royal-lotus-nikkah')?.category, 'video');
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'normal').length, 9);
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'premium').length, 7);
-  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'video').length, 9);
+  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'video').length, 10);
 
   const screenSrc = readFileSync(mobile('src/screens/TemplatesScreen.tsx'), 'utf8');
   assert.match(screenSrc, /'Basic'/);
@@ -499,5 +499,29 @@ test('Shornomohol golden palace 6-scene video card is wired under video category
     lang: 'en',
   });
   assert.ok(html.includes('Shornomohol'));
+  assert.ok(html.includes('DAWATLINK'));
+});
+
+test('Shubhodristi Hindu wedding 4-scene video card is wired under video category (Spec 050)', () => {
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/ShubhodristiVideoExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /ShubhodristiVideoExperience/);
+  assert.match(expSrc, /shubhodristi-cover\.jpg/);
+  assert.match(expSrc, /শ্রী শ্রী প্রজাপতয়ে নমঃ/);
+  assert.match(expSrc, /Your presence will make our day extra special/);
+  assert.match(expSrc, /DAWATLINK/);
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'shubhodristi_video',
+    groomName: 'Anil Kumar',
+    brideName: 'Priya Nandi',
+    dateText: 'Wednesday, 19 December 2026',
+    timeText: 'At 8 PM',
+    venueText: 'Shenakunja',
+    areaText: 'Dhaka Cantonment',
+    lang: 'en',
+  });
+  assert.ok(html.includes('Shubhodristi'));
   assert.ok(html.includes('DAWATLINK'));
 });

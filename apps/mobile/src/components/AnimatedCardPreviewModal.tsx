@@ -45,8 +45,10 @@ const MEHFIL_COVER_IMG = require('../../assets/themes/mehfil-royal-video/mehfil-
 const KOLLYANI_COVER_IMG = require('../../assets/themes/kollyani-video/kollyani-cover.jpg');
 const PORINOY_COVER_IMG = require('../../assets/themes/porinoy-video/porinoy-cover.jpg');
 const SHORNOMOHOL_COVER_IMG = require('../../assets/themes/shornomohol-video/shornomohol-cover.jpg');
+const SHUBHODRISTI_COVER_IMG = require('../../assets/themes/shubhodristi-video/shubhodristi-cover.jpg');
 
 export type AnimationStyleKey =
+  | 'shubhodristi_video'
   | 'shornomohol_video'
   | 'porinoy_video'
   | 'kollyani_video'
@@ -90,6 +92,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'shubhodristi_video',
+    label: 'Shubhodristi Video (শুভদৃষ্টি) 🪔',
+    desc: 'শ্রী শ্রী প্রজাপতয়ে নমঃ, গাঁটছড়া, ময়ূর মুকুট ও ৪-সিন হিন্দু বিবাহ ভিডিও',
+    envBg: '#F3E6D3',
+    flapBg: '#E4CEB0',
+    sealBg: '#8A1B27',
+    sealInk: '#FFF8EA',
+    skyTop: '#FFFBF3',
+    skyBottom: '#EBD6B9',
+    ink: '#5C2018',
+    accent: '#8A1B27',
+    particle: '🪔',
+  },
   {
     id: 'shornomohol_video',
     label: 'Shornomohol Video (স্বর্ণমহল) 🕌',
@@ -642,7 +658,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'shornomohol_video' ||
+              {animStyle === 'shubhodristi_video' ||
+              animStyle === 'shornomohol_video' ||
               animStyle === 'porinoy_video' ||
               animStyle === 'kollyani_video' ||
               animStyle === 'mehfil_royal_video' ||
@@ -669,7 +686,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'royal_crimson_palace' ? (
                 <Image
                   source={
-                    animStyle === 'shornomohol_video'
+                    animStyle === 'shubhodristi_video'
+                      ? SHUBHODRISTI_COVER_IMG
+                      : animStyle === 'shornomohol_video'
                       ? SHORNOMOHOL_COVER_IMG
                       : animStyle === 'porinoy_video'
                       ? PORINOY_COVER_IMG

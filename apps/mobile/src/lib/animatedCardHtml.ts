@@ -267,6 +267,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'shubhodristi-video') {
+    return buildShubhodristiVideoHtml(params);
+  }
   if (tplId === 'shornomohol-video') {
     return buildShornomoholVideoHtml(params);
   }
@@ -2270,6 +2273,96 @@ function buildShornomoholVideoHtml(params: AnimatedPreviewUrlParams): string {
   }
   function go(n) { cur = Math.max(0, Math.min(5, n)); render(); schedule(); }
   function nextScene() { go(cur < 5 ? cur + 1 : 0); }
+  function togglePlay() { playing = !playing; document.getElementById('pp').textContent = playing ? '⏸ Pause' : '▶ Play'; schedule(); }
+  render(); schedule();
+</script>
+</body>
+</html>`;
+}
+
+function buildShubhodristiVideoHtml(params: AnimatedPreviewUrlParams): string {
+  const groom = escapeHtml(params.groomName?.trim() || 'Anil Kumar');
+  const bride = escapeHtml(params.brideName?.trim() || 'Priya Nandi');
+  const parents = escapeHtml(params.parentsText?.trim() || 'With the blessings of our families');
+  const dateText = escapeHtml(params.dateText?.trim() || 'Wednesday, 19 December 2026');
+  const timeText = escapeHtml(params.timeText?.trim() || 'At 8 PM');
+  const venue = escapeHtml(params.venueText?.trim() || 'Shenakunja');
+  const area = escapeHtml(params.areaText?.trim() || 'Dhaka Cantonment');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() && /^https?:\/\//i.test(params.mapsUrl.trim())
+      ? params.mapsUrl.trim()
+      : `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Shenakunja'} ${params.areaText || 'Dhaka'}`)}`
+  );
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — Shubhodristi Video (DawatLink)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; font-family: "Noto Serif Bengali", Georgia, serif; background: radial-gradient(circle at 50% 35%, #FFFBF2, #E6D2B6); color: #5C2018; overflow: hidden; }
+  .wrap { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px 16px; border: 5px solid #8A1B27; }
+  .bars { display: flex; gap: 4px; }
+  .bar { flex: 1; height: 3.5px; border-radius: 99px; background: rgba(138,27,39,0.22); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0%; background: #8A1B27; }
+  .bar.done > i { width: 100%; }
+  .bar.active > i { width: 100%; transition: width 5.6s linear; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 10.5px; color: #8A1B27; font-weight: 700; letter-spacing: 1.4px; }
+  .pill { border: 1px solid #8A1B27; background: #FFFBF2; color: #8A1B27; border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; }
+  .scene { display: none; animation: fadeIn 0.7s ease; max-width: 285px; width: 100%; }
+  .scene.show { display: block; }
+  .arch { border: 2px solid #C98A3A; border-radius: 120px 120px 18px 18px; padding: 26px 18px; background: rgba(255,251,242,0.92); box-shadow: 0 8px 24px rgba(138,27,39,0.14); }
+  .btn { display: inline-block; margin-top: 12px; padding: 8px 18px; border-radius: 999px; background: #8A1B27; color: #FFF8EA; font-size: 12px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
+  .foot { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #8A1B27; font-weight: 700; letter-spacing: 2px; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="bars" id="bars">
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+    </div>
+    <div class="top">
+      <span id="lbl">SHUBHODRISTI · 1/4</span>
+      <div>
+        <button class="pill" id="pp" onclick="togglePlay()">⏸ Pause</button>
+        <button class="pill" onclick="go(0)">↺</button>
+      </div>
+    </div>
+  </div>
+  <div class="stage" onclick="nextScene()">
+    <div class="scene show" id="s0"><div class="arch"><div style="font-size:11px;letter-spacing:2.5px;color:#9A6326;font-weight:700;">✦ DAWATLINK ✦</div><div style="font-size:24px;font-weight:700;color:#8A1B27;margin-top:10px;">শ্রী শ্রী প্রজাপতয়ে নমঃ</div><div style="font-size:34px;margin-top:14px;">🎀 🪔</div><div style="font-size:12px;color:#7A4430;margin-top:8px;">Shubhodristi · Hindu Wedding Invitation</div></div></div>
+    <div class="scene" id="s1"><div style="font-size:26px;">🦚</div><p style="font-size:11.5px;color:#7A4430;margin-top:6px;">${parents}</p><div style="font-size:28px;font-style:italic;font-weight:700;color:#8A1B27;margin-top:12px;">${groom}</div><div style="font-size:18px;font-style:italic;color:#C98A3A;margin:4px 0;">&amp;</div><div style="font-size:28px;font-style:italic;font-weight:700;color:#8A1B27;">${bride}</div><div style="font-size:22px;margin-top:12px;">🪔</div></div>
+    <div class="scene" id="s2" onclick="event.stopPropagation()"><div style="font-size:24px;">🦚</div><div style="font-size:22px;font-style:italic;font-weight:700;color:#8A1B27;margin-top:4px;">${groom} &amp; ${bride}</div><div style="margin-top:10px;padding:10px;border:1px solid #C98A3A;border-radius:12px;background:#FFFDF8;"><div style="font-size:13px;font-weight:700;">${dateText} · ${timeText}</div><div style="font-size:13px;font-weight:700;color:#8A1B27;margin-top:4px;">${venue}</div><div style="font-size:11.5px;color:#7A4430;">${area}</div></div><a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">View on Map</a></div>
+    <div class="scene" id="s3"><div class="arch"><div style="font-size:24px;">🦚</div><div style="font-size:24px;font-style:italic;font-weight:700;color:#8A1B27;margin-top:6px;">${groom} &amp; ${bride}</div><p style="font-size:12.5px;font-style:italic;color:#5C2018;margin-top:8px;">Your presence will make our day extra special</p><button class="btn" onclick="event.stopPropagation(); go(0)">Replay Video ↺</button><div style="font-size:10px;letter-spacing:3px;color:#9A6326;margin-top:12px;font-weight:700;">DAWATLINK</div></div></div>
+  </div>
+  <div class="foot">
+    <button class="pill" onclick="go(cur - 1)">← Prev</button>
+    <span>DAWATLINK</span>
+    <button class="pill" onclick="nextScene()">Next →</button>
+  </div>
+</div>
+<script>
+  var cur = 0, playing = true, timer = null;
+  function render() {
+    for (var i = 0; i < 4; i++) {
+      document.getElementById('s' + i).classList.toggle('show', i === cur);
+      var b = document.getElementById('bars').children[i];
+      b.className = 'bar' + (i < cur ? ' done' : i === cur ? ' active' : '');
+    }
+    document.getElementById('lbl').textContent = 'SHUBHODRISTI · ' + (cur + 1) + '/4';
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing) return;
+    timer = setTimeout(function() { if (cur < 3) { cur++; render(); schedule(); } else { playing = false; document.getElementById('pp').textContent = '▶ Play'; } }, 5600);
+  }
+  function go(n) { cur = Math.max(0, Math.min(3, n)); render(); schedule(); }
+  function nextScene() { go(cur < 3 ? cur + 1 : 0); }
   function togglePlay() { playing = !playing; document.getElementById('pp').textContent = playing ? '⏸ Pause' : '▶ Play'; schedule(); }
   render(); schedule();
 </script>

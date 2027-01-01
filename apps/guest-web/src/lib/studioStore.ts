@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'shubhodristi-video',
+    name: 'Shubhodristi Video (শুভদৃষ্টি)',
+    subtitle: 'শ্রী শ্রী প্রজাপতয়ে নমঃ · গাঁটছড়া · ময়ূর মুকুট · Hindu Wedding Video',
+    tier: 'Free',
+    thumbnailUrl: '/themes/shubhodristi-video/shubhodristi-cover.jpg',
+    envelopeBgUrl: '/themes/shubhodristi-video/shubhodristi-cover.jpg',
+    heroSkyUrl: '/themes/shubhodristi-video/shubhodristi-courtyard-bg.jpg',
+    venueBgUrl: '/themes/shubhodristi-video/shubhodristi-couple-bg.jpg',
+    primaryColor: '#8A1B27',
+    accentColor: '#C98A3A',
+    surfaceBg: '#F3E6D3',
+    inkColor: '#5C2018',
+    sealBg: '#8A1B27',
+    sealInk: '#FFF8EA',
+    styleTag: 'Shubhodristi Video',
+  },
+  {
     id: 'shornomohol-video',
     name: 'Shornomohol Video (স্বর্ণমহল)',
     subtitle: 'Golden Mughal Palace · Royal Doors · Starry Dome · 6-Scene Video',
