@@ -549,6 +549,15 @@ export function NakshiKanthaExperience({
             className="h-44 w-full object-cover"
           />
         </div>
+
+        <div className="mt-6 inline-flex flex-col items-center rounded-xl border border-[#E6C37A]/55 bg-[#121820]/85 px-5 py-2.5">
+          <span className="text-[11px] font-bold tracking-[0.32em] text-[#E6C37A]">
+            DAWATLINK
+          </span>
+          <span className="mt-0.5 text-[9px] text-[#E5E0D5]/80">
+            Digital Wedding Invitation
+          </span>
+        </div>
       </section>
     </div>
   );
