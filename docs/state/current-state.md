@@ -41,3 +41,4 @@ Project status: in progress
 | 044 | Mehfil painted luxury rebuild (remove procedural WebGL stage) | bijoykrishnasarker | main | 07 | Released |
 | 045 | Kollyani (কল্যাণী) Bengali traditional video invitation | bijoykrishnasarker | main | 07 | Released |
 | 046 | Full custom editor, working guest RSVP & APK share/QR links | bijoykrishnasarker | main | 07 | Released |
+| 047 | Exact Kollyani DawatLink cover & play-to-start video flow | bijoykrishnasarker | main | 07 | Released |

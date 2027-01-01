@@ -54,8 +54,9 @@ function RedGoldCurtainTop() {
 }
 
 export function KollyaniVideoExperience({ event, onOpenedChange, resetTrigger }: Props) {
+  const [started, setStarted] = useState(false);
   const [scene, setScene] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [copied, setCopied] = useState(false);
 
@@ -69,18 +70,19 @@ export function KollyaniVideoExperience({ event, onOpenedChange, resetTrigger }:
 
   useEffect(() => {
     if (resetTrigger) {
+      setStarted(false);
       setScene(0);
       setProgress(0);
-      setPlaying(true);
+      setPlaying(false);
     }
   }, [resetTrigger]);
 
   useEffect(() => {
-    onOpenedChange?.(scene > 0);
-  }, [scene, onOpenedChange]);
+    onOpenedChange?.(started);
+  }, [started, onOpenedChange]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!started || !playing) return;
     const stepMs = 80;
     const timer = setInterval(() => {
       setProgress((prev) => {
@@ -105,6 +107,14 @@ export function KollyaniVideoExperience({ event, onOpenedChange, resetTrigger }:
   };
 
   const handleReplay = () => {
+    setStarted(true);
+    setScene(0);
+    setProgress(0);
+    setPlaying(true);
+  };
+
+  const handleStartVideo = () => {
+    setStarted(true);
     setScene(0);
     setProgress(0);
     setPlaying(true);
@@ -128,6 +138,51 @@ export function KollyaniVideoExperience({ event, onOpenedChange, resetTrigger }:
 
   const isLightStage = scene === 0 || scene === 5;
   const overallPercent = ((scene + progress / 100) / TOTAL_SCENES) * 100;
+
+  if (!started) {
+    return (
+      <div
+        onClick={handleStartVideo}
+        style={{
+          position: 'relative',
+          width: '100%',
+          minHeight: 620,
+          height: '100%',
+          backgroundImage: 'url(/themes/kollyani-video/kollyani-cover.jpg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <button
+          type="button"
+          onClick={handleStartVideo}
+          aria-label="Play Kollyani Wedding Video"
+          style={{
+            width: 68,
+            height: 68,
+            borderRadius: '50%',
+            border: '2.5px solid #F6DF9C',
+            background: 'rgba(122, 22, 26, 0.92)',
+            color: '#FFF8EC',
+            fontSize: 26,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingLeft: 4,
+            boxShadow: '0 10px 28px rgba(48, 6, 10, 0.5)',
+            cursor: 'pointer',
+            marginTop: -24,
+          }}
+        >
+          ▶
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div
