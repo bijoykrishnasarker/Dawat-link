@@ -47,6 +47,7 @@ import { ShornomoholVideoExperience } from './ShornomoholVideoExperience';
 import { ShubhodristiVideoExperience } from './ShubhodristiVideoExperience';
 import { MayurpankhiPremiumExperience } from './MayurpankhiPremiumExperience';
 import { ShubhoBibahoPremiumExperience } from './ShubhoBibahoPremiumExperience';
+import { ShilmohorPremiumExperience } from './ShilmohorPremiumExperience';
 import {
   addEventVideo,
   getTemplateById,
@@ -305,7 +306,14 @@ export function InteractivePhonePreview({
           className="relative flex-1 overflow-y-auto overflow-x-hidden rounded-[40px] scroll-smooth"
           style={{ backgroundColor: template.surfaceBg }}
         >
-          {template.id === 'shubho-bibaho-premium' ? (
+          {template.id === 'shilmohor-premium' ? (
+            <ShilmohorPremiumExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'shubho-bibaho-premium' ? (
             <ShubhoBibahoPremiumExperience
               event={event}
               locale={locale}

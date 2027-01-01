@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'shilmohor-premium',
+    name: 'Shilmohor (সিলমোহর)',
+    subtitle: 'Handwritten Vintage Letter · Wax Seal · Mahogany Desk · RSVP',
+    tier: 'Premium',
+    thumbnailUrl: '/themes/shilmohor-premium/shilmohor-cover.jpg',
+    envelopeBgUrl: '/themes/shilmohor-premium/shilmohor-cover.jpg',
+    heroSkyUrl: '/themes/shilmohor-premium/shilmohor-letter.jpg',
+    venueBgUrl: '/themes/shilmohor-premium/shilmohor-envelope.jpg',
+    primaryColor: '#8C1419',
+    accentColor: '#D8B480',
+    surfaceBg: '#FAF1E1',
+    inkColor: '#3A1E18',
+    sealBg: '#8C1419',
+    sealInk: '#FAF1E1',
+    styleTag: 'Shilmohor Premium',
+  },
+  {
     id: 'shubho-bibaho-premium',
     name: 'Shubho Bibaho (শুভ বিবাহ)',
     subtitle: 'টপর ও মুকুট · ৪ দিনের মঙ্গল উৎসব · শুভ বিবাহ প্রিমিয়াম কার্ড',

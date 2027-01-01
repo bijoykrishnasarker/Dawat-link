@@ -58,6 +58,7 @@ export const GUEST_TEMPLATES: GuestTemplate[] = [
   { id: 'pronoy-video', templateId: 'pronoy-video', tier: 'Free', category: 'video', events: [...NIKAH_RECEPTION, 'aqiqah', 'milad'], title: 'Pronoy Video Invite', variant: 'crimson' },
   { id: 'patromohol-video', templateId: 'patromohol-video', tier: 'Free', category: 'video', events: CELEBRATION_ALL, title: 'Patromohol Video Invite', variant: 'marigold' },
   { id: 'patralekha-video', templateId: 'patralekha-video', tier: 'Free', category: 'video', events: [...NIKAH_RECEPTION, 'milad'], title: 'Patralekha Video Invite', variant: 'crimson' },
+  { id: 'shilmohor-premium', templateId: 'shilmohor-premium', tier: 'Premium', category: 'premium', events: [...WEDDING_ALL, 'aqiqah', 'milad'], title: 'Shilmohor (সিলমোহর)', variant: 'crimson' },
   { id: 'shubho-bibaho-premium', templateId: 'shubho-bibaho-premium', tier: 'Premium', category: 'premium', events: [...FESTIVE_FAMILY, 'engagement', 'anniversary'], title: 'Shubho Bibaho (শুভ বিবাহ)', variant: 'crimson' },
   { id: 'mayurpankhi-premium', templateId: 'mayurpankhi-premium', tier: 'Premium', category: 'premium', events: [...WEDDING_ALL, 'aqiqah', 'milad'], title: 'Mayurpankhi (ময়ূরপঙ্খী)', variant: 'emerald' },
   { id: 'engineer-blueprint', templateId: 'engineer-blueprint', tier: 'Premium', category: 'premium', events: [...WEDDING_ALL, 'birthday', 'griha_pravesh'], title: 'Blueprint Bridge', variant: 'indigo' },

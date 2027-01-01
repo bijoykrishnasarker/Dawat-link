@@ -267,6 +267,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'shilmohor-premium') {
+    return buildShilmohorPremiumHtml(params);
+  }
   if (tplId === 'shubho-bibaho-premium') {
     return buildShubhoBibahoPremiumHtml(params);
   }
@@ -2560,6 +2563,96 @@ function buildShubhoBibahoPremiumHtml(params: AnimatedPreviewUrlParams): string 
   ];
   function pick(i) {
     for (var k = 0; k < 4; k++) document.getElementById('s' + k).classList.toggle('on', k === i);
+    document.getElementById('evT').textContent = DAYS[i].t;
+    document.getElementById('evD').textContent = DAYS[i].d;
+  }
+</script>
+</body>
+</html>`;
+}
+
+function buildShilmohorPremiumHtml(params: AnimatedPreviewUrlParams): string {
+  const groom = escapeHtml(params.groomName?.trim() || 'Zahid');
+  const bride = escapeHtml(params.brideName?.trim() || 'Mira');
+  const parents = escapeHtml(
+    params.parentsText?.trim() || 'Mr. Kamal Ahmed & Mrs. Salma Ahmed · Mr. Fazlul Jahan & Mrs. Hasina Jahan'
+  );
+  const dateText = escapeHtml(params.dateText?.trim() || '14 · 12 · 2026');
+  const timeText = escapeHtml(params.timeText?.trim() || '7:00 PM – 11:00 PM');
+  const venue = escapeHtml(params.venueText?.trim() || 'Senakunja');
+  const area = escapeHtml(params.areaText?.trim() || 'Dhaka Cantonment, Dhaka');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() && /^https?:\/\//i.test(params.mapsUrl.trim())
+      ? params.mapsUrl.trim()
+      : `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Senakunja'} ${params.areaText || 'Dhaka'}`)}`
+  );
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — Shilmohor (DawatLink)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; font-family: Georgia, "Times New Roman", serif; background: #2B140E; color: #3A1E18; }
+  .hero { min-height: 92vh; background: radial-gradient(circle at 50% 40%, #F5E7CE 0%, #E4CFAF 100%); color: #3A1E18; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: 40px 20px 28px; border: 6px solid #D4B891; }
+  .seal { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #B8262B, #8C1419 60%, #5A090D); color: #FAF1E1; display: flex; align-items: center; justify-content: center; font-weight: 700; font-style: italic; margin: 0 auto 12px; box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
+  .sec { padding: 34px 18px; text-align: center; background: linear-gradient(180deg, #331912, #24100B); }
+  .card { max-width: 310px; margin: 0 auto; background: #FAF1E1; border: 1px solid #D4B891; border-radius: 14px; padding: 22px 16px; }
+  .tabs { display: flex; justify-content: center; gap: 6px; margin: 14px 0; }
+  .tab { border: 1px solid #D8B480; background: #3D1E16; color: #F2DFC4; border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .tab.on { background: #8C1419; color: #fff; border-color: #8C1419; }
+  .btn { display: inline-block; margin-top: 12px; padding: 9px 18px; border-radius: 999px; background: #8C1419; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <div style="width:100%;text-align:left;font-style:italic;font-size:18px;color:#5E3A26;">Dear Guest,</div>
+    <div>
+      <div style="font-size:10px;letter-spacing:3px;color:#8E5C3E;">THE WEDDING OF</div>
+      <h1 style="font-size:34px;font-style:italic;color:#761C1E;margin-top:8px;">${groom} <span style="color:#A87948;">&amp;</span> ${bride}</h1>
+      <div style="margin-top:10px;font-size:12px;letter-spacing:2.5px;color:#7A5138;font-weight:700;">${dateText}</div>
+      <div style="margin-top:6px;font-size:13px;font-weight:700;color:#5E3A26;">${venue}</div>
+      <div style="font-size:11px;color:#7A5840;">${area}</div>
+    </div>
+    <div><div class="seal">✦</div><div style="font-size:10px;letter-spacing:3px;color:#7A5138;">SHILMOHOR · SCROLL ↓</div></div>
+  </section>
+
+  <section class="sec">
+    <div class="card">
+      <div style="font-size:16px;color:#7E1B1E;font-weight:700;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <p style="font-size:10px;letter-spacing:2px;color:#9A6F46;margin-top:8px;font-weight:700;">WITH THE BLESSINGS OF OUR FAMILIES</p>
+      <div style="font-size:26px;font-style:italic;font-weight:700;color:#761C1E;margin-top:12px;">${groom} &amp; ${bride}</div>
+      <p style="font-size:11.5px;color:#5E3A26;margin-top:10px;font-weight:700;">${parents}</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div style="font-size:10px;letter-spacing:2.5px;color:#D8B480;font-weight:700;">THREE DAYS WE WOULD LOVE TO SHARE</div>
+    <h2 style="font-size:24px;font-style:italic;color:#FAF1E1;margin-top:4px;">The celebrations</h2>
+    <div class="tabs">
+      <button class="tab" id="m0" onclick="pick(0)">Gaye Holud</button>
+      <button class="tab on" id="m1" onclick="pick(1)">Wedding</button>
+      <button class="tab" id="m2" onclick="pick(2)">Reception</button>
+    </div>
+    <div class="card">
+      <div id="evT" style="font-size:22px;font-style:italic;font-weight:700;color:#761C1E;">Wedding</div>
+      <div id="evD" style="font-size:12px;color:#9A6F46;font-weight:700;margin-top:6px;">${dateText} · ${timeText}</div>
+      <div style="font-size:13px;font-weight:700;margin-top:8px;">${venue}</div>
+      <div style="font-size:11px;color:#6E4D3B;">${area}</div>
+      <a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">See directions</a>
+    </div>
+    <div style="margin-top:26px;font-size:11px;letter-spacing:3.5px;color:#F2DFC4;font-weight:700;">DAWATLINK</div>
+  </section>
+<script>
+  var DAYS = [
+    { t: 'Gaye Holud', d: 'Saturday, 12 December 2026 · 7:00 PM – 11:00 PM' },
+    { t: 'Wedding', d: '${dateText} · ${timeText}' },
+    { t: 'Reception', d: 'Wednesday, 16 December 2026 · 7:30 PM onwards' }
+  ];
+  function pick(i) {
+    for (var k = 0; k < 3; k++) document.getElementById('m' + k).classList.toggle('on', k === i);
     document.getElementById('evT').textContent = DAYS[i].t;
     document.getElementById('evD').textContent = DAYS[i].d;
   }
