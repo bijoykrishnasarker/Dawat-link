@@ -49,6 +49,7 @@ import { MayurpankhiPremiumExperience } from './MayurpankhiPremiumExperience';
 import { ShubhoBibahoPremiumExperience } from './ShubhoBibahoPremiumExperience';
 import { ShilmohorPremiumExperience } from './ShilmohorPremiumExperience';
 import { AltaPremiumExperience } from './AltaPremiumExperience';
+import { MehrabPremiumExperience } from './MehrabPremiumExperience';
 import {
   addEventVideo,
   getTemplateById,
@@ -307,7 +308,14 @@ export function InteractivePhonePreview({
           className="relative flex-1 overflow-y-auto overflow-x-hidden rounded-[40px] scroll-smooth"
           style={{ backgroundColor: template.surfaceBg }}
         >
-          {template.id === 'alta-premium' ? (
+          {template.id === 'mehrab-premium' ? (
+            <MehrabPremiumExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'alta-premium' ? (
             <AltaPremiumExperience
               event={event}
               locale={locale}

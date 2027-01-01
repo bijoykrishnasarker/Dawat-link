@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 30 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 31 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 30);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 31);
   assert.ok(!catalog.GUEST_TEMPLATES.some((t) => t.id === 'sacred-hands-temple'), 'sacred-hands-temple must be removed (Spec 028)');
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
@@ -377,7 +377,7 @@ test('TemplatesScreen filters cards by Event and Basic / Premium / Video Invitat
   assert.equal(catalog.GUEST_TEMPLATES.find((t) => t.id === 'royal-crimson-palace')?.category, 'normal');
   assert.equal(catalog.GUEST_TEMPLATES.find((t) => t.id === 'royal-lotus-nikkah')?.category, 'video');
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'normal').length, 9);
-  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'premium').length, 11);
+  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'premium').length, 12);
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'video').length, 10);
 
   const screenSrc = readFileSync(mobile('src/screens/TemplatesScreen.tsx'), 'utf8');
@@ -639,5 +639,40 @@ test('Alta white-marble & crimson footprints 8-section Premium card is wired und
     lang: 'en',
   });
   assert.ok(html.includes('ALTA'));
+  assert.ok(html.includes('DAWATLINK'));
+});
+
+test('Mehrab sunset pavilion 8-section Premium card & zero third-party branding audit (Spec 055)', () => {
+  const catalog = loadSource('../src/lib/templateCatalog.ts');
+  const tpl = catalog.GUEST_TEMPLATES.find((t) => t.id === 'mehrab-premium');
+  assert.equal(tpl?.category, 'premium');
+  assert.equal(tpl?.tier, 'Premium');
+
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/MehrabPremiumExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /MehrabPremiumExperience/);
+  assert.match(expSrc, /mehrab-hero\.jpg/);
+  assert.match(expSrc, /The celebrations/);
+  assert.match(expSrc, /DAWATLINK/);
+  assert.ok(!/biyer\s*pata/i.test(expSrc), 'must contain zero third-party brand text');
+
+  const htmlSrc = readFileSync(mobile('src/lib/animatedCardHtml.ts'), 'utf8');
+  assert.ok(!/biyer\s*pata/i.test(htmlSrc), 'animatedCardHtml must contain zero third-party brand text');
+
+  const pubSrc = readFileSync(new URL('../../../docs/public-invite/index.html', import.meta.url), 'utf8');
+  assert.ok(!/biyer\s*pata/i.test(pubSrc), 'public-invite must contain zero third-party brand text');
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'mehrab_premium',
+    groomName: 'Rafsaan',
+    brideName: 'Xefer',
+    dateText: '16 · 12 · 2026',
+    timeText: '7:00 PM – 11:00 PM',
+    venueText: 'Senakunja',
+    areaText: 'Dhaka Cantonment',
+    lang: 'en',
+  });
+  assert.ok(html.includes('MEHRAB'));
   assert.ok(html.includes('DAWATLINK'));
 });

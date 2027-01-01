@@ -1,6 +1,7 @@
 import type { AnimationStyleKey } from '../components/AnimatedCardPreviewModal';
 
 const ANIM_STYLE_TO_STUDIO_TPL: Record<AnimationStyleKey, string> = {
+  mehrab_premium: 'mehrab-premium',
   alta_premium: 'alta-premium',
   shilmohor_premium: 'shilmohor-premium',
   shubho_bibaho_premium: 'shubho-bibaho-premium',

@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'mehrab-premium',
+    name: 'Mehrab (মেহরাব)',
+    subtitle: 'Sunset Terracotta Mughal Pavilion · Golden Reflection · 3-Day RSVP',
+    tier: 'Premium',
+    thumbnailUrl: '/themes/mehrab-premium/mehrab-cover.jpg',
+    envelopeBgUrl: '/themes/mehrab-premium/mehrab-cover.jpg',
+    heroSkyUrl: '/themes/mehrab-premium/mehrab-hero.jpg',
+    venueBgUrl: '/themes/mehrab-premium/mehrab-pavilion.jpg',
+    primaryColor: '#943123',
+    accentColor: '#E6B58A',
+    surfaceBg: '#FAF3EB',
+    inkColor: '#3A1E18',
+    sealBg: '#943123',
+    sealInk: '#FFF6EB',
+    styleTag: 'Mehrab Premium',
+  },
+  {
     id: 'alta-premium',
     name: 'Alta (আলতা)',
     subtitle: 'White Marble · Alpana Mandala · Crimson Alta Footprints · 4-Day RSVP',

@@ -267,6 +267,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'mehrab-premium') {
+    return buildMehrabPremiumHtml(params);
+  }
   if (tplId === 'alta-premium') {
     return buildAltaPremiumHtml(params);
   }
@@ -2747,6 +2750,101 @@ function buildAltaPremiumHtml(params: AnimatedPreviewUrlParams): string {
   ];
   function pick(i) {
     for (var k = 0; k < 4; k++) document.getElementById('a' + k).classList.toggle('on', k === i);
+    document.getElementById('evT').textContent = DAYS[i].t;
+    document.getElementById('evD').textContent = DAYS[i].d;
+  }
+</script>
+</body>
+</html>`;
+}
+
+function buildMehrabPremiumHtml(params: AnimatedPreviewUrlParams): string {
+  const groom = escapeHtml(params.groomName?.trim() || 'Rafsaan');
+  const bride = escapeHtml(params.brideName?.trim() || 'Xefer');
+  const parents = escapeHtml(
+    params.parentsText?.trim() || 'Mr. Yusuf Rahman & Mrs. Amina Rahman · Mr. Ibrahim Noor & Mrs. Khadija Noor'
+  );
+  const dateText = escapeHtml(params.dateText?.trim() || '16 · 12 · 2026');
+  const timeText = escapeHtml(params.timeText?.trim() || '7:00 PM – 11:00 PM');
+  const venue = escapeHtml(params.venueText?.trim() || 'Senakunja');
+  const area = escapeHtml(params.areaText?.trim() || 'Dhaka Cantonment, Dhaka');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() && /^https?:\/\//i.test(params.mapsUrl.trim())
+      ? params.mapsUrl.trim()
+      : `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Senakunja'} ${params.areaText || 'Dhaka'}`)}`
+  );
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — Mehrab (DawatLink)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; font-family: Georgia, "Times New Roman", serif; background: #FAF3EB; color: #3A1E18; }
+  .hero { min-height: 92vh; background: linear-gradient(180deg, #E8B49B 0%, #F5CFAF 45%, #B8523A 75%, #752318 100%); color: #3A1E18; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: 40px 20px 28px; border: 6px solid #E8B49B; outline: 1px solid #943123; outline-offset: -12px; }
+  .sec { padding: 34px 18px; text-align: center; border-bottom: 1px solid #E5CEBE; }
+  .card { max-width: 310px; margin: 0 auto; background: #FFFDF9; border: 1px solid #D4A48A; border-radius: 16px; padding: 22px 16px; }
+  .tabs { display: flex; justify-content: center; gap: 6px; margin: 14px 0; }
+  .tab { border: 1px solid #943123; background: #fff; color: #943123; border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .tab.on { background: #943123; color: #fff; }
+  .btn { display: inline-block; margin-top: 12px; padding: 9px 18px; border-radius: 999px; background: #943123; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
+  .foot { background: linear-gradient(180deg, #26120E, #180A07); color: #FFF6EB; padding: 36px 20px; text-align: center; }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <div style="font-size:10px;letter-spacing:3px;color:#7D3624;">✦ MEHRAB · DAWATLINK ✦</div>
+    <div>
+      <div style="font-size:10px;letter-spacing:3px;color:#7D3624;">THE WEDDING OF</div>
+      <h1 style="font-size:34px;font-style:italic;color:#8C261E;margin-top:8px;">${groom} <span style="color:#B8683C;">&amp;</span> ${bride}</h1>
+      <div style="margin-top:10px;font-size:12px;letter-spacing:2.5px;color:#7D3624;font-weight:700;">${dateText}</div>
+      <div style="margin-top:6px;font-size:13px;font-weight:700;color:#64251A;">${venue}</div>
+      <div style="font-size:11px;color:#7A3D2E;">${area}</div>
+    </div>
+    <div style="font-size:28px;color:#FFF6EB;">🕌 ✨<div style="font-size:10px;letter-spacing:3px;margin-top:8px;">SCROLL ↓</div></div>
+  </section>
+
+  <section class="sec">
+    <div class="card">
+      <div style="font-size:16px;color:#943123;font-weight:700;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <p style="font-size:11.5px;color:#6E473D;margin-top:10px;line-height:1.6;">With the blessings of our families, we joyfully invite you to celebrate the wedding of</p>
+      <div style="font-size:26px;font-style:italic;font-weight:700;color:#8C261E;margin-top:12px;">${groom} &amp; ${bride}</div>
+      <p style="font-size:11.5px;color:#5E3A30;margin-top:10px;font-weight:700;">${parents}</p>
+    </div>
+  </section>
+
+  <section class="sec" style="background:#F5E8DC;">
+    <div style="font-size:10px;letter-spacing:2.5px;color:#A84A32;font-weight:700;">THREE DAYS, ONE STORY OF LOVE</div>
+    <h2 style="font-size:24px;font-style:italic;color:#8C261E;margin-top:4px;">The celebrations</h2>
+    <div class="tabs">
+      <button class="tab" id="r0" onclick="pick(0)">Gaye Holud</button>
+      <button class="tab on" id="r1" onclick="pick(1)">Wedding</button>
+      <button class="tab" id="r2" onclick="pick(2)">Reception</button>
+    </div>
+    <div class="card">
+      <div id="evT" style="font-size:22px;font-style:italic;font-weight:700;color:#8C261E;">Wedding</div>
+      <div id="evD" style="font-size:12px;color:#A84A32;font-weight:700;margin-top:6px;">${dateText} · ${timeText}</div>
+      <div style="font-size:13px;font-weight:700;margin-top:8px;">${venue}</div>
+      <div style="font-size:11px;color:#7A5147;">${area}</div>
+      <a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">See directions</a>
+    </div>
+  </section>
+
+  <section class="foot">
+    <p style="font-size:12px;font-style:italic;color:#F2DFCE;max-width:260px;margin:0 auto;line-height:1.6;">Your prayers, your laughter, and your presence are the best gifts we could ask for.</p>
+    <div style="font-size:26px;font-style:italic;font-weight:700;margin-top:12px;">${groom} <span style="color:#E6B58A;">&amp;</span> ${bride}</div>
+    <div style="margin-top:18px;font-size:11px;letter-spacing:3.5px;color:#F5D6B8;font-weight:700;">DAWATLINK</div>
+  </section>
+<script>
+  var DAYS = [
+    { t: 'Gaye Holud', d: 'Monday, 14 December 2026 · 4:00 PM – 9:00 PM' },
+    { t: 'Wedding', d: '${dateText} · ${timeText}' },
+    { t: 'Reception', d: 'Friday, 18 December 2026 · 7:30 PM onwards' }
+  ];
+  function pick(i) {
+    for (var k = 0; k < 3; k++) document.getElementById('r' + k).classList.toggle('on', k === i);
     document.getElementById('evT').textContent = DAYS[i].t;
     document.getElementById('evD').textContent = DAYS[i].d;
   }

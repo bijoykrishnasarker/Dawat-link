@@ -50,8 +50,10 @@ const MAYURPANKHI_COVER_IMG = require('../../assets/themes/mayurpankhi-premium/m
 const SHUBHO_BIBAHO_COVER_IMG = require('../../assets/themes/shubho-bibaho-premium/shubho-bibaho-cover.jpg');
 const SHILMOHOR_COVER_IMG = require('../../assets/themes/shilmohor-premium/shilmohor-cover.jpg');
 const ALTA_COVER_IMG = require('../../assets/themes/alta-premium/alta-cover.jpg');
+const MEHRAB_COVER_IMG = require('../../assets/themes/mehrab-premium/mehrab-cover.jpg');
 
 export type AnimationStyleKey =
+  | 'mehrab_premium'
   | 'alta_premium'
   | 'shilmohor_premium'
   | 'shubho_bibaho_premium'
@@ -100,6 +102,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'mehrab_premium',
+    label: 'Mehrab (মেহরাব) 🕌',
+    desc: 'সন্ধ্যার লাল ইটের মুঘল প্যাভিলিয়ন, জলছবি ও ৩ দিনের উৎসব প্রিমিয়াম কার্ড',
+    envBg: '#E5B39B',
+    flapBg: '#D49E82',
+    sealBg: '#943123',
+    sealInk: '#FFF6EB',
+    skyTop: '#FAF3EB',
+    skyBottom: '#E5B39B',
+    ink: '#3A1E18',
+    accent: '#943123',
+    particle: '🕌',
+  },
   {
     id: 'alta_premium',
     label: 'Alta (আলতা) 👣',
@@ -722,7 +738,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'alta_premium' ||
+              {animStyle === 'mehrab_premium' ||
+              animStyle === 'alta_premium' ||
               animStyle === 'shilmohor_premium' ||
               animStyle === 'shubho_bibaho_premium' ||
               animStyle === 'mayurpankhi_premium' ||
@@ -754,7 +771,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'royal_crimson_palace' ? (
                 <Image
                   source={
-                    animStyle === 'alta_premium'
+                    animStyle === 'mehrab_premium'
+                      ? MEHRAB_COVER_IMG
+                      : animStyle === 'alta_premium'
                       ? ALTA_COVER_IMG
                       : animStyle === 'shilmohor_premium'
                       ? SHILMOHOR_COVER_IMG
