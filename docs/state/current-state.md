@@ -27,3 +27,4 @@ Project status: in progress
 | 030 | Patralekha burgundy embossed video invite | bijoykrishnasarker | main | 07 | Released |
 | 031 | Patromohol champagne gold video invite (DawatLink) | bijoykrishnasarker | main | 07 | Released |
 | 032 | Pronoy crimson-to-ivory botanical video invite | bijoykrishnasarker | main | 07 | Released |
+| 033 | Separate Normal, Premium & Video Animation card tabs | bijoykrishnasarker | main | 07 | Released |

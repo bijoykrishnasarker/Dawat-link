@@ -12,7 +12,7 @@ import { translate, type AppLocale } from '../lib/i18n';
 import { TEMPLATE_STRINGS } from '../lib/strings/templates';
 import { EVENTS, type EventId } from '../lib/eventKinds';
 // import { cardEvent } from '../lib/eventSchedule';
-import { GUEST_TEMPLATES, type GuestTemplate, type PrintedCard } from '../lib/templateCatalog';
+import { GUEST_TEMPLATES, type CardCategory, type GuestTemplate, type PrintedCard } from '../lib/templateCatalog';
 import { AppText } from '../shared/AppText';
 // import { CardArt } from '../shared/CardArt';
 import { Chip } from '../shared/Chip';
@@ -51,6 +51,7 @@ export function TemplatesScreen({
   // const cardText = translate(CARD_STRINGS, locale);
   // const { cards: remoteCards } = useCardCatalog();
   const [filter, setFilter] = useState<EventId[]>(initialEvents);
+  const [cardType, setCardType] = useState<'all' | CardCategory>('all');
   const [query, setQuery] = useState('');
   const [previewTemplate, setPreviewTemplate] = useState<GuestTemplate | null>(null);
   // Measured, not taken from the window: a desktop scrollbar narrows the page.
@@ -59,7 +60,18 @@ export function TemplatesScreen({
   const cardHeight = cardWidth * CARD_RATIO;
 
   const matches = (title: string) => title.toLowerCase().includes(query.trim().toLowerCase());
-  const animatedTemplates = GUEST_TEMPLATES.filter((tpl) => matches(tpl.title));
+  const normalCount = GUEST_TEMPLATES.filter((tpl) => tpl.category === 'normal').length;
+  const premiumCount = GUEST_TEMPLATES.filter((tpl) => tpl.category === 'premium').length;
+  const videoCount = GUEST_TEMPLATES.filter((tpl) => tpl.category === 'video').length;
+  const cardTypeTabs: Array<{ key: 'all' | CardCategory; label: string }> = [
+    { key: 'all', label: locale === 'bn' ? `সব কার্ড (${GUEST_TEMPLATES.length})` : `All Cards (${GUEST_TEMPLATES.length})` },
+    { key: 'normal', label: locale === 'bn' ? `নরমাল কার্ড (${normalCount})` : `Normal Card (${normalCount})` },
+    { key: 'premium', label: locale === 'bn' ? `প্রিমিয়াম কার্ড (${premiumCount})` : `Premium Card (${premiumCount})` },
+    { key: 'video', label: locale === 'bn' ? `ভিডিও অ্যানিমেশন (${videoCount})` : `Video Animation (${videoCount})` },
+  ];
+  const animatedTemplates = GUEST_TEMPLATES.filter(
+    (tpl) => (cardType === 'all' || tpl.category === cardType) && matches(tpl.title),
+  );
   // const printed = PRINTED_CARDS.filter((card) => (filter.length === 0 || card.events.some((id) => filter.includes(id))) && matches(card.title));
   // const eventFor = (card: PrintedCard) => (filter.length === 0 ? card.events[0]! : cardEvent(card.events, filter));
   const options = EVENTS.map((event) => ({ key: event.id as EventId, label: event[locale] }));
@@ -131,19 +143,41 @@ export function TemplatesScreen({
         </Pressable>
       )}
 
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.categoryBar}
+        contentContainerStyle={styles.filterRow}
+      >
+        {cardTypeTabs.map((tab) => (
+          <Chip
+            key={tab.key}
+            label={tab.label}
+            selected={cardType === tab.key}
+            onPress={() => setCardType(tab.key)}
+          />
+        ))}
+      </ScrollView>
+
       <View style={styles.grid} onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
         {gridWidth > 0 &&
           animatedTemplates.map((tpl) => {
             const animKey = animStyleFor(tpl);
             const cover = ANIMATION_COVERS[animKey] ?? FALLBACK_COVER;
+            const isVideo = tpl.category === 'video';
             const isFree = tpl.tier === 'Free';
+            const tierLabel = isVideo
+              ? (locale === 'bn' ? 'ভিডিও' : 'Video')
+              : isFree
+                ? t('free')
+                : (locale === 'bn' ? 'প্রিমিয়াম' : 'Premium');
             return (
               <CardTile
                 key={tpl.id}
                 width={cardWidth}
                 title={tpl.title}
-                tierLabel={isFree ? t('free') : (locale === 'bn' ? 'প্রিমিয়াম' : 'Premium')}
-                tierTone={isFree ? 'success' : 'brand'}
+                tierLabel={tierLabel}
+                tierTone={isVideo || !isFree ? 'brand' : 'success'}
                 tierIcon={isFree ? undefined : lock}
                 onPress={() => setPreviewTemplate(tpl)}
               >
@@ -230,6 +264,7 @@ const styles = StyleSheet.create({
   },
   search: { marginTop: 12 },
   filters: { marginTop: 28, marginHorizontal: -20 },
+  categoryBar: { marginTop: 12, marginHorizontal: -20 },
   filterRow: { paddingHorizontal: 20, gap: 8, alignItems: 'center' },
   ai: { marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: tokens.radii.card, backgroundColor: tokens.colors.brandSoft },
   aiText: { flex: 1, gap: 2 },

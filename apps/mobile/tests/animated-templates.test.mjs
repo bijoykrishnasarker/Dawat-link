@@ -358,3 +358,16 @@ test('Pronoy crimson-to-ivory video invite card is wired with DawatLink branding
   assert.ok(html.includes('DAWATLINK'));
   assert.ok(!/biyer.?pata/i.test(html));
 });
+
+test('TemplatesScreen separates Normal, Premium, and Video Animation card categories (Spec 033)', () => {
+  const catalog = loadSource('../src/lib/templateCatalog.ts');
+  const categories = new Set(catalog.GUEST_TEMPLATES.map((t) => t.category));
+  assert.ok(categories.has('normal'), 'must have normal cards');
+  assert.ok(categories.has('premium'), 'must have premium cards');
+  assert.ok(categories.has('video'), 'must have video animation cards');
+
+  const screenSrc = readFileSync(mobile('src/screens/TemplatesScreen.tsx'), 'utf8');
+  assert.match(screenSrc, /Normal Card/);
+  assert.match(screenSrc, /Premium Card/);
+  assert.match(screenSrc, /Video Animation/);
+});
