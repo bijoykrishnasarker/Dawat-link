@@ -36,3 +36,4 @@ Project status: in progress
 | 039 | Conditional 3 tier boxes on event select & clean spacing | bijoykrishnasarker | main | 07 | Released |
 | 040 | Move Royal Lotus Biye to Video Invitation category | bijoykrishnasarker | main | 07 | Released |
 | 041 | Rebuild Mehfil Royal Video 1:1 faithful to screen recording | bijoykrishnasarker | main | 07 | Released |
+| 042 | Mehfil 3D letter flap & bride-groom twirling grand entrance | bijoykrishnasarker | main | 07 | Released |

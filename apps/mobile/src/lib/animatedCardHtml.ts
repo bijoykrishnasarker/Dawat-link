@@ -1868,6 +1868,8 @@ function buildMehfilRoyalVideoHtml(params: AnimatedPreviewUrlParams): string {
   html, body { width: 100%; min-height: 100%; font-family: Georgia, "Noto Serif Bengali", serif; background: #FAF1DF; color: #5B3A1D; overflow-x: hidden; }
   .env { min-height: 100vh; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg,#FBF4E6,#EAD6B3); cursor: pointer; text-align: center; }
   .seal { width: 84px; height: 108px; border-radius: 50%; background: radial-gradient(circle at 35% 28%,#FFF,#FAF0DB 62%,#DEC088); border: 3px solid #D4A553; box-shadow: 0 12px 26px rgba(100,62,24,0.3); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; z-index: 4; }
+  @keyframes twirl { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+  .twirl { display: inline-block; animation: twirl 4.2s ease-in-out infinite; }
   .scroll { display: none; border-left: 6px solid #C69A4E; border-right: 6px solid #C69A4E; box-shadow: inset 0 0 0 2px #8C1D24; }
   .sec { padding: 26px 16px; text-align: center; border-bottom: 1px dashed #D4A95A; }
   .uc { font-size: 10px; letter-spacing: 2.6px; color: #9B7036; font-weight: 700; text-transform: uppercase; }
@@ -1899,7 +1901,7 @@ function buildMehfilRoyalVideoHtml(params: AnimatedPreviewUrlParams): string {
         <h1 class="crimson" style="font-size:30px;letter-spacing:2px;margin-top:8px;">${bride.toUpperCase()}</h1>
         <div style="font-style:italic;color:#C69A4E;font-size:18px;">&amp;</div>
         <h1 class="crimson" style="font-size:30px;letter-spacing:2px;">${groom.toUpperCase()}</h1>
-        <div style="margin-top:14px;font-size:32px;">👰🤵</div>
+        <div style="margin-top:14px;font-size:32px;">🤵 <span class="twirl">💃</span> ✨</div>
       </div>
     </section>
 
