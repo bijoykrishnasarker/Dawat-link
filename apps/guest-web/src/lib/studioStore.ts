@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'engineer-blueprint',
+    name: 'Blueprint Bridge',
+    subtitle: 'Two Families, One Bridge · Cyanotype Grid · Gold Gears',
+    tier: 'Free',
+    thumbnailUrl: '/themes/engineer-blueprint/blueprint-hero.jpg',
+    envelopeBgUrl: '/themes/engineer-blueprint/blueprint-hero.jpg',
+    heroSkyUrl: '/themes/engineer-blueprint/blueprint-hero.jpg',
+    venueBgUrl: '/themes/engineer-blueprint/blueprint-finale.jpg',
+    primaryColor: '#113067',
+    accentColor: '#F2BE49',
+    surfaceBg: '#113067',
+    inkColor: '#F4F7FF',
+    sealBg: '#F2BE49',
+    sealInk: '#0F244D',
+    styleTag: 'Blueprint Bridge',
+  },
+  {
     id: 'nakshi-kantha-quilt',
     name: 'Nakshi Kantha Quilt',
     subtitle: 'Hand-Stitched Bengali Quilt · Couple Portraits · Multi-Day RSVP',

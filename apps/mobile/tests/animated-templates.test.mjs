@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 17 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 18 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 17);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 18);
   assert.ok(!catalog.GUEST_TEMPLATES.some((t) => t.id === 'sacred-hands-temple'), 'sacred-hands-temple must be removed (Spec 028)');
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
@@ -268,4 +268,26 @@ test('Nakshi Kantha hand-stitched quilt card is wired across web and Android Web
   assert.ok(html.includes('Nakshi Kantha'));
   assert.ok(html.includes('Aymaan'));
   assert.ok(html.includes('Munzerin'));
+});
+
+test('Engineer Blueprint Bridge card is wired across web and Android WebView (Spec 029)', () => {
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/EngineerBlueprintExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /EngineerBlueprintExperience/);
+  assert.match(expSrc, /SCALE 1:1/);
+  assert.match(expSrc, /Which days will you come\?/);
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'engineer_blueprint',
+    groomName: 'Zahid',
+    brideName: 'Mow',
+    dateText: '14 · 12 · 2026',
+    venueText: 'Senakunja',
+    areaText: 'Dhaka Cantonment, Dhaka',
+    lang: 'en',
+  });
+  assert.ok(html.includes('Blueprint Bridge'));
+  assert.ok(html.includes('Zahid'));
+  assert.ok(html.includes('Mow'));
 });

@@ -267,6 +267,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'engineer-blueprint') {
+    return buildEngineerBlueprintHtml(params);
+  }
   if (tplId === 'nakshi-kantha-quilt') {
     return buildNakshiKanthaHtml(params);
   }
@@ -1267,6 +1270,155 @@ function buildNakshiKanthaHtml(params: AnimatedPreviewUrlParams): string {
     document.getElementById('nkf').style.display = 'none';
     var d = document.getElementById('nkd'); d.style.display = 'block';
     d.textContent = 'Thank you ' + n + '! Your reply has been received.';
+  }
+</script>
+</body>
+</html>`;
+}
+
+function buildEngineerBlueprintHtml(params: AnimatedPreviewUrlParams): string {
+  const groom = escapeHtml(params.groomName?.trim() || 'Zahid');
+  const bride = escapeHtml(params.brideName?.trim() || 'Mow');
+  const dateText = escapeHtml(params.dateText?.trim() || '14 · 12 · 2026');
+  const timeText = escapeHtml(params.timeText?.trim() || '7 PM – 11 PM');
+  const venue = escapeHtml(params.venueText?.trim() || 'Senakunja');
+  const area = escapeHtml(params.areaText?.trim() || 'Dhaka Cantonment, Dhaka');
+  const headerText = escapeHtml(params.headerText?.trim() || 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() || `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Senakunja'} ${params.areaText || 'Dhaka'}`)}`
+  );
+  const groomPhoto = params.groomPhotoUrl?.trim() ? escapeHtml(params.groomPhotoUrl.trim()) : '';
+  const bridePhoto = params.bridePhotoUrl?.trim() ? escapeHtml(params.bridePhotoUrl.trim()) : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — Blueprint Bridge</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; min-height: 100%; font-family: Georgia, "Noto Serif Bengali", serif; background-color: #113067; background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 22px 22px; color: #F4F7FF; overflow-x: hidden; }
+  .hero { min-height: 82vh; padding: 30px 18px 24px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(180deg, #F6DDA9 0%, #E7BA78 46%, #113067 100%); }
+  .uc { font-size: 9.5px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; color: #F2BE49; }
+  .script { font-size: 38px; font-style: italic; font-weight: 600; line-height: 1.12; }
+  .sec { padding: 26px 16px; text-align: center; }
+  .box { border: 1.5px dashed rgba(242,190,73,0.55); border-radius: 20px; padding: 24px 16px; background: rgba(11,33,75,0.82); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .portrait { border: 1.5px dashed rgba(242,190,73,0.5); border-radius: 16px; padding: 14px 8px; background: rgba(8,22,52,0.7); }
+  .avatar { width: 70px; height: 70px; border-radius: 14px; margin: 0 auto 8px; border: 2px solid #F2BE49; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 28px; background: rgba(255,255,255,0.08); }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .tabs { display: flex; gap: 6px; padding: 5px; border-radius: 999px; border: 1px solid rgba(242,190,73,0.45); background: rgba(9,25,58,0.85); margin: 14px 0; }
+  .tab { flex: 1; border: none; background: transparent; color: #DCE8FF; font-family: inherit; font-size: 11px; padding: 8px 8px; border-radius: 999px; cursor: pointer; font-weight: 700; }
+  .tab.active { background: #F2BE49; color: #0F244D; }
+  .btn { display: inline-block; margin-top: 12px; padding: 10px 22px; border-radius: 999px; background: #F2BE49; color: #0F244D; font-size: 12px; font-weight: 800; text-decoration: none; border: none; cursor: pointer; }
+  .in { width: 100%; border-radius: 12px; border: 1px solid rgba(242,190,73,0.45); padding: 10px 12px; font-size: 12.5px; margin-bottom: 8px; background: rgba(8,22,52,0.85); color: #FFFFFF; font-family: inherit; }
+  .day-pills { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 8px 0 12px; }
+  .day-pill { border: 1px solid rgba(242,190,73,0.6); background: transparent; color: #DCE8FF; font-family: inherit; font-size: 11px; padding: 6px 11px; border-radius: 999px; cursor: pointer; font-weight: 700; }
+  .day-pill.on { background: #F2BE49; color: #0F244D; }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <div>
+      <div class="uc" style="color:#6E4C24;">THE WEDDING OF</div>
+      <div class="script" style="color:#4E2B14;margin-top:8px;">${groom} &amp; ${bride}</div>
+      <div style="margin-top:8px;font-size:13.5px;font-weight:700;letter-spacing:3px;color:#5A361B;">${dateText}</div>
+      <div style="margin-top:4px;font-size:12px;color:#5F3E24;">${venue} · ${area}</div>
+    </div>
+    <div style="font-size:38px;">🌉 ⚙ 🌅</div>
+    <div class="uc">SCROLL ⌄</div>
+  </section>
+
+  <section class="sec">
+    <div class="box">
+      <div style="font-size:20px;color:#F2BE49;margin-bottom:4px;">${headerText}</div>
+      <div class="uc">BISMILLAHIR RAHMANIR RAHIM</div>
+      <p style="font-size:12px;font-style:italic;color:#BFD2F5;margin:10px 0 14px;">With the blessings of our families</p>
+      <div class="script" style="font-size:30px;">${groom} &amp; ${bride}</div>
+      <p style="font-size:11.5px;color:#D6E4FF;margin-top:8px;">We would be honoured to have you with us as we begin our life together.</p>
+      <div style="font-size:9px;letter-spacing:2px;font-family:monospace;color:rgba(242,190,73,0.8);margin-top:12px;">OUR WEDDING · SCALE 1:1 · REV. FINAL</div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="uc">TOGETHER WITH THEIR FAMILIES</div>
+    <h2 style="font-size:26px;font-weight:500;margin-top:4px;">The couple</h2>
+    <div class="grid2">
+      <div class="portrait">
+        <div class="avatar">${groomPhoto ? `<img src="${groomPhoto}" alt="${groom}" />` : '🤵'}</div>
+        <div class="uc" style="font-size:8.5px;">THE GROOM</div>
+        <div style="font-size:16px;font-weight:700;color:#F2BE49;margin-top:3px;">${groom}</div>
+      </div>
+      <div class="portrait">
+        <div class="avatar">${bridePhoto ? `<img src="${bridePhoto}" alt="${bride}" />` : '👰'}</div>
+        <div class="uc" style="font-size:8.5px;">THE BRIDE</div>
+        <div style="font-size:16px;font-weight:700;color:#F2BE49;margin-top:3px;">${bride}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="uc">EVERY DAY WE WOULD LOVE TO SHARE</div>
+    <h2 style="font-size:26px;font-weight:500;margin-top:4px;">The celebrations</h2>
+    <div class="tabs">
+      <button class="tab active" onclick="pickBp('holud',this)">Gaye Holud</button>
+      <button class="tab" onclick="pickBp('wedding',this)">Wedding</button>
+      <button class="tab" onclick="pickBp('reception',this)">Reception</button>
+    </div>
+    <div class="box">
+      <div class="uc" id="bpD">SATURDAY, 12 DECEMBER 2026</div>
+      <h3 id="bpT" style="font-size:22px;margin-top:8px;">Gaye Holud</h3>
+      <p id="bpTm" style="font-size:12px;color:#F2BE49;margin-top:4px;">4 PM – 9 PM</p>
+      <p id="bpV" style="font-size:14px;font-weight:700;margin-top:6px;">Ahmed Bari Rooftop, Dhanmondi</p>
+      <a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">See the route</a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="box">
+      <h2 style="font-size:24px;font-weight:500;">Will you join us?</h2>
+      <form id="bpf" onsubmit="subBp(event)">
+        <input id="bpn" class="in" required placeholder="Your name" style="margin-top:12px;" />
+        <input class="in" placeholder="Phone number" />
+        <div class="uc" style="margin-top:4px;">WHICH DAYS WILL YOU COME?</div>
+        <div class="day-pills">
+          <button type="button" class="day-pill on" onclick="this.classList.toggle('on')">Gaye Holud</button>
+          <button type="button" class="day-pill on" onclick="this.classList.toggle('on')">Wedding</button>
+          <button type="button" class="day-pill on" onclick="this.classList.toggle('on')">Reception</button>
+        </div>
+        <button type="submit" class="btn" style="width:100%;">Send reply</button>
+      </form>
+      <div id="bpd" style="display:none;margin-top:10px;color:#F2BE49;font-weight:700;font-size:12px;"></div>
+    </div>
+  </section>
+
+  <footer class="sec" style="padding-bottom:36px;">
+    <div class="uc">THE CELEBRATION IS HERE</div>
+    <div class="script" style="color:#FFFFFF;margin-top:8px;">${groom} &amp; ${bride}</div>
+    <div style="margin-top:12px;font-size:32px;">🌉 ✨ 🌅</div>
+  </footer>
+
+<script>
+  var BP = {
+    holud: { d:'SATURDAY, 12 DECEMBER 2026', t:'Gaye Holud', tm:'4 PM – 9 PM', v:'Ahmed Bari Rooftop, Dhanmondi, Dhaka' },
+    wedding: { d:'${dateText}', t:'Wedding (Main Event)', tm:'${timeText}', v:'${venue}, ${area}' },
+    reception: { d:'WEDNESDAY, 16 DECEMBER 2026', t:'Reception', tm:'7:30 PM onwards', v:'${venue}, ${area}' }
+  };
+  function pickBp(k, b) {
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+    b.classList.add('active');
+    document.getElementById('bpD').textContent = BP[k].d;
+    document.getElementById('bpT').textContent = BP[k].t;
+    document.getElementById('bpTm').textContent = BP[k].tm;
+    document.getElementById('bpV').textContent = BP[k].v;
+  }
+  function subBp(e) {
+    e.preventDefault();
+    var n = document.getElementById('bpn').value.trim();
+    document.getElementById('bpf').style.display = 'none';
+    var d = document.getElementById('bpd'); d.style.display = 'block';
+    d.textContent = 'Thank you ' + n + '! Your RSVP has been received.';
   }
 </script>
 </body>

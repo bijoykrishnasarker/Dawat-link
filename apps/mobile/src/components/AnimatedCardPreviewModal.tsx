@@ -37,8 +37,10 @@ const SHAHI_MAHAL_COVER_IMG = require('../../assets/themes/shahi-mahal-palace/he
 const CURZON_HALL_COVER_IMG = require('../../assets/themes/curzon-hall-video/curzon-cover.jpg');
 const POTCHITRO_COVER_IMG = require('../../assets/themes/potchitro-scroll/potchitro-hero-scroll.jpg');
 const NAKSHI_KANTHA_COVER_IMG = require('../../assets/themes/nakshi-kantha-quilt/nakshi-cover.jpg');
+const BLUEPRINT_COVER_IMG = require('../../assets/themes/engineer-blueprint/blueprint-hero.jpg');
 
 export type AnimationStyleKey =
+  | 'engineer_blueprint'
   | 'nakshi_kantha_quilt'
   | 'potchitro_scroll'
   | 'curzon_hall_video'
@@ -74,6 +76,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'engineer_blueprint',
+    label: 'Blueprint Bridge 🌉',
+    desc: 'Cyanotype blueprint grid, golden gears, sunset bridge & multi-day RSVP',
+    envBg: '#113067',
+    flapBg: '#0B214B',
+    sealBg: '#F2BE49',
+    sealInk: '#0F244D',
+    skyTop: '#113067',
+    skyBottom: '#0B214B',
+    ink: '#F4F7FF',
+    accent: '#F2BE49',
+    particle: '⚙',
+  },
   {
     id: 'nakshi_kantha_quilt',
     label: 'Nakshi Kantha Quilt 🧵',
@@ -514,7 +530,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'nakshi_kantha_quilt' ||
+              {animStyle === 'engineer_blueprint' ||
+              animStyle === 'nakshi_kantha_quilt' ||
               animStyle === 'potchitro_scroll' ||
               animStyle === 'curzon_hall_video' ||
               animStyle === 'shahi_mahal_palace' ||
@@ -533,7 +550,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'royal_crimson_palace' ? (
                 <Image
                   source={
-                    animStyle === 'nakshi_kantha_quilt'
+                    animStyle === 'engineer_blueprint'
+                      ? BLUEPRINT_COVER_IMG
+                      : animStyle === 'nakshi_kantha_quilt'
                       ? NAKSHI_KANTHA_COVER_IMG
                       : animStyle === 'potchitro_scroll'
                       ? POTCHITRO_COVER_IMG
