@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 18 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 19 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 18);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 19);
   assert.ok(!catalog.GUEST_TEMPLATES.some((t) => t.id === 'sacred-hands-temple'), 'sacred-hands-temple must be removed (Spec 028)');
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
@@ -290,4 +290,26 @@ test('Engineer Blueprint Bridge card is wired across web and Android WebView (Sp
   assert.ok(html.includes('Blueprint Bridge'));
   assert.ok(html.includes('Zahid'));
   assert.ok(html.includes('Mow'));
+});
+
+test('Patralekha burgundy embossed video invite card is wired across web and Android WebView (Spec 030)', () => {
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/PatralekhaVideoExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /PatralekhaVideoExperience/);
+  assert.match(expSrc, /cordially/);
+  assert.match(expSrc, /WEDDING CEREMONY/);
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'patralekha_video',
+    groomName: 'Pritom',
+    brideName: 'Zeefar',
+    dateText: '01 January 2027',
+    venueText: 'Senakunja',
+    areaText: 'Dhaka Cantonment, Dhaka',
+    lang: 'en',
+  });
+  assert.ok(html.includes('Patralekha'));
+  assert.ok(html.includes('Pritom'));
+  assert.ok(html.includes('Zeefar'));
 });

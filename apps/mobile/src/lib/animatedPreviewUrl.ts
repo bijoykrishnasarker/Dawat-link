@@ -1,6 +1,7 @@
 import type { AnimationStyleKey } from '../components/AnimatedCardPreviewModal';
 
 const ANIM_STYLE_TO_STUDIO_TPL: Record<AnimationStyleKey, string> = {
+  patralekha_video: 'patralekha-video',
   engineer_blueprint: 'engineer-blueprint',
   nakshi_kantha_quilt: 'nakshi-kantha-quilt',
   potchitro_scroll: 'potchitro-scroll',

@@ -267,6 +267,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'patralekha-video') {
+    return buildPatralekhaVideoHtml(params);
+  }
   if (tplId === 'engineer-blueprint') {
     return buildEngineerBlueprintHtml(params);
   }
@@ -1420,6 +1423,137 @@ function buildEngineerBlueprintHtml(params: AnimatedPreviewUrlParams): string {
     var d = document.getElementById('bpd'); d.style.display = 'block';
     d.textContent = 'Thank you ' + n + '! Your RSVP has been received.';
   }
+</script>
+</body>
+</html>`;
+}
+
+function buildPatralekhaVideoHtml(params: AnimatedPreviewUrlParams): string {
+  const groom = escapeHtml(params.groomName?.trim() || 'Pritom');
+  const bride = escapeHtml(params.brideName?.trim() || 'Zeefar');
+  const initials = escapeHtml(
+    `${(params.groomName?.trim() || 'P')[0]?.toUpperCase() || 'P'} & ${(params.brideName?.trim() || 'Z')[0]?.toUpperCase() || 'Z'}`
+  );
+  const dateText = escapeHtml(params.dateText?.trim() || 'Friday · 01 January 2027');
+  const timeText = escapeHtml(params.timeText?.trim() || '2:00 PM');
+  const venue = escapeHtml(params.venueText?.trim() || 'Senakunja');
+  const area = escapeHtml(params.areaText?.trim() || 'Dhaka Cantonment, Dhaka');
+  const headerText = escapeHtml(params.headerText?.trim() || 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() || `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Senakunja'} ${params.areaText || 'Dhaka'}`)}`
+  );
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — Patralekha Video Invite</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; font-family: Georgia, "Noto Serif Bengali", serif; background: radial-gradient(circle at center, #661A22 0%, #3E0D13 68%, #26060A 100%); color: #FAF0DC; overflow: hidden; }
+  .wrap { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px 16px; }
+  .bars { display: flex; gap: 5px; }
+  .bar { flex: 1; height: 3.5px; border-radius: 99px; background: rgba(250,240,220,0.28); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0%; background: #E8C688; }
+  .bar.done > i { width: 100%; }
+  .bar.active > i { width: 100%; transition: width 4.5s linear; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #E8C688; }
+  .pill { border: 1px solid rgba(232,198,136,0.55); background: rgba(30,6,10,0.65); color: #FAF0DC; border-radius: 999px; padding: 4px 10px; font-size: 10.5px; cursor: pointer; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; }
+  .scene { display: none; animation: fadeIn 0.6s ease; }
+  .scene.show { display: block; }
+  .seal { width: 108px; height: 108px; border-radius: 50%; margin: 0 auto 14px; background: radial-gradient(circle at 35% 30%, #FFF8E6, #E5CFA2 68%, #C4A267); border: 3px solid #F7E8C4; color: #5C1820; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
+  .script { font-size: 36px; font-style: italic; font-weight: 600; color: #FFF8EC; line-height: 1.15; }
+  .uc { font-size: 10.5px; letter-spacing: 3px; color: #E8C688; font-weight: 700; text-transform: uppercase; }
+  .btn { display: inline-block; margin-top: 14px; padding: 9px 20px; border-radius: 999px; background: #E8C688; color: #4B1218; font-size: 12px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
+  .foot { display: flex; justify-content: space-between; font-size: 11px; color: #E8C688; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="bars" id="bars">
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+    </div>
+    <div class="top">
+      <span id="lbl">Patralekha · 1/6</span>
+      <div>
+        <button class="pill" id="pp" onclick="togglePlay()">⏸ Pause</button>
+        <button class="pill" onclick="go(0)">↺</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" onclick="nextScene()">
+    <div class="scene show" id="s0">
+      <div class="seal"><small style="letter-spacing:2px;font-weight:700;">OPEN</small><b style="font-size:21px;font-style:italic;">${initials}</b></div>
+      <div class="uc">Tap wax seal to unseal</div>
+    </div>
+    <div class="scene" id="s1">
+      <div style="font-size:22px;color:#F5DFB8;margin-bottom:10px;">${headerText}</div>
+      <div class="uc">YOU'RE</div>
+      <div class="script" style="font-size:42px;margin:4px 0;">cordially</div>
+      <div class="uc">INVITED</div>
+      <div style="margin-top:16px;font-size:24px;">💍</div>
+    </div>
+    <div class="scene" id="s2">
+      <div style="font-style:italic;color:#F0D5A6;">The Wedding of</div>
+      <div class="script" style="margin-top:12px;">${groom}</div>
+      <div style="font-size:22px;color:#E8C688;font-style:italic;">&amp;</div>
+      <div class="script">${bride}</div>
+      <div style="margin-top:16px;font-size:24px;">💍</div>
+    </div>
+    <div class="scene" id="s3">
+      <div style="font-style:italic;color:#F0D5A6;font-size:12px;margin-bottom:14px;">With the blessings of our families</div>
+      <div class="uc" style="font-size:9.5px;">Groom's Family</div>
+      <div style="font-size:15px;font-weight:600;margin:4px 0 12px;">Mr. Yusuf Rahman &amp; Mrs. Amina Rahman</div>
+      <div class="uc" style="font-size:9.5px;">Bride's Family</div>
+      <div style="font-size:15px;font-weight:600;margin:4px 0 14px;">Mr. Ibrahim Noor &amp; Mrs. Khadija Noor</div>
+      <div style="font-size:11.5px;font-style:italic;color:#F5DFB8;">May this nikah be light upon you and a shelter for years to come.</div>
+    </div>
+    <div class="scene" id="s4" onclick="event.stopPropagation()">
+      <div class="uc">THE EVENT</div>
+      <div style="font-size:14px;letter-spacing:2px;font-weight:700;margin-top:8px;">WEDDING CEREMONY</div>
+      <div style="font-size:16px;font-weight:700;margin-top:8px;">${venue}</div>
+      <div style="font-size:12px;color:#F0D5A6;margin-top:3px;">${area}</div>
+      <div style="margin-top:12px;font-size:14px;font-weight:700;">${dateText} · ${timeText}</div>
+      <a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+    </div>
+    <div class="scene" id="s5">
+      <div class="uc">WE AWAIT YOUR PRESENCE</div>
+      <div class="script" style="margin:10px 0 6px;">${groom} &amp; ${bride}</div>
+      <div style="font-size:12px;color:#F0D5A6;">${dateText} · ${venue}</div>
+      <button class="btn" onclick="event.stopPropagation(); go(0)">Replay Video ↺</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button class="pill" onclick="go(cur - 1)">← Prev</button>
+    <button class="pill" onclick="nextScene()">Next →</button>
+  </div>
+</div>
+<script>
+  var cur = 0, playing = true, timer = null;
+  function render() {
+    for (var i = 0; i < 6; i++) {
+      document.getElementById('s' + i).classList.toggle('show', i === cur);
+      var b = document.getElementById('bars').children[i];
+      b.className = 'bar' + (i < cur ? ' done' : i === cur ? ' active' : '');
+    }
+    document.getElementById('lbl').textContent = 'Patralekha · ' + (cur + 1) + '/6';
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing) return;
+    timer = setTimeout(function() { if (cur < 5) { cur++; render(); schedule(); } else { playing = false; document.getElementById('pp').textContent = '▶ Play'; } }, 4500);
+  }
+  function go(n) { cur = Math.max(0, Math.min(5, n)); render(); schedule(); }
+  function nextScene() { go(cur < 5 ? cur + 1 : 0); }
+  function togglePlay() { playing = !playing; document.getElementById('pp').textContent = playing ? '⏸ Pause' : '▶ Play'; schedule(); }
+  render(); schedule();
 </script>
 </body>
 </html>`;

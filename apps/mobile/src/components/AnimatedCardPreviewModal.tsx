@@ -38,8 +38,10 @@ const CURZON_HALL_COVER_IMG = require('../../assets/themes/curzon-hall-video/cur
 const POTCHITRO_COVER_IMG = require('../../assets/themes/potchitro-scroll/potchitro-hero-scroll.jpg');
 const NAKSHI_KANTHA_COVER_IMG = require('../../assets/themes/nakshi-kantha-quilt/nakshi-cover.jpg');
 const BLUEPRINT_COVER_IMG = require('../../assets/themes/engineer-blueprint/blueprint-hero.jpg');
+const PATRALEKHA_COVER_IMG = require('../../assets/themes/patralekha-video/patralekha-envelope.jpg');
 
 export type AnimationStyleKey =
+  | 'patralekha_video'
   | 'engineer_blueprint'
   | 'nakshi_kantha_quilt'
   | 'potchitro_scroll'
@@ -76,6 +78,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'patralekha_video',
+    label: 'Patralekha Video Invite 🎬',
+    desc: 'Burgundy embossed damask envelope, wax seal & 6-scene auto-play video',
+    envBg: '#4B1218',
+    flapBg: '#3B0D13',
+    sealBg: '#E8C688',
+    sealInk: '#4B1218',
+    skyTop: '#4B1218',
+    skyBottom: '#2B070B',
+    ink: '#FAF0DC',
+    accent: '#E8C688',
+    particle: '✦',
+  },
   {
     id: 'engineer_blueprint',
     label: 'Blueprint Bridge 🌉',
@@ -530,7 +546,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'engineer_blueprint' ||
+              {animStyle === 'patralekha_video' ||
+              animStyle === 'engineer_blueprint' ||
               animStyle === 'nakshi_kantha_quilt' ||
               animStyle === 'potchitro_scroll' ||
               animStyle === 'curzon_hall_video' ||
@@ -550,7 +567,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'royal_crimson_palace' ? (
                 <Image
                   source={
-                    animStyle === 'engineer_blueprint'
+                    animStyle === 'patralekha_video'
+                      ? PATRALEKHA_COVER_IMG
+                      : animStyle === 'engineer_blueprint'
                       ? BLUEPRINT_COVER_IMG
                       : animStyle === 'nakshi_kantha_quilt'
                       ? NAKSHI_KANTHA_COVER_IMG

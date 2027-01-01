@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'patralekha-video',
+    name: 'Patralekha Video Invite',
+    subtitle: 'Burgundy Embossed Damask · Wax Seal · 6-Scene Video',
+    tier: 'Free',
+    thumbnailUrl: '/themes/patralekha-video/patralekha-envelope.jpg',
+    envelopeBgUrl: '/themes/patralekha-video/patralekha-envelope.jpg',
+    heroSkyUrl: '/themes/patralekha-video/patralekha-damask-bg.jpg',
+    venueBgUrl: '/themes/patralekha-video/patralekha-damask-bg.jpg',
+    primaryColor: '#4B1218',
+    accentColor: '#E8C688',
+    surfaceBg: '#3B0D13',
+    inkColor: '#FAF0DC',
+    sealBg: '#E8C688',
+    sealInk: '#4B1218',
+    styleTag: 'Patralekha Video',
+  },
+  {
     id: 'engineer-blueprint',
     name: 'Blueprint Bridge',
     subtitle: 'Two Families, One Bridge · Cyanotype Grid · Gold Gears',
