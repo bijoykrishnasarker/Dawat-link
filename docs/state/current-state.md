@@ -29,3 +29,4 @@ Project status: in progress
 | 032 | Pronoy crimson-to-ivory botanical video invite | bijoykrishnasarker | main | 07 | Released |
 | 033 | Separate Normal, Premium & Video Animation card tabs | bijoykrishnasarker | main | 07 | Released |
 | 034 | Unified Event & Card Type dropdowns on TemplatesScreen | bijoykrishnasarker | main | 07 | Released |
+| 035 | Event-based card filtering (Basic, Premium, Video Invitation) | bijoykrishnasarker | main | 07 | Released |

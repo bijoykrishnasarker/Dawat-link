@@ -359,17 +359,24 @@ test('Pronoy crimson-to-ivory video invite card is wired with DawatLink branding
   assert.ok(!/biyer.?pata/i.test(html));
 });
 
-test('TemplatesScreen separates Normal, Premium, and Video Animation card categories (Spec 033)', () => {
+test('TemplatesScreen filters cards by Event and Basic / Premium / Video Invitation tiers (Specs 033-035)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
+  const eventKinds = loadSource('../src/lib/eventKinds.ts');
   const categories = new Set(catalog.GUEST_TEMPLATES.map((t) => t.category));
-  assert.ok(categories.has('normal'), 'must have normal cards');
+  assert.ok(categories.has('normal'), 'must have basic/normal cards');
   assert.ok(categories.has('premium'), 'must have premium cards');
-  assert.ok(categories.has('video'), 'must have video animation cards');
+  assert.ok(categories.has('video'), 'must have video invitation cards');
+
+  for (const ev of eventKinds.EVENTS) {
+    const matched = catalog.GUEST_TEMPLATES.filter((t) => t.events.includes(ev.id));
+    assert.ok(matched.length > 0, `event ${ev.id} must have at least one matching card`);
+  }
 
   const screenSrc = readFileSync(mobile('src/screens/TemplatesScreen.tsx'), 'utf8');
-  assert.match(screenSrc, /Normal Card/);
-  assert.match(screenSrc, /Premium Card/);
-  assert.match(screenSrc, /Video Animation/);
+  assert.match(screenSrc, /Basic \(/);
+  assert.match(screenSrc, /Premium \(/);
+  assert.match(screenSrc, /Video Invitation \(/);
+  assert.match(screenSrc, /eventFiltered/);
   assert.match(screenSrc, /dropdownRow/);
   assert.match(screenSrc, /Select Event/);
 });

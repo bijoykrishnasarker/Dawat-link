@@ -60,16 +60,19 @@ export function TemplatesScreen({
   const cardHeight = cardWidth * CARD_RATIO;
 
   const matches = (title: string) => title.toLowerCase().includes(query.trim().toLowerCase());
-  const normalCount = GUEST_TEMPLATES.filter((tpl) => tpl.category === 'normal').length;
-  const premiumCount = GUEST_TEMPLATES.filter((tpl) => tpl.category === 'premium').length;
-  const videoCount = GUEST_TEMPLATES.filter((tpl) => tpl.category === 'video').length;
+  const eventFiltered = GUEST_TEMPLATES.filter(
+    (tpl) => filter.length === 0 || tpl.events.some((id) => filter.includes(id)),
+  );
+  const normalCount = eventFiltered.filter((tpl) => tpl.category === 'normal').length;
+  const premiumCount = eventFiltered.filter((tpl) => tpl.category === 'premium').length;
+  const videoCount = eventFiltered.filter((tpl) => tpl.category === 'video').length;
   const cardTypeTabs: Array<{ key: 'all' | CardCategory; label: string }> = [
-    { key: 'all', label: locale === 'bn' ? `সব কার্ড (${GUEST_TEMPLATES.length})` : `All Cards (${GUEST_TEMPLATES.length})` },
-    { key: 'normal', label: locale === 'bn' ? `নরমাল কার্ড (${normalCount})` : `Normal Card (${normalCount})` },
-    { key: 'premium', label: locale === 'bn' ? `প্রিমিয়াম কার্ড (${premiumCount})` : `Premium Card (${premiumCount})` },
-    { key: 'video', label: locale === 'bn' ? `ভিডিও অ্যানিমেশন (${videoCount})` : `Video Animation (${videoCount})` },
+    { key: 'all', label: locale === 'bn' ? `সব কার্ড (${eventFiltered.length})` : `All Cards (${eventFiltered.length})` },
+    { key: 'normal', label: locale === 'bn' ? `বেসিক (${normalCount})` : `Basic (${normalCount})` },
+    { key: 'premium', label: locale === 'bn' ? `প্রিমিয়াম (${premiumCount})` : `Premium (${premiumCount})` },
+    { key: 'video', label: locale === 'bn' ? `ভিডিও ইনভিটেশন (${videoCount})` : `Video Invitation (${videoCount})` },
   ];
-  const animatedTemplates = GUEST_TEMPLATES.filter(
+  const animatedTemplates = eventFiltered.filter(
     (tpl) => (cardType === 'all' || tpl.category === cardType) && matches(tpl.title),
   );
   // const printed = PRINTED_CARDS.filter((card) => (filter.length === 0 || card.events.some((id) => filter.includes(id))) && matches(card.title));
