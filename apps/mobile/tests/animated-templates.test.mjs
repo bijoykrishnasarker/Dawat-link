@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 17 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 18 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 17);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 18);
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
     assert.ok(animKey, `missing TEMPLATE_ANIMATIONS entry for ${tpl.id}`);
@@ -245,4 +245,26 @@ test('Potchitro Bengali folk-art scroll card is wired across web and Android Web
   assert.ok(html.includes('SHUBHO BIBAHO'));
   assert.ok(html.includes('Raj'));
   assert.ok(html.includes('Subhashree'));
+});
+
+test('Nakshi Kantha hand-stitched quilt card is wired across web and Android WebView (Spec 027)', () => {
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/NakshiKanthaExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /NakshiKanthaExperience/);
+  assert.match(expSrc, /Which days will you come\?/);
+  assert.match(expSrc, /THE CELEBRATION IS HERE/);
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'nakshi_kantha_quilt',
+    groomName: 'Aymaan',
+    brideName: 'Munzerin',
+    dateText: '14 · 12 · 2026',
+    venueText: 'Senakunja',
+    areaText: 'Dhaka Cantonment, Dhaka',
+    lang: 'en',
+  });
+  assert.ok(html.includes('Nakshi Kantha'));
+  assert.ok(html.includes('Aymaan'));
+  assert.ok(html.includes('Munzerin'));
 });

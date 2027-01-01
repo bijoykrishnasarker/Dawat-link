@@ -21,3 +21,4 @@ Project status: in progress
 | 024 | Fix QR code URL and tappable live link on ShareSheet | bijoykrishnasarker | main | 01 | Waiting for G1 approval |
 | 025 | Curzon Hall cinematic video-style animated card | bijoykrishnasarker | main | 07 | Released |
 | 026 | Potchitro Bengali folk-art scroll card | bijoykrishnasarker | main | 07 | Released |
+| 027 | Nakshi Kantha hand-stitched quilt card | bijoykrishnasarker | main | 07 | Released |

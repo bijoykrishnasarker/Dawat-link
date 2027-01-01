@@ -36,6 +36,7 @@ import { MughalJaliArchwayExperience } from './MughalJaliArchwayExperience';
 import { ShahiMahalPalaceExperience } from './ShahiMahalPalaceExperience';
 import { CurzonHallVideoExperience } from './CurzonHallVideoExperience';
 import { PotchitroScrollExperience } from './PotchitroScrollExperience';
+import { NakshiKanthaExperience } from './NakshiKanthaExperience';
 import {
   addEventVideo,
   getTemplateById,
@@ -294,7 +295,14 @@ export function InteractivePhonePreview({
           className="relative flex-1 overflow-y-auto overflow-x-hidden rounded-[40px] scroll-smooth"
           style={{ backgroundColor: template.surfaceBg }}
         >
-          {template.id === 'potchitro-scroll' ? (
+          {template.id === 'nakshi-kantha-quilt' ? (
+            <NakshiKanthaExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'potchitro-scroll' ? (
             <PotchitroScrollExperience
               event={event}
               locale={locale}

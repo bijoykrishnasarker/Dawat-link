@@ -285,6 +285,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'nakshi-kantha-quilt') {
+    return buildNakshiKanthaHtml(params);
+  }
   if (tplId === 'potchitro-scroll') {
     return buildPotchitroHtml(params);
   }
@@ -1129,6 +1132,158 @@ function buildPotchitroHtml(params: AnimatedPreviewUrlParams): string {
     var n = document.getElementById('pn').value.trim();
     document.getElementById('pf').style.display = 'none';
     var d = document.getElementById('pd'); d.style.display = 'block';
+    d.textContent = 'Thank you ' + n + '! Your reply has been received.';
+  }
+</script>
+</body>
+</html>`;
+}
+
+function buildNakshiKanthaHtml(params: AnimatedPreviewUrlParams): string {
+  const groom = escapeHtml(params.groomName?.trim() || 'Aymaan');
+  const bride = escapeHtml(params.brideName?.trim() || 'Munzerin');
+  const dateText = escapeHtml(params.dateText?.trim() || '14 · 12 · 2026');
+  const timeText = escapeHtml(params.timeText?.trim() || '7 PM – 11 PM');
+  const venue = escapeHtml(params.venueText?.trim() || 'Senakunja');
+  const area = escapeHtml(params.areaText?.trim() || 'Dhaka Cantonment, Dhaka');
+  const headerText = escapeHtml(params.headerText?.trim() || 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() || `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Senakunja'} ${params.areaText || 'Dhaka'}`)}`
+  );
+  const groomPhoto = params.groomPhotoUrl?.trim() ? escapeHtml(params.groomPhotoUrl.trim()) : '';
+  const bridePhoto = params.bridePhotoUrl?.trim() ? escapeHtml(params.bridePhotoUrl.trim()) : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — Nakshi Kantha Quilt</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; min-height: 100%; font-family: Georgia, "Noto Serif Bengali", serif; background: #F8F2E6; color: #352218; overflow-x: hidden; }
+  .hero { min-height: 90vh; padding: 28px 18px 26px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(180deg, #9B2226 0%, #B8332A 20%, #F4E9D2 50%, #F8F2E6 100%); border-bottom: 5px dashed #C48A3B; }
+  .quilt-panel { background: #FAF4E8; border: 2px dashed #C48A3B; border-radius: 20px; padding: 22px 16px; box-shadow: 0 12px 30px rgba(80,35,20,0.14); }
+  .uc { font-size: 9.5px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; color: #9A7442; }
+  .script { font-size: 38px; font-style: italic; font-weight: 600; color: #9B2226; line-height: 1.1; }
+  .sec { padding: 34px 16px; text-align: center; }
+  .box { background: #FFFDF8; border: 1.5px solid #D9C4A1; border-radius: 22px; padding: 8px; box-shadow: 0 8px 24px rgba(80,48,22,0.08); }
+  .box-in { border: 1.5px dashed #C48A3B; border-radius: 15px; padding: 24px 16px; }
+  .crimson { color: #9B2226; }
+  .stitch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .portrait { border: 2px dashed #9B2226; border-radius: 16px; padding: 14px 8px; background: #FFFBF2; }
+  .avatar { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 10px; border: 2px solid #C48A3B; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #F5E8D0; font-size: 28px; color: #9B2226; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .tabs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; background: #FFFDF8; border: 1.5px dashed #D6BF99; border-radius: 999px; padding: 5px; margin: 16px 0; }
+  .tab { border: none; background: transparent; color: #6B4D3A; font-family: inherit; font-size: 11px; padding: 8px 13px; border-radius: 999px; cursor: pointer; font-weight: 600; }
+  .tab.active { background: #9B2226; color: #FFF9EC; }
+  .day-pills { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0 12px; }
+  .day-pill { border: 1px dashed #C48A3B; background: #FFFBF2; color: #5C4332; font-family: inherit; font-size: 11px; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+  .day-pill.on { background: #9B2226; color: #FFF9EC; border-color: #9B2226; }
+  .btn { display: inline-block; margin-top: 12px; padding: 10px 22px; border-radius: 999px; background: #9B2226; color: #FFF9EC; font-size: 12px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
+  .in { width: 100%; border-radius: 12px; border: 1px solid #DECAA8; padding: 10px 12px; font-size: 12.5px; margin-bottom: 8px; background: #FFFDF8; color: #352218; font-family: inherit; }
+  .night { background: linear-gradient(180deg, #0D1B3E 0%, #142654 100%); color: #FFF4DC; padding: 40px 18px; text-align: center; border-top: 4px dashed #C48A3B; }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <div style="color:#FFF4DC;font-size:12px;letter-spacing:2px;">🦚 🪷 🧵 🪷 🦚</div>
+    <div class="quilt-panel">
+      <div class="uc">THE WEDDING OF</div>
+      <div class="script" style="margin-top:8px;">${groom} &amp; ${bride}</div>
+      <div style="margin-top:10px;font-size:14px;font-weight:700;letter-spacing:3px;color:#352218;">${dateText}</div>
+      <div style="margin-top:4px;font-size:12px;color:#6E513D;">${venue} · ${area}</div>
+    </div>
+    <div class="uc" style="color:#9B2226;">SCROLL TO UNSTITCH ⌄</div>
+  </section>
+
+  <section class="sec">
+    <div class="box"><div class="box-in">
+      <div style="font-size:20px;color:#9B2226;margin-bottom:6px;">${headerText}</div>
+      <div class="uc">BISMILLAHIR RAHMANIR RAHIM</div>
+      <p style="font-size:12px;font-style:italic;color:#7A5E4B;margin:10px 0 14px;">With the blessings of our families</p>
+      <div class="script" style="font-size:32px;">${groom} &amp; ${bride}</div>
+      <p style="font-size:11.5px;color:#7A5E4B;margin-top:8px;">Warmly invite you to celebrate our union stitched with love and tradition.</p>
+    </div></div>
+  </section>
+
+  <section class="sec">
+    <div class="uc">HAND-STITCHED TOGETHER</div>
+    <h2 class="crimson" style="font-size:26px;font-weight:500;margin-top:4px;">The couple</h2>
+    <div class="stitch-row">
+      <div class="portrait">
+        <div class="avatar">${groomPhoto ? `<img src="${groomPhoto}" alt="${groom}" />` : '🤵'}</div>
+        <div class="uc" style="font-size:8.5px;">THE GROOM</div>
+        <div style="font-size:16px;font-weight:700;color:#9B2226;margin-top:3px;">${groom}</div>
+      </div>
+      <div class="portrait">
+        <div class="avatar">${bridePhoto ? `<img src="${bridePhoto}" alt="${bride}" />` : '👰'}</div>
+        <div class="uc" style="font-size:8.5px;">THE BRIDE</div>
+        <div style="font-size:16px;font-weight:700;color:#9B2226;margin-top:3px;">${bride}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="uc">EVERY DAY WE WOULD LOVE TO SHARE</div>
+    <h2 class="crimson" style="font-size:26px;font-weight:500;margin-top:4px;">The celebrations</h2>
+    <div class="tabs">
+      <button class="tab active" onclick="pickNk('holud',this)">Gaye Holud</button>
+      <button class="tab" onclick="pickNk('wedding',this)">Wedding</button>
+      <button class="tab" onclick="pickNk('reception',this)">Reception</button>
+    </div>
+    <div class="box"><div class="box-in">
+      <div class="uc" id="nkD">SATURDAY, 12 DECEMBER 2026</div>
+      <h3 class="crimson" id="nkT" style="font-size:22px;margin-top:8px;">Gaye Holud</h3>
+      <p id="nkTm" style="font-size:12px;margin-top:4px;">4 PM – 9 PM</p>
+      <p id="nkV" style="font-size:14px;font-weight:700;margin-top:6px;">Rahman Bari Rooftop, Dhanmondi</p>
+      <a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">See the route</a>
+    </div></div>
+  </section>
+
+  <section class="sec">
+    <div class="box"><div class="box-in">
+      <h2 class="crimson" style="font-size:24px;font-weight:500;">Will you join us?</h2>
+      <form id="nkf" onsubmit="subNk(event)">
+        <input id="nkn" class="in" required placeholder="Your name" style="margin-top:12px;" />
+        <input class="in" placeholder="Phone number" />
+        <div class="uc" style="margin-top:4px;">WHICH DAYS WILL YOU COME?</div>
+        <div class="day-pills">
+          <button type="button" class="day-pill on" onclick="this.classList.toggle('on')">Gaye Holud</button>
+          <button type="button" class="day-pill on" onclick="this.classList.toggle('on')">Wedding</button>
+          <button type="button" class="day-pill on" onclick="this.classList.toggle('on')">Reception</button>
+        </div>
+        <button type="submit" class="btn" style="width:100%;">Send reply</button>
+      </form>
+      <div id="nkd" style="display:none;margin-top:10px;color:#9B2226;font-weight:700;font-size:12px;"></div>
+    </div></div>
+  </section>
+
+  <footer class="night">
+    <div class="uc" style="color:#E6C37A;">STITCHED IN MEMORY FOREVER</div>
+    <div class="script" style="color:#FFF4DC;margin-top:8px;">${groom} &amp; ${bride}</div>
+    <div style="margin-top:14px;font-size:32px;">🌙 ⛵ 🪷 ✨</div>
+  </footer>
+
+<script>
+  var NK = {
+    holud: { d:'SATURDAY, 12 DECEMBER 2026', t:'Gaye Holud', tm:'4 PM – 9 PM', v:'Rahman Bari Rooftop, Dhanmondi, Dhaka' },
+    wedding: { d:'${dateText}', t:'Wedding (Akd & Nikah)', tm:'${timeText}', v:'${venue}, ${area}' },
+    reception: { d:'WEDNESDAY, 16 DECEMBER 2026', t:'Reception (Walima)', tm:'7:30 PM onwards', v:'${venue}, ${area}' }
+  };
+  function pickNk(k, b) {
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+    b.classList.add('active');
+    document.getElementById('nkD').textContent = NK[k].d;
+    document.getElementById('nkT').textContent = NK[k].t;
+    document.getElementById('nkTm').textContent = NK[k].tm;
+    document.getElementById('nkV').textContent = NK[k].v;
+  }
+  function subNk(e) {
+    e.preventDefault();
+    var n = document.getElementById('nkn').value.trim();
+    document.getElementById('nkf').style.display = 'none';
+    var d = document.getElementById('nkd'); d.style.display = 'block';
     d.textContent = 'Thank you ' + n + '! Your reply has been received.';
   }
 </script>

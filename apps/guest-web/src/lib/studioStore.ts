@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'nakshi-kantha-quilt',
+    name: 'Nakshi Kantha Quilt',
+    subtitle: 'Hand-Stitched Bengali Quilt · Couple Portraits · Multi-Day RSVP',
+    tier: 'Free',
+    thumbnailUrl: '/themes/nakshi-kantha-quilt/nakshi-cover.jpg',
+    envelopeBgUrl: '/themes/nakshi-kantha-quilt/nakshi-cover.jpg',
+    heroSkyUrl: '/themes/nakshi-kantha-quilt/nakshi-ceremony.jpg',
+    venueBgUrl: '/themes/nakshi-kantha-quilt/nakshi-night-boat.jpg',
+    primaryColor: '#A3262A',
+    accentColor: '#C28D38',
+    surfaceBg: '#F6EFE1',
+    inkColor: '#36241B',
+    sealBg: '#A3262A',
+    sealInk: '#FBF6EC',
+    styleTag: 'Nakshi Kantha',
+  },
+  {
     id: 'potchitro-scroll',
     name: 'Potchitro Folk Scroll',
     subtitle: 'Hand-Painted Patua Scroll · Couple Photos · 4 Bengali Ceremonies',

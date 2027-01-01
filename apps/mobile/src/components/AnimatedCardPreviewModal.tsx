@@ -37,8 +37,10 @@ const MUGHAL_JALI_COVER_IMG = require('../../assets/themes/mughal-jali-archway/c
 const SHAHI_MAHAL_COVER_IMG = require('../../assets/themes/shahi-mahal-palace/hero-marble-mandap.jpg');
 const CURZON_HALL_COVER_IMG = require('../../assets/themes/curzon-hall-video/curzon-cover.jpg');
 const POTCHITRO_COVER_IMG = require('../../assets/themes/potchitro-scroll/potchitro-hero-scroll.jpg');
+const NAKSHI_KANTHA_COVER_IMG = require('../../assets/themes/nakshi-kantha-quilt/nakshi-cover.jpg');
 
 export type AnimationStyleKey =
+  | 'nakshi_kantha_quilt'
   | 'potchitro_scroll'
   | 'curzon_hall_video'
   | 'shahi_mahal_palace'
@@ -74,6 +76,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'nakshi_kantha_quilt',
+    label: 'Nakshi Kantha Quilt 🧵',
+    desc: 'Hand-stitched Nakshi Kantha quilt, Bismillah, couple portraits & multi-day RSVP',
+    envBg: '#9B2226',
+    flapBg: '#111F42',
+    sealBg: '#9B2226',
+    sealInk: '#FFF9EC',
+    skyTop: '#F8F2E6',
+    skyBottom: '#F1E6D2',
+    ink: '#352218',
+    accent: '#C48A3B',
+    particle: '🧵',
+  },
   {
     id: 'potchitro_scroll',
     label: 'Potchitro Folk Scroll 🎨',
@@ -514,7 +530,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'potchitro_scroll' ||
+              {animStyle === 'nakshi_kantha_quilt' ||
+              animStyle === 'potchitro_scroll' ||
               animStyle === 'curzon_hall_video' ||
               animStyle === 'shahi_mahal_palace' ||
               animStyle === 'jamdani_royal_scroll' ||
@@ -533,7 +550,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'sacred_hands_temple' ? (
                 <Image
                   source={
-                    animStyle === 'potchitro_scroll'
+                    animStyle === 'nakshi_kantha_quilt'
+                      ? NAKSHI_KANTHA_COVER_IMG
+                      : animStyle === 'potchitro_scroll'
                       ? POTCHITRO_COVER_IMG
                       : animStyle === 'curzon_hall_video'
                       ? CURZON_HALL_COVER_IMG
