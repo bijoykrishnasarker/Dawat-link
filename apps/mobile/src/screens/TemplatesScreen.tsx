@@ -71,8 +71,9 @@ export function TemplatesScreen({
     { key: 'premium', label: locale === 'bn' ? 'প্রিমিয়াম' : 'Premium', count: premiumCount },
     { key: 'video', label: locale === 'bn' ? 'ভিডিও ইনভিটেশন' : 'Video Invitation', count: videoCount },
   ];
+  const hasEventSelected = filter.length > 0;
   const animatedTemplates = eventFiltered.filter(
-    (tpl) => tpl.category === cardType && matches(tpl.title),
+    (tpl) => (!hasEventSelected || tpl.category === cardType) && matches(tpl.title),
   );
   // const printed = PRINTED_CARDS.filter((card) => (filter.length === 0 || card.events.some((id) => filter.includes(id))) && matches(card.title));
   // const eventFor = (card: PrintedCard) => (filter.length === 0 ? card.events[0]! : cardEvent(card.events, filter));
@@ -118,53 +119,55 @@ export function TemplatesScreen({
         <Pressable
           accessibilityRole="button"
           onPress={() => setEventMenuOpen(true)}
-          style={[styles.dropdownBtn, filter.length > 0 && styles.dropdownBtnActive]}
+          style={[styles.dropdownBtn, hasEventSelected && styles.dropdownBtnActive]}
         >
           <AppText
             size={14}
             lineHeight={20}
-            weight="700"
-            color={filter.length > 0 ? tokens.colors.brand : tokens.colors.ink}
+            weight="600"
+            color={hasEventSelected ? tokens.colors.brand : tokens.colors.ink}
             numberOfLines={1}
             style={styles.dropdownLabel}
           >
             {selectedEventLabel}
           </AppText>
-          <AppText size={13} lineHeight={18} color={tokens.colors.muted}>▾</AppText>
+          <AppText size={13} lineHeight={18} color={hasEventSelected ? tokens.colors.brand : tokens.colors.muted}>▾</AppText>
         </Pressable>
       </View>
 
-      <View style={styles.tierBoxesRow}>
-        {cardTypeBoxes.map((box) => {
-          const active = cardType === box.key;
-          return (
-            <Pressable
-              key={box.key}
-              accessibilityRole="button"
-              onPress={() => setCardType(box.key)}
-              style={[styles.tierBox, active && styles.tierBoxActive]}
-            >
-              <AppText
-                size={13}
-                lineHeight={18}
-                weight="700"
-                color={active ? tokens.colors.brand : tokens.colors.ink}
-                numberOfLines={1}
+      {hasEventSelected && (
+        <View style={styles.tierBoxesRow}>
+          {cardTypeBoxes.map((box) => {
+            const active = cardType === box.key;
+            return (
+              <Pressable
+                key={box.key}
+                accessibilityRole="button"
+                onPress={() => setCardType(box.key)}
+                style={[styles.tierBox, active && styles.tierBoxActive]}
               >
-                {box.label}
-              </AppText>
-              <AppText
-                size={11}
-                lineHeight={15}
-                weight="600"
-                color={active ? tokens.colors.brand : tokens.colors.muted}
-              >
-                {locale === 'bn' ? `${box.count}টি কার্ড` : `${box.count} cards`}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </View>
+                <AppText
+                  size={12.5}
+                  lineHeight={17}
+                  weight="700"
+                  color={active ? tokens.colors.brand : tokens.colors.ink}
+                  numberOfLines={1}
+                >
+                  {box.label}
+                </AppText>
+                <AppText
+                  size={11}
+                  lineHeight={15}
+                  weight="500"
+                  color={active ? tokens.colors.brand : tokens.colors.muted}
+                >
+                  {locale === 'bn' ? `${box.count}টি কার্ড` : `${box.count} cards`}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
 
       {onOpenAiStudio && (
         <Pressable accessibilityRole="button" onPress={onOpenAiStudio} style={styles.ai}>
@@ -353,20 +356,19 @@ const styles = StyleSheet.create({
   },
   search: { marginTop: 12 },
   dropdownRow: {
-    marginTop: 22,
+    marginTop: 42,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
   },
   dropdownBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 6,
-    paddingVertical: 11,
-    paddingHorizontal: 14,
-    borderRadius: tokens.radii.card,
+    gap: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
     backgroundColor: tokens.colors.surface,
     borderWidth: 1,
     borderColor: tokens.colors.controlBorder,
@@ -389,12 +391,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
-    paddingVertical: 11,
-    paddingHorizontal: 8,
-    borderRadius: 14,
-    backgroundColor: tokens.colors.surface,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    borderRadius: 12,
+    backgroundColor: tokens.colors.surfaceMuted,
     borderWidth: 1,
-    borderColor: tokens.colors.controlBorder,
+    borderColor: tokens.colors.border,
   },
   tierBoxActive: {
     backgroundColor: tokens.colors.brandSoft,

@@ -385,6 +385,7 @@ test('TemplatesScreen filters cards by Event and Basic / Premium / Video Invitat
   assert.match(screenSrc, /'Video Invitation'/);
   assert.match(screenSrc, /eventFiltered/);
   assert.match(screenSrc, /dropdownRow/);
+  assert.match(screenSrc, /hasEventSelected &&/);
   assert.match(screenSrc, /tierBoxesRow/);
   assert.match(screenSrc, /Select Event/);
 });

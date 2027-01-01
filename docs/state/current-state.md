@@ -33,3 +33,4 @@ Project status: in progress
 | 036 | Mehfil Royal 7-scene video invitation card | bijoykrishnasarker | main | 07 | Released |
 | 037 | Single Event dropdown + 3 tier boxes (Basic, Premium, Video) | bijoykrishnasarker | main | 07 | Released |
 | 038 | Swap Basic and Premium card tier assignments | bijoykrishnasarker | main | 07 | Released |
+| 039 | Conditional 3 tier boxes on event select & clean spacing | bijoykrishnasarker | main | 07 | Released |
