@@ -345,6 +345,12 @@ export function PreviewScreen(props: Props) {
             </View>
             <Input label={t('venue')} value={draft.venueStr} onChangeText={(venueStr) => update({ venueStr })} />
             <Input label={t('area')} icon="pin" value={draft.landmarkStr} onChangeText={(landmarkStr) => update({ landmarkStr })} />
+            <Input
+              label={locale === 'bn' ? 'Google Maps লিংক (ঐচ্ছিক)' : 'Google Maps Link (optional)'}
+              value={draft.mapsUrl}
+              onChangeText={(mapsUrl) => update({ mapsUrl })}
+              placeholder="https://maps.google.com/?q=..."
+            />
           </View>
         )}
       </View>

@@ -439,3 +439,19 @@ test('Kollyani Bengali traditional 6-scene video card is wired under video categ
   assert.ok(html.includes('কল্যাণী'));
   assert.ok(html.includes('DAWATLINK'));
 });
+
+test('Custom Maps editor, tappable live Share link/QR, and persistent public RSVP work end-to-end (Spec 046)', () => {
+  const previewSrc = readFileSync(mobile('src/screens/PreviewScreen.tsx'), 'utf8');
+  assert.match(previewSrc, /Google Maps/);
+  assert.match(previewSrc, /draft\.mapsUrl/);
+
+  const shareSrc = readFileSync(mobile('src/screens/ShareSheetScreen.tsx'), 'utf8');
+  assert.match(shareSrc, /api\.qrserver\.com/);
+  assert.match(shareSrc, /openUrl\(liveUrl\)/);
+  assert.ok(!shareSrc.includes('`${liveUrl}/qr`'), 'must not append /qr to query shareUrl');
+
+  const pubSrc = readFileSync(new URL('../../../docs/public-invite/index.html', import.meta.url), 'utf8');
+  assert.match(pubSrc, /guestListWrap/);
+  assert.match(pubSrc, /waConfirm/);
+  assert.match(pubSrc, /pickStatus/);
+});

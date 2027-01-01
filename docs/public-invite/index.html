@@ -42,6 +42,12 @@
     .rsvp { margin-top: 16px; border-radius: 16px; border: 1.5px solid #D4AF37; padding: 16px; color: #FFF8E7; text-align: left; }
     .rsvp input, .rsvp textarea { width: 100%; border-radius: 10px; border: 1px solid #D4AF37; padding: 9px 11px; font-size: 13px; margin-bottom: 8px; background: #FFFDF8; color: #221814; }
     .rsvp button { width: 100%; border: none; border-radius: 10px; padding: 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+    .choice-btn { flex: 1; min-width: 82px; border: 1px solid rgba(255,248,231,0.55) !important; background: rgba(255,255,255,0.08) !important; color: #FFF8E7 !important; padding: 8px 6px !important; font-size: 11.5px !important; border-radius: 999px !important; }
+    .choice-btn.on { background: #D4AF37 !important; color: #2B120C !important; border-color: #D4AF37 !important; }
+    .guest-list { margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(212,175,55,0.45); font-size: 12px; }
+    .guest-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .wa-btn { display: inline-block; margin-top: 10px; padding: 9px 16px; border-radius: 999px; background: #22A45D; color: #FFF; font-size: 12px; font-weight: 700; text-decoration: none; }
     .tap-hint { text-align: center; margin-top: 16px; }
     .tap-hint span { display: inline-block; padding: 7px 16px; border-radius: 999px; background: rgba(15,10,12,0.75); border: 1px solid rgba(212,175,55,0.7); color: #FFF8E7; font-size: 12px; font-weight: 600; animation: pulse 2.2s infinite; }
     #fx { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
@@ -88,11 +94,27 @@
         <h3 id="rsvpT" style="text-align:center;font-size:15px;margin-bottom:10px;"></h3>
         <form id="rsvpForm" onsubmit="submitRsvp(event)">
           <input id="rName" required placeholder="Your Name *" />
+          <input id="rPhone" placeholder="Phone Number" />
+          <div class="pill-row" id="statusRow">
+            <button type="button" class="choice-btn on" data-val="joining" onclick="pickStatus(this)" id="stJoin">Joining</button>
+            <button type="button" class="choice-btn" data-val="maybe" onclick="pickStatus(this)" id="stMaybe">Maybe</button>
+            <button type="button" class="choice-btn" data-val="declined" onclick="pickStatus(this)" id="stNo">Can't make it</button>
+          </div>
+          <div class="pill-row" id="daysRow">
+            <button type="button" class="choice-btn on" data-day="Holud" onclick="this.classList.toggle('on')" id="dHolud">Holud</button>
+            <button type="button" class="choice-btn on" data-day="Wedding" onclick="this.classList.toggle('on')" id="dWed">Wedding</button>
+            <button type="button" class="choice-btn on" data-day="Reception" onclick="this.classList.toggle('on')" id="dRec">Reception</button>
+          </div>
           <input id="rCount" type="number" min="1" max="12" value="2" />
           <textarea id="rMsg" rows="2" placeholder="Blessings..."></textarea>
           <button type="submit" id="rBtn"></button>
         </form>
         <div id="rDone" style="display:none;text-align:center;padding:8px 0;font-size:13px;"></div>
+        <div style="text-align:center;"><a id="waConfirm" class="wa-btn" style="display:none;" target="_blank" rel="noopener noreferrer"></a></div>
+        <div class="guest-list" id="guestListWrap" style="display:none;">
+          <div id="guestListTitle" style="font-weight:700;margin-bottom:6px;color:#F6DF9C;"></div>
+          <div id="guestListItems"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -185,10 +207,52 @@
     document.getElementById('c1T').textContent = L === 'bn' ? '🌼 গায়ে হলুদ' : '🌼 Gaye Holud';
     document.getElementById('c2T').textContent = L === 'bn' ? '💍 শুভ বিবাহ ও আকদ' : '💍 Wedding & Akdh';
     document.getElementById('c3T').textContent = L === 'bn' ? '✨ বৌভাত / রিসেপশন' : '✨ Walima / Reception';
-    document.getElementById('rsvpT').textContent = L === 'bn' ? 'উপস্থিতি নিশ্চিত করুন (RSVP)' : 'Confirm Your RSVP';
-    document.getElementById('rBtn').textContent = L === 'bn' ? 'পাঠিয়ে দিন ✓' : 'Confirm RSVP ✓';
+    document.getElementById('rsvpT').textContent = L === 'bn' ? 'আপনি কি আসছেন? (RSVP)' : 'Will you join us? (RSVP)';
+    document.getElementById('stJoin').textContent = L === 'bn' ? 'আসবো ✓' : 'Joining ✓';
+    document.getElementById('stMaybe').textContent = L === 'bn' ? 'হয়তো' : 'Maybe';
+    document.getElementById('stNo').textContent = L === 'bn' ? 'আসতে পারবো না' : "Can't make it";
+    document.getElementById('dHolud').textContent = L === 'bn' ? 'গায়ে হলুদ' : 'Holud';
+    document.getElementById('dWed').textContent = L === 'bn' ? 'বিয়ে' : 'Wedding';
+    document.getElementById('dRec').textContent = L === 'bn' ? 'রিসেপশন' : 'Reception';
+    document.getElementById('rBtn').textContent = L === 'bn' ? 'উপস্থিতি পাঠান ✓' : 'Confirm RSVP ✓';
+    renderGuestList();
   }
   applyLang();
+
+  var rsvpStatus = 'joining';
+  var rsvpStoreKey = 'dawatlink_rsvp_' + (q.get('tpl') || 'card') + '_' + groom + '_' + bride;
+  function pickStatus(btn) {
+    rsvpStatus = btn.getAttribute('data-val') || 'joining';
+    document.querySelectorAll('#statusRow .choice-btn').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+  }
+  function loadRsvps() {
+    try { return JSON.parse(localStorage.getItem(rsvpStoreKey) || '[]'); } catch (err) { return []; }
+  }
+  function renderGuestList() {
+    var list = loadRsvps();
+    var wrap = document.getElementById('guestListWrap');
+    var items = document.getElementById('guestListItems');
+    if (!list.length) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    var totalGuests = list.reduce(function(sum, r){ return sum + (r.status === 'declined' ? 0 : (parseInt(r.count, 10) || 1)); }, 0);
+    document.getElementById('guestListTitle').textContent = L === 'bn'
+      ? ('কে কে আসছেন (' + list.length + 'টি উত্তর · ' + totalGuests + ' জন)')
+      : ('Confirmed Guests (' + list.length + ' replies · ' + totalGuests + ' guests)');
+    items.textContent = '';
+    list.forEach(function(entry) {
+      var row = document.createElement('div');
+      row.className = 'guest-item';
+      var left = document.createElement('span');
+      left.textContent = entry.name + (entry.days && entry.days.length ? (' · ' + entry.days.join(', ')) : '');
+      var right = document.createElement('b');
+      right.textContent = entry.status === 'declined' ? (L === 'bn' ? 'আসছেন না' : 'Declined') : (entry.count + (L === 'bn' ? ' জন' : ' guests'));
+      row.appendChild(left);
+      row.appendChild(right);
+      items.appendChild(row);
+    });
+  }
+  renderGuestList();
 
   var opened = false;
   function openCard() {
@@ -211,11 +275,26 @@
   function submitRsvp(e) {
     e.preventDefault();
     var n = document.getElementById('rName').value.trim();
+    var ph = document.getElementById('rPhone').value.trim();
     var c = document.getElementById('rCount').value || '2';
+    var msg = document.getElementById('rMsg').value.trim();
+    var days = [];
+    document.querySelectorAll('#daysRow .choice-btn.on').forEach(function(b){ days.push(b.getAttribute('data-day')); });
+    var list = loadRsvps();
+    list.unshift({ name: n, phone: ph, status: rsvpStatus, count: c, days: days, msg: msg, at: Date.now() });
+    try { localStorage.setItem(rsvpStoreKey, JSON.stringify(list.slice(0, 50))); } catch (err) {}
     document.getElementById('rsvpForm').style.display = 'none';
     var d = document.getElementById('rDone');
     d.style.display = 'block';
-    d.textContent = L === 'bn' ? 'জাযাকাল্লাহু খাইরান! প্রিয় ' + n + ', ' + c + ' জন অতিথির উপস্থিতি নিশ্চিত হয়েছে।' : 'Thank you ' + n + '! RSVP confirmed for ' + c + ' guest(s).';
+    d.textContent = L === 'bn'
+      ? 'জাযাকাল্লাহু খাইরান! প্রিয় ' + n + ', আপনার উত্তর (' + c + ' জন) সংরক্ষিত হয়েছে।'
+      : 'Thank you ' + n + '! Your RSVP (' + c + ' guest(s)) has been saved.';
+    var wa = document.getElementById('waConfirm');
+    var waText = 'DawatLink RSVP — ' + groom + ' & ' + bride + '\nName: ' + n + (ph ? (' (' + ph + ')') : '') + '\nStatus: ' + rsvpStatus + '\nGuests: ' + c + (days.length ? ('\nDays: ' + days.join(', ')) : '') + (msg ? ('\nNote: ' + msg) : '');
+    wa.href = 'https://wa.me/?text=' + encodeURIComponent(waText);
+    wa.textContent = L === 'bn' ? 'WhatsApp এ হোস্টকে জানান ✓' : 'Send RSVP on WhatsApp ✓';
+    wa.style.display = 'inline-block';
+    renderGuestList();
   }
   function tick() {
     var diff = Math.max(0, new Date('2027-01-15T19:00:00+06:00').getTime() - Date.now());

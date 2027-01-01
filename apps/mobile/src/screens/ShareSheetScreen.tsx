@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, Share, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { tokens } from '@dawatlink/design-tokens';
 import { translate, type AppLocale } from '../lib/i18n';
 import { copyTextSafe, openUrl, sendInvite, type ShareChannel } from '../lib/shareInvite';
@@ -61,6 +61,7 @@ export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'j
   const [familyToken, setFamilyToken] = useState(INITIAL_FAMILY_TOKEN);
 
   const liveUrl = shareUrl?.trim() || `${WEB_SITE_ORIGIN}/i/${slug}`;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(liveUrl)}`;
   const names = (hostNamesBn || slug).split(/ & | ও /);
 
   const showNotice = (message: string) => {
@@ -103,8 +104,12 @@ export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'j
       </View>
 
       <View style={styles.linkRow}>
-        <Ornament name="link" width={18} height={18} color={tokens.colors.muted} />
-        <AppText size={15} weight="600" numberOfLines={1} selectable style={styles.grow}>{liveUrl.replace(/^https?:\/\//, '')}</AppText>
+        <Pressable accessibilityRole="link" onPress={() => openUrl(liveUrl)} style={styles.linkTap}>
+          <Ornament name="link" width={18} height={18} color={tokens.colors.brand} />
+          <AppText size={15} weight="600" numberOfLines={1} selectable color={tokens.colors.brand} style={styles.grow}>
+            {liveUrl.replace(/^https?:\/\//, '')}
+          </AppText>
+        </Pressable>
         <Button variant="outline" label={t('copy')} icon={<Ornament name="copy" width={16} height={16} color={tokens.colors.ink} />} onPress={() => copyLink(liveUrl)} style={styles.copy} />
       </View>
       {notice && <AppText size={13} color={tokens.colors.success} style={styles.notice} accessibilityLiveRegion="polite">{notice}</AppText>}
@@ -114,7 +119,7 @@ export function ShareSheetScreen({ slug, hostNamesBn, locale = 'en', design = 'j
           {CHANNELS.map((item) => (
             <GroupRow key={item.channel} title={t(item.label)} leading={<IconTile icon={item.icon} background={item.background} color={item.color} />} trailing={chevron} onPress={() => send(item.channel)} />
           ))}
-          <GroupRow title={t('qr')} leading={<IconTile icon="qr" background={tokens.colors.surfaceMuted} color={tokens.colors.ink} />} trailing={chevron} onPress={() => openUrl(`${liveUrl}/qr`)} />
+          <GroupRow title={t('qr')} leading={<IconTile icon="qr" background={tokens.colors.surfaceMuted} color={tokens.colors.ink} />} trailing={chevron} onPress={() => openUrl(qrUrl)} />
           {onPrint && <GroupRow title={t('print')} subtitle={t('printHelp')} leading={<IconTile icon="print" background={tokens.colors.goldSoft} color={tokens.colors.goldText} />} trailing={chevron} onPress={onPrint} />}
         </RowGroup>
       </View>
@@ -137,6 +142,7 @@ const styles = StyleSheet.create({
   tick: { position: 'absolute', right: -10, bottom: -10, width: 32, height: 32, borderRadius: 16, borderWidth: 3, borderColor: tokens.colors.header, backgroundColor: tokens.colors.successBar, alignItems: 'center', justifyContent: 'center' },
   title: { marginTop: 22 },
   linkRow: { marginTop: 52, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingLeft: 14, paddingRight: 8, borderRadius: tokens.radii.button, backgroundColor: tokens.colors.surfaceMuted },
+  linkTap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
   grow: { flex: 1 },
   copy: { minHeight: 40, paddingHorizontal: 14, borderRadius: 12, gap: 6 },
   notice: { marginTop: 8 },
