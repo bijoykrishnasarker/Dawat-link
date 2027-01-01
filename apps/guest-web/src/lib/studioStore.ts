@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'patromohol-video',
+    name: 'Patromohol Video Invite',
+    subtitle: 'Champagne Gold Envelope · Silk Curtains · Chandelier Video',
+    tier: 'Free',
+    thumbnailUrl: '/themes/patromohol-video/patromohol-envelope.jpg',
+    envelopeBgUrl: '/themes/patromohol-video/patromohol-envelope.jpg',
+    heroSkyUrl: '/themes/patromohol-video/patromohol-bg.jpg',
+    venueBgUrl: '/themes/patromohol-video/patromohol-bg.jpg',
+    primaryColor: '#8E6130',
+    accentColor: '#DFB975',
+    surfaceBg: '#EFE0C9',
+    inkColor: '#5A3A22',
+    sealBg: '#DFB975',
+    sealInk: '#5A3316',
+    styleTag: 'Patromohol Video',
+  },
+  {
     id: 'patralekha-video',
     name: 'Patralekha Video Invite',
     subtitle: 'Burgundy Embossed Damask · Wax Seal · 6-Scene Video',

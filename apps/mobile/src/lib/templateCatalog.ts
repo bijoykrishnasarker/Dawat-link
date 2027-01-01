@@ -41,6 +41,7 @@ export interface GuestTemplate {
 }
 
 export const GUEST_TEMPLATES: GuestTemplate[] = [
+  { id: 'patromohol-video', templateId: 'patromohol-video', tier: 'Free', title: 'Patromohol Video Invite', variant: 'marigold' },
   { id: 'patralekha-video', templateId: 'patralekha-video', tier: 'Free', title: 'Patralekha Video Invite', variant: 'crimson' },
   { id: 'engineer-blueprint', templateId: 'engineer-blueprint', tier: 'Free', title: 'Blueprint Bridge', variant: 'indigo' },
   { id: 'nakshi-kantha-quilt', templateId: 'nakshi-kantha-quilt', tier: 'Free', title: 'Nakshi Kantha Quilt', variant: 'crimson' },

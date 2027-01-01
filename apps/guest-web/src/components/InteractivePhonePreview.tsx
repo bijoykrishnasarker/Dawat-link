@@ -38,6 +38,7 @@ import { PotchitroScrollExperience } from './PotchitroScrollExperience';
 import { NakshiKanthaExperience } from './NakshiKanthaExperience';
 import { EngineerBlueprintExperience } from './EngineerBlueprintExperience';
 import { PatralekhaVideoExperience } from './PatralekhaVideoExperience';
+import { PatromoholVideoExperience } from './PatromoholVideoExperience';
 import {
   addEventVideo,
   getTemplateById,
@@ -296,7 +297,14 @@ export function InteractivePhonePreview({
           className="relative flex-1 overflow-y-auto overflow-x-hidden rounded-[40px] scroll-smooth"
           style={{ backgroundColor: template.surfaceBg }}
         >
-          {template.id === 'patralekha-video' ? (
+          {template.id === 'patromohol-video' ? (
+            <PatromoholVideoExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'patralekha-video' ? (
             <PatralekhaVideoExperience
               event={event}
               locale={locale}

@@ -267,6 +267,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'patromohol-video') {
+    return buildPatromoholVideoHtml(params);
+  }
   if (tplId === 'patralekha-video') {
     return buildPatralekhaVideoHtml(params);
   }
@@ -1544,6 +1547,136 @@ function buildPatralekhaVideoHtml(params: AnimatedPreviewUrlParams): string {
       b.className = 'bar' + (i < cur ? ' done' : i === cur ? ' active' : '');
     }
     document.getElementById('lbl').textContent = 'Patralekha · ' + (cur + 1) + '/6';
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing) return;
+    timer = setTimeout(function() { if (cur < 5) { cur++; render(); schedule(); } else { playing = false; document.getElementById('pp').textContent = '▶ Play'; } }, 4500);
+  }
+  function go(n) { cur = Math.max(0, Math.min(5, n)); render(); schedule(); }
+  function nextScene() { go(cur < 5 ? cur + 1 : 0); }
+  function togglePlay() { playing = !playing; document.getElementById('pp').textContent = playing ? '⏸ Pause' : '▶ Play'; schedule(); }
+  render(); schedule();
+</script>
+</body>
+</html>`;
+}
+
+function buildPatromoholVideoHtml(params: AnimatedPreviewUrlParams): string {
+  const groom = escapeHtml(params.groomName?.trim() || 'Aymaan Saif');
+  const bride = escapeHtml(params.brideName?.trim() || 'Munzerin Nahid');
+  const initials = escapeHtml(
+    `${(params.groomName?.trim() || 'A')[0]?.toUpperCase() || 'A'} & ${(params.brideName?.trim() || 'M')[0]?.toUpperCase() || 'M'}`
+  );
+  const dateText = escapeHtml(params.dateText?.trim() || '18 DECEMBER 2026');
+  const timeText = escapeHtml(params.timeText?.trim() || '08:00 PM');
+  const venue = escapeHtml(params.venueText?.trim() || 'SENAKUNJA');
+  const area = escapeHtml(params.areaText?.trim() || 'Dhaka Cantonment, Dhaka');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() || `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Senakunja'} ${params.areaText || 'Dhaka'}`)}`
+  );
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — Patromohol Video Invite (DawatLink)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; font-family: Georgia, "Noto Serif Bengali", serif; background: radial-gradient(circle at center, #FFF8EC 0%, #EFE0C9 70%, #DEC39B 100%); color: #5A3A22; overflow: hidden; }
+  .wrap { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px 16px; }
+  .bars { display: flex; gap: 5px; }
+  .bar { flex: 1; height: 3.5px; border-radius: 99px; background: rgba(90,58,34,0.22); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0%; background: #8E6130; }
+  .bar.done > i { width: 100%; }
+  .bar.active > i { width: 100%; transition: width 4.5s linear; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #6E4726; font-weight: 700; }
+  .pill { border: 1px solid rgba(142,97,48,0.45); background: rgba(255,248,236,0.88); color: #5A3A22; border-radius: 999px; padding: 4px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; }
+  .scene { display: none; animation: fadeIn 0.6s ease; max-width: 300px; }
+  .scene.show { display: block; }
+  .seal { width: 108px; height: 108px; border-radius: 50%; margin: 0 auto 14px; background: radial-gradient(circle at 35% 30%, #FFF6DA, #DFB975 62%, #A87D3C); border: 3px solid #FFF4D6; color: #5A3316; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 12px 28px rgba(90,58,34,0.35); }
+  .script { font-size: 32px; font-style: italic; font-weight: 600; color: #683D1F; line-height: 1.18; }
+  .uc { font-size: 10px; letter-spacing: 2.5px; color: #8E6130; font-weight: 700; text-transform: uppercase; }
+  .btn { display: inline-block; margin-top: 14px; padding: 9px 20px; border-radius: 999px; background: #8E6130; color: #FFF9EE; font-size: 12px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
+  .foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #6E4726; font-weight: 700; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="bars" id="bars">
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+    </div>
+    <div class="top">
+      <span id="lbl">Patromohol · 1/6</span>
+      <div>
+        <button class="pill" id="pp" onclick="togglePlay()">⏸ Pause</button>
+        <button class="pill" onclick="go(0)">↺</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" onclick="nextScene()">
+    <div class="scene show" id="s0">
+      <div class="seal"><small style="letter-spacing:2px;font-weight:700;">OPEN</small><b style="font-size:20px;font-style:italic;">${initials}</b></div>
+      <div class="uc">TAP GOLD SEAL TO OPEN</div>
+    </div>
+    <div class="scene" id="s1">
+      <div style="font-size:24px;color:#8E4A2F;margin-bottom:8px;">وَخَلَقْنَاكُمْ أَزْوَاجًا</div>
+      <div class="uc" style="color:#5A3A22;">&ldquo;AND WE CREATED YOU IN PAIRS&rdquo;</div>
+      <div style="font-size:10px;letter-spacing:2.5px;color:#9C7343;margin-top:8px;font-weight:700;">QURAN 78:8</div>
+    </div>
+    <div class="scene" id="s2">
+      <div style="font-size:12px;color:#7D5430;margin-bottom:8px;">You are invited to the reception of</div>
+      <div class="script">${groom}</div>
+      <div style="font-size:18px;color:#B68B4C;font-style:italic;">&amp;</div>
+      <div class="script">${bride}</div>
+      <div style="margin-top:14px;font-size:24px;">💍</div>
+    </div>
+    <div class="scene" id="s3">
+      <div class="uc" style="margin-bottom:10px;">WITH THE BLESSINGS OF OUR FAMILIES</div>
+      <div style="font-size:10px;letter-spacing:2px;color:#9C7343;font-weight:700;">GROOM'S FAMILY</div>
+      <div style="font-size:13.5px;font-weight:700;margin:3px 0 10px;">MR. YUSUF RAHMAN &amp; MRS. AMINA RAHMAN</div>
+      <div style="font-size:10px;letter-spacing:2px;color:#9C7343;font-weight:700;">BRIDE'S FAMILY</div>
+      <div style="font-size:13.5px;font-weight:700;margin:3px 0 12px;">MR. IBRAHIM NOOR &amp; MRS. KHADIJA NOOR</div>
+      <div style="font-size:11px;font-style:italic;color:#7D5430;">MAY THIS WEDDING BE LIGHT UPON YOU AND A SHELTER FOR YEARS TO COME.</div>
+    </div>
+    <div class="scene" id="s4" onclick="event.stopPropagation()">
+      <div class="uc">YOUR BLESSING IS THE GIFT WE HOLD DEAREST</div>
+      <div style="font-size:17px;font-weight:700;letter-spacing:2px;margin-top:10px;">${dateText}</div>
+      <div style="font-size:13px;font-weight:700;color:#8E6130;margin-top:4px;">${timeText}</div>
+      <div style="font-size:15px;font-weight:700;margin-top:10px;">${venue}</div>
+      <div style="font-size:12px;color:#7D5430;margin-top:2px;">${area}</div>
+      <a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+    </div>
+    <div class="scene" id="s5">
+      <div class="uc">WE AWAIT YOUR BLESSINGS</div>
+      <div class="script" style="margin:10px 0 6px;">${groom} &amp; ${bride}</div>
+      <div style="font-size:12px;color:#7D5430;">${dateText} · ${venue}</div>
+      <button class="btn" onclick="event.stopPropagation(); go(0)">Replay Video ↺</button>
+      <div class="uc" style="margin-top:14px;font-size:9px;">DAWATLINK</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button class="pill" onclick="go(cur - 1)">← Prev</button>
+    <span style="font-size:9.5px;letter-spacing:2.5px;">DAWATLINK</span>
+    <button class="pill" onclick="nextScene()">Next →</button>
+  </div>
+</div>
+<script>
+  var cur = 0, playing = true, timer = null;
+  function render() {
+    for (var i = 0; i < 6; i++) {
+      document.getElementById('s' + i).classList.toggle('show', i === cur);
+      var b = document.getElementById('bars').children[i];
+      b.className = 'bar' + (i < cur ? ' done' : i === cur ? ' active' : '');
+    }
+    document.getElementById('lbl').textContent = 'Patromohol · ' + (cur + 1) + '/6';
   }
   function schedule() {
     clearTimeout(timer);

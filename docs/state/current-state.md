@@ -25,3 +25,4 @@ Project status: in progress
 | 028 | Remove Sacred Hands & Temple Parchment card | bijoykrishnasarker | main | 07 | Released |
 | 029 | Engineer Blueprint Bridge animated card | bijoykrishnasarker | main | 07 | Released |
 | 030 | Patralekha burgundy embossed video invite | bijoykrishnasarker | main | 07 | Released |
+| 031 | Patromohol champagne gold video invite (DawatLink) | bijoykrishnasarker | main | 07 | Released |

@@ -62,6 +62,7 @@ export const CEREMONIES_BY_CATEGORY: Record<
 
 /** Animation style and link name that go with each guest template. */
 export const TEMPLATE_ANIMATIONS: Record<string, AnimationStyleKey> = {
+  'patromohol-video': 'patromohol_video',
   'patralekha-video': 'patralekha_video',
   'engineer-blueprint': 'engineer_blueprint',
   'nakshi-kantha-quilt': 'nakshi_kantha_quilt',
