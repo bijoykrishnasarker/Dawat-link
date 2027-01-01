@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'shubho-bibaho-premium',
+    name: 'Shubho Bibaho (শুভ বিবাহ)',
+    subtitle: 'টপর ও মুকুট · ৪ দিনের মঙ্গল উৎসব · শুভ বিবাহ প্রিমিয়াম কার্ড',
+    tier: 'Premium',
+    thumbnailUrl: '/themes/shubho-bibaho-premium/shubho-bibaho-cover.jpg',
+    envelopeBgUrl: '/themes/shubho-bibaho-premium/shubho-bibaho-cover.jpg',
+    heroSkyUrl: '/themes/shubho-bibaho-premium/shubho-bibaho-mandap.jpg',
+    venueBgUrl: '/themes/shubho-bibaho-premium/shubho-bibaho-ghat.jpg',
+    primaryColor: '#9E1B24',
+    accentColor: '#E8B662',
+    surfaceBg: '#FAF3E7',
+    inkColor: '#3D1518',
+    sealBg: '#9E1B24',
+    sealInk: '#FFF4DC',
+    styleTag: 'Shubho Bibaho Premium',
+  },
+  {
     id: 'mayurpankhi-premium',
     name: 'Mayurpankhi (ময়ূরপঙ্খী)',
     subtitle: 'Moonlit Royal Peacock Boat · 3-Day Celebrations · Moments · RSVP',

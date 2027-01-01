@@ -47,8 +47,10 @@ const PORINOY_COVER_IMG = require('../../assets/themes/porinoy-video/porinoy-cov
 const SHORNOMOHOL_COVER_IMG = require('../../assets/themes/shornomohol-video/shornomohol-cover.jpg');
 const SHUBHODRISTI_COVER_IMG = require('../../assets/themes/shubhodristi-video/shubhodristi-cover.jpg');
 const MAYURPANKHI_COVER_IMG = require('../../assets/themes/mayurpankhi-premium/mayurpankhi-cover.jpg');
+const SHUBHO_BIBAHO_COVER_IMG = require('../../assets/themes/shubho-bibaho-premium/shubho-bibaho-cover.jpg');
 
 export type AnimationStyleKey =
+  | 'shubho_bibaho_premium'
   | 'mayurpankhi_premium'
   | 'shubhodristi_video'
   | 'shornomohol_video'
@@ -94,6 +96,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'shubho_bibaho_premium',
+    label: 'Shubho Bibaho (শুভ বিবাহ) 🪷',
+    desc: 'টপর-মুকুট, মঙ্গলঘট, ৪ দিনের মঙ্গল উৎসব ও RSVP প্রিমিয়াম কার্ড',
+    envBg: '#3B090D',
+    flapBg: '#5C1118',
+    sealBg: '#9E1B24',
+    sealInk: '#FFF4DC',
+    skyTop: '#3B090D',
+    skyBottom: '#6B141A',
+    ink: '#3D1518',
+    accent: '#9E1B24',
+    particle: '🪔',
+  },
   {
     id: 'mayurpankhi_premium',
     label: 'Mayurpankhi (ময়ূরপঙ্খী) 🦚',
@@ -674,7 +690,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'mayurpankhi_premium' ||
+              {animStyle === 'shubho_bibaho_premium' ||
+              animStyle === 'mayurpankhi_premium' ||
               animStyle === 'shubhodristi_video' ||
               animStyle === 'shornomohol_video' ||
               animStyle === 'porinoy_video' ||
@@ -703,7 +720,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'royal_crimson_palace' ? (
                 <Image
                   source={
-                    animStyle === 'mayurpankhi_premium'
+                    animStyle === 'shubho_bibaho_premium'
+                      ? SHUBHO_BIBAHO_COVER_IMG
+                      : animStyle === 'mayurpankhi_premium'
                       ? MAYURPANKHI_COVER_IMG
                       : animStyle === 'shubhodristi_video'
                       ? SHUBHODRISTI_COVER_IMG
