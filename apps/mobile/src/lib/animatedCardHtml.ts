@@ -285,6 +285,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'potchitro-scroll') {
+    return buildPotchitroHtml(params);
+  }
   if (tplId === 'curzon-hall-video') {
     return buildCurzonHallHtml(params);
   }
@@ -983,6 +986,151 @@ function buildCurzonHallHtml(params: AnimatedPreviewUrlParams): string {
   function startVideo() { if (elapsed >= TOTAL) elapsed = 0; playing = true; last = performance.now(); render(); requestAnimationFrame(loop); }
   function togglePlay() { if (playing) { playing = false; render(); } else startVideo(); }
   function replay() { elapsed = 0; startVideo(); }
+</script>
+</body>
+</html>`;
+}
+
+function buildPotchitroHtml(params: AnimatedPreviewUrlParams): string {
+  const lang = params.lang === 'bn' ? 'bn' : 'en';
+  const groom = escapeHtml(params.groomName?.trim() || 'Raj');
+  const bride = escapeHtml(params.brideName?.trim() || 'Subhashree');
+  const header = escapeHtml(params.headerText?.trim() || 'শুভ বিবাহ');
+  const parents = escapeHtml(params.parentsText?.trim() || 'Sri Debashish Bhattacharya & Smt. Lakshmi Bhattacharya');
+  const dateText = escapeHtml(params.dateText?.trim() || '12 · 12 · 2026');
+  const timeText = escapeHtml(params.timeText?.trim() || '7:30 PM onwards');
+  const venue = escapeHtml(params.venueText?.trim() || 'Ramna Kali Bari Hall');
+  const area = escapeHtml(params.areaText?.trim() || 'Ramna, Dhaka');
+  const groomImg = safeImgSrc(params.groomPhotoUrl);
+  const brideImg = safeImgSrc(params.bridePhotoUrl);
+  const mapsHref = escapeHtml(`https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Ramna Kali Bari Hall'} ${params.areaText || 'Dhaka'}`)}`);
+
+  const gPic = groomImg
+    ? `<img src="${groomImg}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" />`
+    : `<div class="mono">${escapeHtml((params.groomName?.trim() || 'R')[0]?.toUpperCase() || 'R')}</div>`;
+  const bPic = brideImg
+    ? `<img src="${brideImg}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" />`
+    : `<div class="mono">${escapeHtml((params.brideName?.trim() || 'S')[0]?.toUpperCase() || 'S')}</div>`;
+
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — Potchitro Folk Scroll</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; min-height: 100%; font-family: Georgia, "Noto Serif Bengali", serif; background: #FAF0D7; color: #362015; }
+  .indigo { background: #1D2C59; padding: 20px 14px 26px; text-align: center; color: #FFF4DC; }
+  .roller { height: 18px; width: 92%; margin: 0 auto; border-radius: 999px; border: 1px solid #D49B4B; background: linear-gradient(180deg, #6B2D18, #B4532A, #4E1E0F); }
+  .scroll-panel { width: 86%; margin: -4px auto; border-left: 4px solid #A6241E; border-right: 4px solid #A6241E; background: linear-gradient(180deg, #FAF0D7 0%, #F2D7A4 55%, #C95E2B 100%); padding: 26px 14px 36px; color: #362015; }
+  .sec { padding: 20px 14px; text-align: center; }
+  .box { border: 2px solid #A6241E; border-radius: 16px; background: #FFF8E8; padding: 6px; }
+  .box-in { border: 1px solid #C99B49; border-radius: 11px; padding: 20px 14px; }
+  .crimson { color: #A6241E; }
+  .uc { font-size: 10px; letter-spacing: 2.4px; text-transform: uppercase; font-weight: 700; color: #B08338; }
+  .script { font-size: 28px; font-style: italic; font-weight: 600; color: #A6241E; }
+  .portrait { width: 148px; height: 164px; margin: 12px auto; border: 2px solid #A6241E; border-radius: 14px; background: #FFF8E8; padding: 5px; }
+  .mono { width: 100%; height: 100%; border-radius: 10px; background: #EAD6AA; color: #A6241E; display: flex; align-items: center; justify-content: center; font-size: 32px; font-style: italic; font-weight: 700; }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0; }
+  .tab { border: 1px solid #D5B67E; background: #FFF8E8; color: #5C4637; border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .tab.active { background: #A6241E; border-color: #A6241E; color: #fff; }
+  .btn { display: inline-block; margin-top: 12px; background: #A6241E; color: #fff; padding: 9px 20px; border-radius: 999px; font-size: 12px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
+  .in { width: 100%; border: 1px solid #D5B67E; background: #fff; border-radius: 10px; padding: 9px 11px; font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <section class="indigo">
+    <div class="roller"></div>
+    <div class="scroll-panel">
+      <div class="script" style="font-size:22px;">${groom} &amp; ${bride}</div>
+      <p style="font-size:12px;letter-spacing:2px;margin-top:8px;font-weight:700;">${dateText}</p>
+      <p style="font-size:13px;font-weight:700;color:#8B1E1B;margin-top:6px;">${venue}</p>
+      <p style="font-size:11px;opacity:0.8;">${area}</p>
+      <div style="margin-top:34px;font-size:38px;">🪷 👑 🌺</div>
+    </div>
+    <div class="roller"></div>
+  </section>
+
+  <section class="sec">
+    <div class="box"><div class="box-in">
+      <div class="crimson" style="font-size:24px;font-weight:700;">${header}</div>
+      <div class="uc" style="margin-top:4px;">SHUBHO BIBAHO</div>
+      <p style="font-size:12px;font-style:italic;margin-top:8px;color:#6D5544;">With the blessings of Prajapati and our elders</p>
+      <div class="script" style="margin-top:14px;">${groom}</div>
+      <p style="font-size:11.5px;color:#5C4637;margin-top:4px;">${parents}</p>
+      <div style="font-size:20px;color:#B88635;margin:8px 0;">&amp;</div>
+      <div class="script">${bride}</div>
+    </div></div>
+  </section>
+
+  <section class="sec" style="background:#F3E2BA;">
+    <div class="uc">TOGETHER WITH THEIR FAMILIES</div>
+    <h2 style="font-size:26px;font-weight:500;margin-top:4px;">The couple</h2>
+    <div class="portrait">${gPic}</div>
+    <div class="script" style="font-size:22px;">${groom}</div>
+    <div class="portrait" style="margin-top:18px;">${bPic}</div>
+    <div class="script" style="font-size:22px;">${bride}</div>
+  </section>
+
+  <section class="sec">
+    <div class="uc">EVERY DAY WE WOULD LOVE TO SHARE WITH YOU</div>
+    <h2 style="font-size:26px;font-weight:500;margin-top:4px;">The celebrations</h2>
+    <div class="tabs">
+      <button class="tab active" onclick="pick('ashirbad',this)">Ashirbad</button>
+      <button class="tab" onclick="pick('holud',this)">Gaye Holud</button>
+      <button class="tab" onclick="pick('biye',this)">Biye</button>
+      <button class="tab" onclick="pick('boubhat',this)">Bou Bhat</button>
+    </div>
+    <div class="box"><div class="box-in">
+      <div class="uc" id="cD">THURSDAY, 10 DECEMBER 2026</div>
+      <h3 class="crimson" id="cT" style="font-size:22px;margin-top:8px;">Ashirbad</h3>
+      <p id="cTm" style="font-size:12px;margin-top:4px;">11 AM – 2 PM</p>
+      <p id="cV" style="font-size:14px;font-weight:700;margin-top:6px;">${venue}</p>
+      <a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">See the route</a>
+    </div></div>
+  </section>
+
+  <section class="sec">
+    <div class="box"><div class="box-in">
+      <h2 class="crimson" style="font-size:24px;font-weight:500;">Will you join us?</h2>
+      <form id="pf" onsubmit="sub(event)">
+        <input id="pn" class="in" required placeholder="Your name" />
+        <input class="in" placeholder="Phone number" />
+        <button type="submit" class="btn" style="width:100%;">Send reply</button>
+      </form>
+      <div id="pd" style="display:none;margin-top:10px;color:#A6241E;font-weight:700;font-size:12px;"></div>
+    </div></div>
+  </section>
+
+  <footer class="indigo">
+    <div class="uc" style="color:#E6C37A;">THE CELEBRATION IS HERE</div>
+    <div class="script" style="color:#FFF4DC;margin-top:8px;">${groom} &amp; ${bride}</div>
+    <div style="margin-top:16px;font-size:34px;">⛵ 🪷 ✨</div>
+  </footer>
+
+<script>
+  var C = {
+    ashirbad: { d:'THURSDAY, 10 DECEMBER 2026', t:'Ashirbad', tm:'11 AM – 2 PM', v:'Bhattacharya Bari, Old Dhaka' },
+    holud: { d:'SATURDAY, 12 DECEMBER 2026', t:'Gaye Holud', tm:'8 AM – 12 PM', v:'Bhattacharya Bari, Old Dhaka' },
+    biye: { d:'${dateText}', t:'Biye (Main Event)', tm:'${timeText}', v:'${venue}, ${area}' },
+    boubhat: { d:'MONDAY, 14 DECEMBER 2026', t:'Bou Bhat', tm:'7 PM – 11 PM', v:'Bashundhara Convention Hall, Dhaka' }
+  };
+  function pick(k, b) {
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+    b.classList.add('active');
+    document.getElementById('cD').textContent = C[k].d;
+    document.getElementById('cT').textContent = C[k].t;
+    document.getElementById('cTm').textContent = C[k].tm;
+    document.getElementById('cV').textContent = C[k].v;
+  }
+  function sub(e) {
+    e.preventDefault();
+    var n = document.getElementById('pn').value.trim();
+    document.getElementById('pf').style.display = 'none';
+    var d = document.getElementById('pd'); d.style.display = 'block';
+    d.textContent = 'Thank you ' + n + '! Your reply has been received.';
+  }
 </script>
 </body>
 </html>`;

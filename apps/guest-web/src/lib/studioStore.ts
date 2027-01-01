@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'potchitro-scroll',
+    name: 'Potchitro Folk Scroll',
+    subtitle: 'Hand-Painted Patua Scroll · Couple Photos · 4 Bengali Ceremonies',
+    tier: 'Free',
+    thumbnailUrl: '/themes/potchitro-scroll/potchitro-hero-scroll.jpg',
+    envelopeBgUrl: '/themes/potchitro-scroll/potchitro-hero-scroll.jpg',
+    heroSkyUrl: '/themes/potchitro-scroll/potchitro-ceremony.jpg',
+    venueBgUrl: '/themes/potchitro-scroll/potchitro-boat-finale.jpg',
+    primaryColor: '#A6241E',
+    accentColor: '#C99B49',
+    surfaceBg: '#FAF0D7',
+    inkColor: '#362015',
+    sealBg: '#A6241E',
+    sealInk: '#FFF8E8',
+    styleTag: 'Potchitro Folk',
+  },
+  {
     id: 'curzon-hall-video',
     name: 'Curzon Hall Video Invite',
     subtitle: '6-Scene Auto-Play Story · Ribbon Gatefold · Floral Car & Doves',

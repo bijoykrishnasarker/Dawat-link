@@ -1,6 +1,7 @@
 import type { AnimationStyleKey } from '../components/AnimatedCardPreviewModal';
 
 const ANIM_STYLE_TO_STUDIO_TPL: Record<AnimationStyleKey, string> = {
+  potchitro_scroll: 'potchitro-scroll',
   curzon_hall_video: 'curzon-hall-video',
   shahi_mahal_palace: 'shahi-mahal-palace',
   jamdani_royal_scroll: 'jamdani-royal-scroll',

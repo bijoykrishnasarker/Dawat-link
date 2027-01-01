@@ -36,8 +36,10 @@ const JAMDANI_SCROLL_COVER_IMG = require('../../assets/themes/jamdani-royal-scro
 const MUGHAL_JALI_COVER_IMG = require('../../assets/themes/mughal-jali-archway/cover.jpg');
 const SHAHI_MAHAL_COVER_IMG = require('../../assets/themes/shahi-mahal-palace/hero-marble-mandap.jpg');
 const CURZON_HALL_COVER_IMG = require('../../assets/themes/curzon-hall-video/curzon-cover.jpg');
+const POTCHITRO_COVER_IMG = require('../../assets/themes/potchitro-scroll/potchitro-hero-scroll.jpg');
 
 export type AnimationStyleKey =
+  | 'potchitro_scroll'
   | 'curzon_hall_video'
   | 'shahi_mahal_palace'
   | 'jamdani_royal_scroll'
@@ -72,6 +74,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'potchitro_scroll',
+    label: 'Potchitro Folk Scroll 🎨',
+    desc: 'Bengali Patachitra scroll, couple portraits & 4 ceremonies',
+    envBg: '#1D2C59',
+    flapBg: '#A6241E',
+    sealBg: '#A6241E',
+    sealInk: '#FFF8E8',
+    skyTop: '#FAF0D7',
+    skyBottom: '#F3E2BA',
+    ink: '#362015',
+    accent: '#C99B49',
+    particle: '🪷',
+  },
   {
     id: 'curzon_hall_video',
     label: 'Curzon Hall Video Invite 🎬',
@@ -498,7 +514,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'curzon_hall_video' ||
+              {animStyle === 'potchitro_scroll' ||
+              animStyle === 'curzon_hall_video' ||
               animStyle === 'shahi_mahal_palace' ||
               animStyle === 'jamdani_royal_scroll' ||
               animStyle === 'mughal_jali_archway' ||
@@ -516,7 +533,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'sacred_hands_temple' ? (
                 <Image
                   source={
-                    animStyle === 'curzon_hall_video'
+                    animStyle === 'potchitro_scroll'
+                      ? POTCHITRO_COVER_IMG
+                      : animStyle === 'curzon_hall_video'
                       ? CURZON_HALL_COVER_IMG
                       : animStyle === 'shahi_mahal_palace'
                       ? SHAHI_MAHAL_COVER_IMG

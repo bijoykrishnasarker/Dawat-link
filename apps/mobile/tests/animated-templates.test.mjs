@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 16 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 17 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 16);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 17);
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
     assert.ok(animKey, `missing TEMPLATE_ANIMATIONS entry for ${tpl.id}`);
@@ -222,4 +222,27 @@ test('Curzon Hall cinematic video-style card is wired across web and Android Web
   assert.ok(html.includes('Curzon Hall'));
   assert.ok(html.includes('Aymain Saif'));
   assert.ok(html.includes('Manjarin Nahid'));
+});
+
+test('Potchitro Bengali folk-art scroll card is wired across web and Android WebView (Spec 026)', () => {
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/PotchitroScrollExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /PotchitroScrollExperience/);
+  assert.match(expSrc, /SHUBHO BIBAHO/);
+  assert.match(expSrc, /Ashirbad/);
+  assert.match(expSrc, /Bou Bhat/);
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'potchitro_scroll',
+    groomName: 'Raj',
+    brideName: 'Subhashree',
+    dateText: '12 · 12 · 2026',
+    venueText: 'Ramna Kali Bari Hall',
+    areaText: 'Ramna, Dhaka',
+    lang: 'en',
+  });
+  assert.ok(html.includes('SHUBHO BIBAHO'));
+  assert.ok(html.includes('Raj'));
+  assert.ok(html.includes('Subhashree'));
 });
