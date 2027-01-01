@@ -50,6 +50,7 @@ const FESTIVE_FAMILY: EventId[] = ['biye', 'holud', 'reception', 'boubhat', 'ash
 const CELEBRATION_ALL: EventId[] = ['biye', 'nikah', 'reception', 'walima', 'engagement', 'aqiqah', 'birthday', 'milad', 'anniversary', 'griha_pravesh'];
 
 export const GUEST_TEMPLATES: GuestTemplate[] = [
+  { id: 'shornomohol-video', templateId: 'shornomohol-video', tier: 'Free', category: 'video', events: [...WEDDING_ALL, 'aqiqah', 'milad'], title: 'Shornomohol Video (স্বর্ণমহল)', variant: 'midnight' },
   { id: 'porinoy-video', templateId: 'porinoy-video', tier: 'Free', category: 'video', events: [...FESTIVE_FAMILY, 'engagement', 'anniversary'], title: 'Porinoy Video (পরিণয়)', variant: 'crimson' },
   { id: 'kollyani-video', templateId: 'kollyani-video', tier: 'Free', category: 'video', events: [...FESTIVE_FAMILY, 'engagement', 'anniversary'], title: 'Kollyani Video (কল্যাণী)', variant: 'crimson' },
   { id: 'mehfil-royal-video', templateId: 'mehfil-royal-video', tier: 'Free', category: 'video', events: [...WEDDING_ALL, 'aqiqah', 'milad', 'birthday'], title: 'Mehfil Royal Video', variant: 'crimson' },

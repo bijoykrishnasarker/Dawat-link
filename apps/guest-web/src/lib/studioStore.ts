@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'shornomohol-video',
+    name: 'Shornomohol Video (স্বর্ণমহল)',
+    subtitle: 'Golden Mughal Palace · Royal Doors · Starry Dome · 6-Scene Video',
+    tier: 'Free',
+    thumbnailUrl: '/themes/shornomohol-video/shornomohol-cover.jpg',
+    envelopeBgUrl: '/themes/shornomohol-video/shornomohol-cover.jpg',
+    heroSkyUrl: '/themes/shornomohol-video/shornomohol-palace.jpg',
+    venueBgUrl: '/themes/shornomohol-video/shornomohol-palace.jpg',
+    primaryColor: '#8A1B27',
+    accentColor: '#E6C078',
+    surfaceBg: '#0A1426',
+    inkColor: '#FFF8E8',
+    sealBg: '#8A1B27',
+    sealInk: '#F5D68E',
+    styleTag: 'Shornomohol Video',
+  },
+  {
     id: 'porinoy-video',
     name: 'Porinoy Video (পরিণয়)',
     subtitle: 'দরজার আড়াল থেকে কনের উঁকি · আলতা পায়ের ছাপ · ৮-সিন বাংলা ভিডিও',

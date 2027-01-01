@@ -44,8 +44,10 @@ const PRONOY_COVER_IMG = require('../../assets/themes/pronoy-video/pronoy-cover.
 const MEHFIL_COVER_IMG = require('../../assets/themes/mehfil-royal-video/mehfil-envelope.jpg');
 const KOLLYANI_COVER_IMG = require('../../assets/themes/kollyani-video/kollyani-cover.jpg');
 const PORINOY_COVER_IMG = require('../../assets/themes/porinoy-video/porinoy-cover.jpg');
+const SHORNOMOHOL_COVER_IMG = require('../../assets/themes/shornomohol-video/shornomohol-cover.jpg');
 
 export type AnimationStyleKey =
+  | 'shornomohol_video'
   | 'porinoy_video'
   | 'kollyani_video'
   | 'mehfil_royal_video'
@@ -88,6 +90,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'shornomohol_video',
+    label: 'Shornomohol Video (স্বর্ণমহল) 🕌',
+    desc: 'সোনালি মুঘল প্রাসাদ, রাজকীয় দরজা ও ৬-সিন ভিডিও ইনভিটেশন',
+    envBg: '#0A1426',
+    flapBg: '#162442',
+    sealBg: '#8A1B27',
+    sealInk: '#F5D68E',
+    skyTop: '#0A1426',
+    skyBottom: '#1B2D4F',
+    ink: '#FFF8E8',
+    accent: '#E6C078',
+    particle: '✨',
+  },
   {
     id: 'porinoy_video',
     label: 'Porinoy Video (পরিণয়) 🚪',
@@ -626,7 +642,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'porinoy_video' ||
+              {animStyle === 'shornomohol_video' ||
+              animStyle === 'porinoy_video' ||
               animStyle === 'kollyani_video' ||
               animStyle === 'mehfil_royal_video' ||
               animStyle === 'pronoy_video' ||
@@ -652,7 +669,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'royal_crimson_palace' ? (
                 <Image
                   source={
-                    animStyle === 'porinoy_video'
+                    animStyle === 'shornomohol_video'
+                      ? SHORNOMOHOL_COVER_IMG
+                      : animStyle === 'porinoy_video'
                       ? PORINOY_COVER_IMG
                       : animStyle === 'kollyani_video'
                       ? KOLLYANI_COVER_IMG

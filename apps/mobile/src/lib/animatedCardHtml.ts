@@ -267,6 +267,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'shornomohol-video') {
+    return buildShornomoholVideoHtml(params);
+  }
   if (tplId === 'porinoy-video') {
     return buildPorinoyVideoHtml(params);
   }
@@ -2169,6 +2172,101 @@ function buildPorinoyVideoHtml(params: AnimatedPreviewUrlParams): string {
     clearTimeout(timer);
     if (!playing) return;
     timer = setTimeout(function() { if (cur < 5) { cur++; render(); schedule(); } else { playing = false; document.getElementById('pp').textContent = '▶ Play'; } }, 4600);
+  }
+  function go(n) { cur = Math.max(0, Math.min(5, n)); render(); schedule(); }
+  function nextScene() { go(cur < 5 ? cur + 1 : 0); }
+  function togglePlay() { playing = !playing; document.getElementById('pp').textContent = playing ? '⏸ Pause' : '▶ Play'; schedule(); }
+  render(); schedule();
+</script>
+</body>
+</html>`;
+}
+
+function buildShornomoholVideoHtml(params: AnimatedPreviewUrlParams): string {
+  const groom = escapeHtml(params.groomName?.trim() || 'Aymain');
+  const bride = escapeHtml(params.brideName?.trim() || 'Munjarin');
+  const parents = escapeHtml(
+    params.parentsText?.trim() || 'MR. YUSUF RAHMAN & MRS. AMINA RAHMAN · MR. IBRAHIM NOOR & MRS. ANJUM NOOR'
+  );
+  const dateText = escapeHtml(params.dateText?.trim() || '15 DECEMBER 2026');
+  const timeText = escapeHtml(params.timeText?.trim() || '08:00 PM');
+  const venue = escapeHtml(params.venueText?.trim() || 'Shenakunja');
+  const area = escapeHtml(params.areaText?.trim() || 'Dhaka Cantonment');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() && /^https?:\/\//i.test(params.mapsUrl.trim())
+      ? params.mapsUrl.trim()
+      : `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Shenakunja'} ${params.areaText || 'Dhaka'}`)}`
+  );
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — Shornomohol Video (DawatLink)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; font-family: Georgia, "Times New Roman", serif; background: radial-gradient(circle at 50% 30%, #162647, #091121 75%); color: #FFF8E8; overflow: hidden; }
+  .wrap { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px 16px; border: 4px solid #E6C078; }
+  .bars { display: flex; gap: 4px; }
+  .bar { flex: 1; height: 3.5px; border-radius: 99px; background: rgba(255,255,255,0.22); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0%; background: #F2CE82; }
+  .bar.done > i { width: 100%; }
+  .bar.active > i { width: 100%; transition: width 4.8s linear; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 10.5px; color: #F5D68E; font-weight: 700; letter-spacing: 1.5px; }
+  .pill { border: 1px solid #E6C078; background: rgba(10,20,38,0.75); color: #F5D68E; border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; }
+  .scene { display: none; animation: fadeIn 0.7s ease; max-width: 290px; width: 100%; }
+  .scene.show { display: block; }
+  .arch { border: 2px solid #E6C078; border-radius: 120px 120px 18px 18px; padding: 28px 18px; background: linear-gradient(180deg, rgba(138,27,39,0.35), rgba(10,20,38,0.85)); box-shadow: 0 0 28px rgba(230,192,120,0.28); }
+  .btn { display: inline-block; margin-top: 14px; padding: 8px 18px; border-radius: 999px; background: #8A1B27; border: 1px solid #F2CE82; color: #FFF8E8; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .foot { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #F5D68E; font-weight: 700; letter-spacing: 2px; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="bars" id="bars">
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+    </div>
+    <div class="top">
+      <span id="lbl">SHORNOMOHOL · 1/6</span>
+      <div>
+        <button class="pill" id="pp" onclick="togglePlay()">⏸ Pause</button>
+        <button class="pill" onclick="go(0)">↺</button>
+      </div>
+    </div>
+  </div>
+  <div class="stage" onclick="nextScene()">
+    <div class="scene show" id="s0"><div class="arch"><div style="font-size:11px;letter-spacing:3px;color:#F2CE82;">✦ DAWATLINK ✦</div><div style="font-size:32px;font-style:italic;font-weight:700;color:#F5D68E;margin-top:8px;">Shornomohol</div><div style="font-size:13px;color:#FCE6B8;margin-top:6px;">Wedding Ceremony</div><div style="font-size:26px;margin-top:14px;">🕌 ✨</div></div></div>
+    <div class="scene" id="s1"><div style="font-size:11px;letter-spacing:3px;color:#F2CE82;">SHORNOMOHOL PALACE</div><div style="font-size:24px;font-style:italic;font-weight:700;margin-top:12px;line-height:1.4;">You are Invited<br/>to the wedding of</div></div>
+    <div class="scene" id="s2"><div style="font-size:34px;font-style:italic;font-weight:700;color:#FFF8E8;">${groom}</div><div style="font-size:24px;font-style:italic;color:#F2CE82;margin:6px 0;">&amp;</div><div style="font-size:34px;font-style:italic;font-weight:700;color:#FFF8E8;">${bride}</div></div>
+    <div class="scene" id="s3"><div style="font-size:10.5px;letter-spacing:2.4px;color:#F2CE82;font-weight:700;">WITH THE BLESSINGS OF OUR FAMILIES</div><p style="font-size:13px;line-height:1.65;margin-top:12px;font-weight:700;">${parents}</p><p style="font-size:11px;font-style:italic;color:#FCE6B8;margin-top:14px;">MAY THIS WEDDING BE A BLESSING TODAY AND A SHELTER FOR YEARS TO COME.</p></div>
+    <div class="scene" id="s4" onclick="event.stopPropagation()"><div style="font-size:10.5px;letter-spacing:2.2px;color:#F2CE82;font-weight:700;">YOUR BLESSING IS THE GIFT WE HOLD DEAREST</div><div style="font-size:22px;font-weight:700;margin-top:12px;">${dateText}</div><div style="font-size:14px;color:#F5D68E;margin-top:4px;font-weight:700;">${timeText}</div><div style="font-size:18px;font-weight:700;margin-top:10px;">${venue}</div><div style="font-size:12px;color:#FCE6B8;margin-top:2px;">${area}</div><a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">Open Google Maps</a></div>
+    <div class="scene" id="s5"><div class="arch"><div style="font-size:24px;font-style:italic;font-weight:700;">${groom} &amp; ${bride}</div><button class="btn" onclick="event.stopPropagation(); go(0)">Replay Video ↺</button><div style="font-size:10px;letter-spacing:3px;color:#F2CE82;margin-top:12px;">DAWATLINK</div></div></div>
+  </div>
+  <div class="foot">
+    <button class="pill" onclick="go(cur - 1)">← Prev</button>
+    <span>DAWATLINK</span>
+    <button class="pill" onclick="nextScene()">Next →</button>
+  </div>
+</div>
+<script>
+  var cur = 0, playing = true, timer = null;
+  function render() {
+    for (var i = 0; i < 6; i++) {
+      document.getElementById('s' + i).classList.toggle('show', i === cur);
+      var b = document.getElementById('bars').children[i];
+      b.className = 'bar' + (i < cur ? ' done' : i === cur ? ' active' : '');
+    }
+    document.getElementById('lbl').textContent = 'SHORNOMOHOL · ' + (cur + 1) + '/6';
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing) return;
+    timer = setTimeout(function() { if (cur < 5) { cur++; render(); schedule(); } else { playing = false; document.getElementById('pp').textContent = '▶ Play'; } }, 4800);
   }
   function go(n) { cur = Math.max(0, Math.min(5, n)); render(); schedule(); }
   function nextScene() { go(cur < 5 ? cur + 1 : 0); }
