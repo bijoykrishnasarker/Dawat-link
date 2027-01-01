@@ -372,12 +372,13 @@ test('TemplatesScreen filters cards by Event and Basic / Premium / Video Invitat
     assert.ok(matched.length > 0, `event ${ev.id} must have at least one matching card`);
   }
 
-  // Spec 038: swapped Basic (10) & Premium (7) tiers, keeping Video (5)
+  // Specs 038 & 040: Basic (9), Premium (7), Video Invitation (6 incl. royal-lotus-nikkah)
   assert.equal(catalog.GUEST_TEMPLATES.find((t) => t.id === 'nakshi-kantha-quilt')?.category, 'premium');
   assert.equal(catalog.GUEST_TEMPLATES.find((t) => t.id === 'royal-crimson-palace')?.category, 'normal');
-  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'normal').length, 10);
+  assert.equal(catalog.GUEST_TEMPLATES.find((t) => t.id === 'royal-lotus-nikkah')?.category, 'video');
+  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'normal').length, 9);
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'premium').length, 7);
-  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'video').length, 5);
+  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'video').length, 6);
 
   const screenSrc = readFileSync(mobile('src/screens/TemplatesScreen.tsx'), 'utf8');
   assert.match(screenSrc, /'Basic'/);

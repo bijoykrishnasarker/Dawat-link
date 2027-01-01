@@ -70,6 +70,6 @@ export const GUEST_TEMPLATES: GuestTemplate[] = [
   { id: 'ever-after-burgundy', templateId: 'ever-after', tier: 'Free', category: 'normal', events: NIKAH_RECEPTION, title: 'Ever After Burgundy & Gold', variant: 'crimson' },
   { id: 'pearl-arch-linen', templateId: 'pearl-arch', tier: 'Free', category: 'normal', events: CELEBRATION_ALL, title: 'Pearl Arch & Floral Linen', variant: 'crimson' },
   { id: 'botanical-curtain-olive', templateId: 'botanical-curtain', tier: 'Free', category: 'normal', events: [...CELEBRATION_ALL, 'holud', 'ashirbad', 'upanayan'], title: 'Botanical Curtain & Olive Seal', variant: 'botanical' },
-  { id: 'royal-lotus-nikkah', templateId: 'royal-lotus', tier: 'Free', category: 'normal', events: [...WEDDING_ALL, 'ashirbad', 'annaprashan', 'upanayan'], title: 'Royal Lotus Biye (বিয়ে)', variant: 'blush' },
+  { id: 'royal-lotus-nikkah', templateId: 'royal-lotus', tier: 'Free', category: 'video', events: [...WEDDING_ALL, 'ashirbad', 'annaprashan', 'upanayan'], title: 'Royal Lotus Biye (বিয়ে)', variant: 'blush' },
   { id: 'lavender-cloud', templateId: 'lavender-cloud', tier: 'Free', category: 'normal', events: [...CELEBRATION_ALL, 'annaprashan'], title: 'Lavender Cloud & Wax Seal', variant: 'indigo' },
 ];

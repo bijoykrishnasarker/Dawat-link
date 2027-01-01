@@ -34,3 +34,4 @@ Project status: in progress
 | 037 | Single Event dropdown + 3 tier boxes (Basic, Premium, Video) | bijoykrishnasarker | main | 07 | Released |
 | 038 | Swap Basic and Premium card tier assignments | bijoykrishnasarker | main | 07 | Released |
 | 039 | Conditional 3 tier boxes on event select & clean spacing | bijoykrishnasarker | main | 07 | Released |
+| 040 | Move Royal Lotus Biye to Video Invitation category | bijoykrishnasarker | main | 07 | Released |
