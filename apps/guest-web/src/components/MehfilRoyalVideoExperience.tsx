@@ -2,95 +2,12 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import type { StudioEventRecord } from '../lib/studioStore';
-import { MehfilPbrStage } from './MehfilPbrStage';
 
 interface Props {
   event: StudioEventRecord;
   locale: 'bn' | 'en';
   onOpenedChange?: (opened: boolean) => void;
   resetTrigger?: number;
-}
-
-function TwirlingCoupleStage() {
-  return (
-    <div style={{ position: 'relative', width: 220, height: 175, margin: '0 auto', overflow: 'visible' }}>
-      {/* Floating gold sparkles & rose petals */}
-      <span className="mehfil-petal" style={{ left: '12%', animationDelay: '0s' }}>✦</span>
-      <span className="mehfil-petal" style={{ left: '34%', animationDelay: '0.9s', color: '#F4A6A6' }}>❀</span>
-      <span className="mehfil-petal" style={{ left: '66%', animationDelay: '1.6s' }}>✦</span>
-      <span className="mehfil-petal" style={{ left: '84%', animationDelay: '2.2s', color: '#F4A6A6' }}>❀</span>
-
-      {/* Glowing golden palace staircase aura */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 4,
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: 180,
-          height: 30,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(255,232,166,0.75) 0%, rgba(255,210,120,0) 75%)',
-        }}
-      />
-
-      {/* Animated Groom & Bride Holding Hands and Twirling */}
-      <div className="mehfil-couple-walk" style={{ position: 'relative', width: '100%', height: '100%' }}>
-        <svg width="220" height="170" viewBox="0 0 220 170" fill="none" style={{ display: 'block', margin: '0 auto' }}>
-          {/* Golden steps */}
-          <rect x="28" y="146" width="164" height="8" rx="4" fill="rgba(255,236,184,0.65)" />
-          <rect x="14" y="156" width="192" height="9" rx="4" fill="rgba(255,226,158,0.42)" />
-
-          {/* Groom (Left) holding bride's hand raised */}
-          <g className="mehfil-groom-sway" style={{ transformOrigin: '76px 144px' }}>
-            <circle cx="76" cy="44" r="11.5" fill="#F0C6A6" />
-            {/* Ivory Turban + Kalgi */}
-            <path d="M64 38 Q76 24 88 38 L86 43 L66 43 Z" fill="#FFF9EE" stroke="#D4A553" strokeWidth="1.2" />
-            <path d="M76 25 L79 18 L82 25" stroke="#F6D78E" strokeWidth="1.4" fill="none" />
-            {/* Ivory & Gold Sherwani */}
-            <path d="M60 60 Q76 54 92 60 L96 126 L56 126 Z" fill="#FFF9EE" stroke="#D4A553" strokeWidth="1.3" />
-            <line x1="76" y1="60" x2="76" y2="122" stroke="#D4A553" strokeWidth="1.2" />
-            {/* Groom's raised arm holding bride's hand for the twirl */}
-            <path d="M88 68 Q104 48 118 44" stroke="#FFF9EE" strokeWidth="6" strokeLinecap="round" />
-            <path d="M88 68 Q104 48 118 44" stroke="#D4A553" strokeWidth="1.2" strokeLinecap="round" />
-            <rect x="65" y="126" width="9" height="20" fill="#F3E6CE" />
-            <rect x="78" y="126" width="9" height="20" fill="#F3E6CE" />
-          </g>
-
-          {/* Bride (Right) twirling smoothly under groom's raised hand */}
-          <g className="mehfil-bride-twirl" style={{ transformOrigin: '132px 144px' }}>
-            {/* Bride's raised arm meeting groom's hand */}
-            <path d="M126 66 Q122 52 118 44" stroke="#F0C6A6" strokeWidth="4.5" strokeLinecap="round" />
-            <circle cx="118" cy="44" r="3.5" fill="#F6D78E" />
-            {/* Head & Dupatta veil */}
-            <circle cx="132" cy="48" r="10.5" fill="#F0C6A6" />
-            <path d="M118 42 Q132 28 150 44 L164 134 L106 134 L118 60 Z" fill="rgba(166,28,40,0.85)" stroke="#F6D78E" strokeWidth="1.1" />
-            {/* Flowing Crimson & Gold Flaring Lehenga */}
-            <path
-              className="mehfil-lehenga-flare"
-              d="M120 68 Q132 62 144 68 L170 144 Q132 152 96 144 Z"
-              fill="url(#lehengaGrad)"
-              stroke="#F6D78E"
-              strokeWidth="1.4"
-              style={{ transformOrigin: '132px 72px' }}
-            />
-            <path d="M104 132 Q132 142 162 132" stroke="#F6D78E" strokeWidth="2.4" fill="none" />
-            <path d="M110 118 Q132 126 156 118" stroke="rgba(246,215,142,0.65)" strokeWidth="1.3" strokeDasharray="3 3" fill="none" />
-            {/* Gold necklace */}
-            <path d="M125 60 Q132 66 139 60" stroke="#F6D78E" strokeWidth="1.6" fill="none" />
-          </g>
-
-          <defs>
-            <linearGradient id="lehengaGrad" x1="132" y1="64" x2="132" y2="146" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#C92635" />
-              <stop offset="65%" stopColor="#9E1924" />
-              <stop offset="100%" stopColor="#7A111A" />
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-    </div>
-  );
 }
 
 export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger }: Props) {
@@ -168,47 +85,22 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
   return (
     <>
       <style>{`
-        @keyframes mehfilCoupleWalk {
-          0% { opacity: 0; transform: translateY(24px) scale(0.84); }
+        @keyframes mehfilKenBurns {
+          0% { transform: scale(1.0); }
+          50% { transform: scale(1.08); }
+          100% { transform: scale(1.0); }
+        }
+        @keyframes mehfilCoupleRise {
+          0% { opacity: 0; transform: translateY(28px) scale(0.92); }
           100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes mehfilBrideTwirl {
-          0%, 100% { transform: scaleX(1) rotate(0deg); }
-          25% { transform: scaleX(0.35) rotate(-4deg); }
-          50% { transform: scaleX(-1) rotate(0deg); }
-          75% { transform: scaleX(0.35) rotate(4deg); }
-        }
-        @keyframes mehfilLehengaFlare {
-          0%, 100% { transform: scaleX(1); }
-          25%, 75% { transform: scaleX(1.16); }
-          50% { transform: scaleX(1.06); }
-        }
-        @keyframes mehfilGroomSway {
-          0%, 100% { transform: rotate(0deg) translateX(0); }
-          50% { transform: rotate(2.5deg) translateX(4px); }
         }
         @keyframes mehfilNameReveal {
           0% { opacity: 0; transform: translateY(14px); }
           100% { opacity: 1; transform: translateY(0); }
         }
-        @keyframes mehfilPetalFloat {
-          0% { opacity: 0; transform: translateY(-10px) rotate(0deg); }
-          20% { opacity: 0.9; }
-          100% { opacity: 0; transform: translateY(140px) rotate(140deg); }
-        }
-        .mehfil-couple-walk { animation: mehfilCoupleWalk 1.1s ease-out both; }
-        .mehfil-bride-twirl { animation: mehfilBrideTwirl 4.6s ease-in-out 0.8s infinite; }
-        .mehfil-lehenga-flare { animation: mehfilLehengaFlare 4.6s ease-in-out 0.8s infinite; }
-        .mehfil-groom-sway { animation: mehfilGroomSway 4.6s ease-in-out 0.8s infinite; }
-        .mehfil-name-reveal { animation: mehfilNameReveal 1.1s ease-out 0.9s both; }
-        .mehfil-petal {
-          position: absolute;
-          top: 0;
-          font-size: 13px;
-          color: #F6D78E;
-          pointer-events: none;
-          animation: mehfilPetalFloat 3.6s ease-in infinite;
-        }
+        .mehfil-ken-burns { animation: mehfilKenBurns 14s ease-in-out infinite; }
+        .mehfil-couple-rise { animation: mehfilCoupleRise 1.2s ease-out both; }
+        .mehfil-name-reveal { animation: mehfilNameReveal 1.1s ease-out 0.45s both; }
       `}</style>
 
       {!opened ? (
@@ -233,23 +125,22 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
             perspective: '900px',
           }}
         >
-          {/* Warm champagne ivory wash */}
           <div
             style={{
               position: 'absolute',
               inset: 0,
-              background: 'linear-gradient(180deg, rgba(251,244,230,0.42) 0%, rgba(242,226,198,0.52) 100%)',
+              background: 'linear-gradient(180deg, rgba(251,244,230,0.28) 0%, rgba(242,226,198,0.42) 100%)',
             }}
           />
 
-          {/* 3D Animated Top V-Flap */}
+          {/* 3D Animated V-Flap */}
           <div
             style={{
               position: 'absolute',
               top: 0,
               left: 0,
               width: '100%',
-              height: '50%',
+              height: '49%',
               transformOrigin: 'top center',
               transform: flapOpening ? 'rotateX(-165deg)' : 'rotateX(0deg)',
               transition: 'transform 0.85s cubic-bezier(0.22, 1, 0.36, 1)',
@@ -258,22 +149,21 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
             }}
           >
             <svg viewBox="0 0 360 270" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
-              <polygon points="0,0 360,0 180,248" fill="rgba(251,245,232,0.92)" stroke="#CFA154" strokeWidth="2.8" />
-              <polygon points="12,0 348,0 180,232" fill="none" stroke="rgba(207,161,84,0.5)" strokeWidth="1.2" />
+              <polygon points="0,0 360,0 180,248" fill="rgba(252,247,236,0.9)" stroke="#CFA154" strokeWidth="2.5" />
             </svg>
           </div>
 
-          {/* Oval Gold-Trimmed Pearl Wax Seal */}
+          {/* Oval Pearl Wax Seal */}
           <div
             style={{
               position: 'relative',
               zIndex: 6,
-              width: 84,
-              height: 108,
+              width: 82,
+              height: 106,
               borderRadius: '50%',
               background: 'radial-gradient(circle at 35% 28%, #FFFFFF 0%, #FAF0DB 62%, #DEC088 100%)',
               border: '3px solid #D4A553',
-              boxShadow: '0 14px 32px rgba(90, 52, 20, 0.38)',
+              boxShadow: '0 14px 32px rgba(90, 52, 20, 0.35)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -290,15 +180,14 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
             </div>
           </div>
 
-          {/* Bottom Title & Tap CTA */}
           <div style={{ position: 'absolute', bottom: 44, zIndex: 6, textAlign: 'center', padding: '0 20px' }}>
             <div
               style={{
                 display: 'inline-block',
-                padding: '5px 14px',
+                padding: '6px 16px',
                 borderRadius: 999,
-                background: 'rgba(255,250,242,0.9)',
-                border: '1px solid rgba(207,161,84,0.6)',
+                background: 'rgba(255,250,242,0.92)',
+                border: '1px solid rgba(207,161,84,0.65)',
                 fontSize: 12.5,
                 letterSpacing: 3,
                 fontWeight: 700,
@@ -319,7 +208,6 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
                   fontSize: 10.5,
                   letterSpacing: 2.2,
                   fontWeight: 700,
-                  boxShadow: '0 6px 18px rgba(140,29,36,0.36)',
                 }}
               >
                 TAP SEAL TO OPEN LETTER
@@ -344,7 +232,6 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
             position: 'relative',
           }}
         >
-          {/* Replay Letter Button */}
           <button
             type="button"
             onClick={() => setOpened(false)}
@@ -364,31 +251,39 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
               cursor: 'pointer',
             }}
           >
-            ↺ Replay Entrance
+            ↺ Envelope
           </button>
 
-          {/* 1. GRAND PALACE ARCH + TWIRLING BRIDE & GROOM ENTRANCE */}
+          {/* 1. PAINTED GOLDEN PALACE GRAND ENTRANCE & COUPLE */}
           <section
             style={{
               position: 'relative',
-              minHeight: 540,
-              padding: '42px 16px 24px',
+              minHeight: 560,
+              padding: '44px 16px 26px',
               textAlign: 'center',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              backgroundImage: 'url(/themes/mehfil-royal-video/mehfil-palace.jpg)',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
+              overflow: 'hidden',
               borderBottom: '3px solid #C69A4E',
             }}
           >
+            <div
+              className="mehfil-ken-burns"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                backgroundImage: 'url(/themes/shahi-mahal-palace/pavilion-holud.jpg)',
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
+            />
             <div
               style={{
                 position: 'absolute',
                 inset: 0,
                 background:
-                  'linear-gradient(180deg, rgba(255,246,225,0.88) 0%, rgba(246,216,158,0.72) 48%, rgba(112,52,16,0.58) 100%)',
+                  'linear-gradient(180deg, rgba(255,248,232,0.88) 0%, rgba(250,230,192,0.68) 46%, rgba(88,36,12,0.52) 100%)',
               }}
             />
 
@@ -400,7 +295,7 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
                 border: '1.5px solid #C69A4E',
                 borderRadius: '130px 130px 18px 18px',
                 padding: '22px 14px 18px',
-                background: 'rgba(255, 250, 238, 0.88)',
+                background: 'rgba(255, 250, 238, 0.9)',
                 boxShadow: '0 10px 28px rgba(80, 42, 12, 0.22)',
               }}
             >
@@ -434,15 +329,32 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
               </h1>
             </div>
 
-            <div style={{ position: 'relative', zIndex: 2, marginTop: 10 }}>
-              <MehfilPbrStage />
+            <div className="mehfil-couple-rise" style={{ position: 'relative', zIndex: 2, marginTop: 14 }}>
+              <div
+                style={{
+                  width: '100%',
+                  maxWidth: 270,
+                  height: 220,
+                  margin: '0 auto',
+                  borderRadius: '130px 130px 16px 16px',
+                  overflow: 'hidden',
+                  border: '2px solid #E8C57B',
+                  boxShadow: '0 14px 30px rgba(48, 18, 6, 0.42)',
+                }}
+              >
+                <img
+                  src="/themes/curzon-hall-video/curzon-parchment-couple.jpg"
+                  alt={`${bride} & ${groom}`}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              </div>
               <button
                 type="button"
                 onClick={() => scrollRef.current?.scrollIntoView({ behavior: 'smooth' })}
                 style={{
-                  marginTop: 8,
+                  marginTop: 12,
                   border: '1px solid #F6D78E',
-                  background: 'rgba(116, 22, 30, 0.88)',
+                  background: 'rgba(116, 22, 30, 0.9)',
                   color: '#FFF6E4',
                   borderRadius: 999,
                   padding: '6px 16px',
@@ -459,6 +371,11 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
 
           {/* 2. BISMILLAH & SURAH AR-RUM 30:21 */}
           <section ref={scrollRef} style={{ padding: '28px 18px', textAlign: 'center', borderBottom: '1px dashed #D4A95A' }}>
+            <img
+              src="/themes/shahi-mahal-palace/floral-medallion.jpg"
+              alt=""
+              style={{ width: 54, height: 54, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid #D4A95A', margin: '0 auto 10px', display: 'block' }}
+            />
             <div style={{ fontSize: 9.5, letterSpacing: 2.8, color: '#9B7036', fontWeight: 700 }}>IN THE NAME OF ALLAH</div>
             <div style={{ fontSize: 24, color: '#8C1D24', margin: '8px 0 10px' }}>{headerText}</div>
             <p style={{ fontSize: 11.5, fontStyle: 'italic', color: '#6E4A2C', lineHeight: 1.65, maxWidth: 280, margin: '0 auto' }}>
@@ -532,24 +449,27 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
             </div>
           </section>
 
-          {/* 4. WITH LOVE ARCH */}
+          {/* 4. WITH LOVE (PAINTED ROSE ARCH) */}
           <section style={{ padding: '26px 16px', textAlign: 'center', borderBottom: '1px dashed #D4A95A' }}>
             <div
               style={{
-                background: 'linear-gradient(180deg, #8C1D24 0%, #5F1016 100%)',
+                position: 'relative',
                 borderRadius: '110px 110px 18px 18px',
-                padding: 10,
+                padding: 12,
+                backgroundImage: 'url(/themes/pearl-arch/hero-arch.jpg)',
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                border: '1.5px solid #D4A95A',
               }}
             >
               <div
                 style={{
-                  background: '#FFFDF8',
-                  border: '1.5px solid #D4A95A',
+                  background: 'rgba(255, 253, 248, 0.92)',
+                  border: '1.2px solid #D4A95A',
                   borderRadius: '100px 100px 12px 12px',
                   padding: '28px 18px 22px',
                 }}
               >
-                <div style={{ fontSize: 18, marginBottom: 4 }}>🌹 ✨ 🌹</div>
                 <div style={{ fontSize: 18, letterSpacing: 3, fontWeight: 700, color: '#8C1D24' }}>WITH LOVE</div>
                 <p style={{ fontSize: 11.5, color: '#6E4A2C', lineHeight: 1.65, margin: '10px 0 12px' }}>
                   With full hearts and gratitude, we warmly invite our dearest family and friends to share in the joy as we
@@ -562,31 +482,27 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
             </div>
           </section>
 
-          {/* 5. OUR STORY */}
+          {/* 5. OUR STORY (PAINTED COUPLE SCENES) */}
           <section style={{ padding: '26px 16px', textAlign: 'center', borderBottom: '1px dashed #D4A95A' }}>
             <div style={{ fontSize: 10, letterSpacing: 3, color: '#9B7036', fontWeight: 700 }}>OUR STORY</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 12 }}>
-              <div style={{ background: '#FFFDF8', border: '1.2px solid #DFC28C', borderRadius: 16, padding: 16 }}>
-                {event.bridePhotoUrl && (
-                  <img
-                    src={event.bridePhotoUrl}
-                    alt={bride}
-                    style={{ width: 68, height: 68, borderRadius: '50%', objectFit: 'cover', border: '2px solid #D4A95A', marginBottom: 8 }}
-                  />
-                )}
+              <div style={{ background: '#FFFDF8', border: '1.2px solid #DFC28C', borderRadius: 16, padding: 14 }}>
+                <img
+                  src={event.bridePhotoUrl || '/themes/bangla-illustrated/scene-2-hero.png'}
+                  alt="The First Hello"
+                  style={{ width: '100%', height: 150, borderRadius: 12, objectFit: 'cover', marginBottom: 10 }}
+                />
                 <div style={{ fontSize: 12, letterSpacing: 2.4, fontWeight: 700, color: '#8C1D24' }}>THE FIRST HELLO</div>
                 <p style={{ fontSize: 11.5, color: '#6E4A2C', lineHeight: 1.6, marginTop: 6 }}>
                   A warm conversation over evening tea turned into laughter that neither of us wanted to end.
                 </p>
               </div>
-              <div style={{ background: '#FFFDF8', border: '1.2px solid #DFC28C', borderRadius: 16, padding: 16 }}>
-                {event.groomPhotoUrl && (
-                  <img
-                    src={event.groomPhotoUrl}
-                    alt={groom}
-                    style={{ width: 68, height: 68, borderRadius: '50%', objectFit: 'cover', border: '2px solid #D4A95A', marginBottom: 8 }}
-                  />
-                )}
+              <div style={{ background: '#FFFDF8', border: '1.2px solid #DFC28C', borderRadius: 16, padding: 14 }}>
+                <img
+                  src={event.groomPhotoUrl || '/themes/bangla-illustrated/scene-8-reception.png'}
+                  alt="The Question"
+                  style={{ width: '100%', height: 150, borderRadius: 12, objectFit: 'cover', marginBottom: 10 }}
+                />
                 <div style={{ fontSize: 12, letterSpacing: 2.4, fontWeight: 700, color: '#8C1D24' }}>THE QUESTION</div>
                 <p style={{ fontSize: 11.5, color: '#6E4A2C', lineHeight: 1.6, marginTop: 6 }}>
                   Surrounded by blessings from both families, we promised forever and set our wedding date.
@@ -821,57 +737,60 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
             </div>
           </section>
 
-          {/* 9. FINALE */}
+          {/* 9. PAINTED ROSE ARCH FINALE */}
           <footer style={{ padding: '18px 16px 32px', textAlign: 'center' }}>
             <div
               style={{
                 border: '1.5px solid #D4A95A',
                 borderRadius: '110px 110px 18px 18px',
                 padding: '24px 14px',
-                background: '#FFFDF8',
+                backgroundImage: 'url(/themes/pearl-arch/hero-arch.jpg)',
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
               }}
             >
-              <div style={{ fontSize: 18 }}>🏮 ✨ 🏮</div>
-              <div style={{ fontSize: 26, fontStyle: 'italic', fontWeight: 600, color: '#8C1D24', margin: '8px 0 4px' }}>
-                {bride} &amp; {groom}
-              </div>
-              <div style={{ fontSize: 11, color: '#7D5430', marginBottom: 14 }}>{dateText} · {venue}</div>
-              <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  onClick={handleWhatsApp}
-                  style={{
-                    border: 'none',
-                    borderRadius: 999,
-                    background: '#22A45D',
-                    color: '#FFFFFF',
-                    padding: '9px 16px',
-                    fontSize: 11.5,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Send on WhatsApp
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  style={{
-                    border: '1px solid #8C1D24',
-                    borderRadius: 999,
-                    background: '#FFFDF8',
-                    color: '#8C1D24',
-                    padding: '9px 16px',
-                    fontSize: 11.5,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {copied ? 'Copied ✓' : 'Copy link'}
-                </button>
-              </div>
-              <div style={{ fontSize: 10, letterSpacing: 3, color: '#9B7036', marginTop: 16, fontWeight: 700 }}>
-                🌹 DAWATLINK 🌹
+              <div style={{ background: 'rgba(255,253,248,0.9)', borderRadius: '90px 90px 12px 12px', padding: '18px 12px' }}>
+                <div style={{ fontSize: 26, fontStyle: 'italic', fontWeight: 600, color: '#8C1D24', margin: '4px 0' }}>
+                  {bride} &amp; {groom}
+                </div>
+                <div style={{ fontSize: 11, color: '#7D5430', marginBottom: 14 }}>{dateText} · {venue}</div>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={handleWhatsApp}
+                    style={{
+                      border: 'none',
+                      borderRadius: 999,
+                      background: '#22A45D',
+                      color: '#FFFFFF',
+                      padding: '9px 16px',
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Send on WhatsApp
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    style={{
+                      border: '1px solid #8C1D24',
+                      borderRadius: 999,
+                      background: '#FFFDF8',
+                      color: '#8C1D24',
+                      padding: '9px 16px',
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {copied ? 'Copied ✓' : 'Copy link'}
+                  </button>
+                </div>
+                <div style={{ fontSize: 10, letterSpacing: 3, color: '#9B7036', marginTop: 14, fontWeight: 700 }}>
+                  DAWATLINK
+                </div>
               </div>
             </div>
           </footer>
