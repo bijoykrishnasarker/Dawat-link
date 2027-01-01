@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'kollyani-video',
+    name: 'Kollyani Bengali Video (কল্যাণী)',
+    subtitle: 'শুভ পরিণয় · গাঁটছড়া · স্মারকলিপি · ৬-সিন বাংলা ভিডিও',
+    tier: 'Free',
+    thumbnailUrl: '/themes/kollyani-video/kollyani-cover.jpg',
+    envelopeBgUrl: '/themes/kollyani-video/kollyani-cover.jpg',
+    heroSkyUrl: '/themes/kollyani-video/kollyani-maroon-bg.jpg',
+    venueBgUrl: '/themes/kollyani-video/kollyani-maroon-bg.jpg',
+    primaryColor: '#8F1620',
+    accentColor: '#F4CF7B',
+    surfaceBg: '#3C060B',
+    inkColor: '#FFF4DC',
+    sealBg: '#8F1620',
+    sealInk: '#FFF4DC',
+    styleTag: 'Kollyani Video',
+  },
+  {
     id: 'mehfil-royal-video',
     name: 'Mehfil Royal Video',
     subtitle: 'Floral Envelope · Palace Arch · Live Countdown · Royal RSVP Video',

@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 22 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 23 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 22);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 23);
   assert.ok(!catalog.GUEST_TEMPLATES.some((t) => t.id === 'sacred-hands-temple'), 'sacred-hands-temple must be removed (Spec 028)');
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
@@ -378,7 +378,7 @@ test('TemplatesScreen filters cards by Event and Basic / Premium / Video Invitat
   assert.equal(catalog.GUEST_TEMPLATES.find((t) => t.id === 'royal-lotus-nikkah')?.category, 'video');
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'normal').length, 9);
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'premium').length, 7);
-  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'video').length, 6);
+  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'video').length, 7);
 
   const screenSrc = readFileSync(mobile('src/screens/TemplatesScreen.tsx'), 'utf8');
   assert.match(screenSrc, /'Basic'/);
@@ -413,5 +413,29 @@ test('Mehfil Royal painted luxury letter & Mughal scroll video card is wired und
     lang: 'en',
   });
   assert.ok(html.includes('Mehfil'));
+  assert.ok(html.includes('DAWATLINK'));
+});
+
+test('Kollyani Bengali traditional 6-scene video card is wired under video category (Spec 045)', () => {
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/KollyaniVideoExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /KollyaniVideoExperience/);
+  assert.match(expSrc, /শুভ/);
+  assert.match(expSrc, /পরিচিতি/);
+  assert.match(expSrc, /স্মারকলিপি/);
+  assert.match(expSrc, /DAWATLINK/);
+  assert.ok(!/biyer.?pata/i.test(expSrc));
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'kollyani_video',
+    groomName: 'অপূর্ব',
+    brideName: 'কল্যাণী',
+    dateText: '১৯শে ডিসেম্বর ২০২৬',
+    venueText: 'নিজ বাসভবন',
+    areaText: 'ধানমন্ডি, ঢাকা',
+    lang: 'bn',
+  });
+  assert.ok(html.includes('কল্যাণী'));
   assert.ok(html.includes('DAWATLINK'));
 });

@@ -1,6 +1,7 @@
 import type { AnimationStyleKey } from '../components/AnimatedCardPreviewModal';
 
 const ANIM_STYLE_TO_STUDIO_TPL: Record<AnimationStyleKey, string> = {
+  kollyani_video: 'kollyani-video',
   mehfil_royal_video: 'mehfil-royal-video',
   pronoy_video: 'pronoy-video',
   patromohol_video: 'patromohol-video',

@@ -39,3 +39,4 @@ Project status: in progress
 | 042 | Mehfil 3D letter flap & bride-groom twirling grand entrance | bijoykrishnasarker | main | 07 | Released |
 | 043 | Mehfil real-time WebGL PBR stage (volumetric, SSS, reflection) | bijoykrishnasarker | main | 07 | Released |
 | 044 | Mehfil painted luxury rebuild (remove procedural WebGL stage) | bijoykrishnasarker | main | 07 | Released |
+| 045 | Kollyani (কল্যাণী) Bengali traditional video invitation | bijoykrishnasarker | main | 07 | Released |
