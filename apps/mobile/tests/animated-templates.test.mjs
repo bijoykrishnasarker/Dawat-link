@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 26 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 27 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 26);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 27);
   assert.ok(!catalog.GUEST_TEMPLATES.some((t) => t.id === 'sacred-hands-temple'), 'sacred-hands-temple must be removed (Spec 028)');
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
@@ -377,7 +377,7 @@ test('TemplatesScreen filters cards by Event and Basic / Premium / Video Invitat
   assert.equal(catalog.GUEST_TEMPLATES.find((t) => t.id === 'royal-crimson-palace')?.category, 'normal');
   assert.equal(catalog.GUEST_TEMPLATES.find((t) => t.id === 'royal-lotus-nikkah')?.category, 'video');
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'normal').length, 9);
-  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'premium').length, 7);
+  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'premium').length, 8);
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'video').length, 10);
 
   const screenSrc = readFileSync(mobile('src/screens/TemplatesScreen.tsx'), 'utf8');
@@ -523,5 +523,34 @@ test('Shubhodristi Hindu wedding 4-scene video card is wired under video categor
     lang: 'en',
   });
   assert.ok(html.includes('Shubhodristi'));
+  assert.ok(html.includes('DAWATLINK'));
+});
+
+test('Mayurpankhi moonlit boat 8-section Premium card is wired under premium category (Spec 051)', () => {
+  const catalog = loadSource('../src/lib/templateCatalog.ts');
+  const tpl = catalog.GUEST_TEMPLATES.find((t) => t.id === 'mayurpankhi-premium');
+  assert.equal(tpl?.category, 'premium');
+  assert.equal(tpl?.tier, 'Premium');
+
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/MayurpankhiPremiumExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /MayurpankhiPremiumExperience/);
+  assert.match(expSrc, /mayurpankhi-boat\.jpg/);
+  assert.match(expSrc, /The celebrations/);
+  assert.match(expSrc, /Will you join us\?/);
+  assert.match(expSrc, /DAWATLINK/);
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'mayurpankhi_premium',
+    groomName: 'Rafsaan',
+    brideName: 'Xefer',
+    dateText: '16 · 12 · 2026',
+    timeText: '7:00 PM – 11:00 PM',
+    venueText: 'Senakunja',
+    areaText: 'Dhaka Cantonment',
+    lang: 'en',
+  });
+  assert.ok(html.includes('MAYURPANKHI'));
   assert.ok(html.includes('DAWATLINK'));
 });

@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'mayurpankhi-premium',
+    name: 'Mayurpankhi (ময়ূরপঙ্খী)',
+    subtitle: 'Moonlit Royal Peacock Boat · 3-Day Celebrations · Moments · RSVP',
+    tier: 'Premium',
+    thumbnailUrl: '/themes/mayurpankhi-premium/mayurpankhi-cover.jpg',
+    envelopeBgUrl: '/themes/mayurpankhi-premium/mayurpankhi-cover.jpg',
+    heroSkyUrl: '/themes/mayurpankhi-premium/mayurpankhi-boat.jpg',
+    venueBgUrl: '/themes/mayurpankhi-premium/mayurpankhi-boat.jpg',
+    primaryColor: '#115E49',
+    accentColor: '#DFB76C',
+    surfaceBg: '#FAF5EC',
+    inkColor: '#23302B',
+    sealBg: '#115E49',
+    sealInk: '#F5DC9F',
+    styleTag: 'Mayurpankhi Premium',
+  },
+  {
     id: 'shubhodristi-video',
     name: 'Shubhodristi Video (শুভদৃষ্টি)',
     subtitle: 'শ্রী শ্রী প্রজাপতয়ে নমঃ · গাঁটছড়া · ময়ূর মুকুট · Hindu Wedding Video',

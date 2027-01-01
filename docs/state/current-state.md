@@ -45,3 +45,4 @@ Project status: in progress
 | 048 | Porinoy (পরিণয়) peeking-bride 8-scene Bengali video card | bijoykrishnasarker | main | 07 | Released |
 | 049 | Shornomohol (স্বর্ণমহল) golden palace 6-scene video card | bijoykrishnasarker | main | 07 | Released |
 | 050 | Shubhodristi (শুভদৃষ্টি) Hindu wedding 4-scene video card | bijoykrishnasarker | main | 07 | Released |
+| 051 | Mayurpankhi (ময়ূরপঙ্খী) moonlit boat 8-section Premium card | bijoykrishnasarker | main | 07 | Released |

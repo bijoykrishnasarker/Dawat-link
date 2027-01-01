@@ -46,8 +46,10 @@ const KOLLYANI_COVER_IMG = require('../../assets/themes/kollyani-video/kollyani-
 const PORINOY_COVER_IMG = require('../../assets/themes/porinoy-video/porinoy-cover.jpg');
 const SHORNOMOHOL_COVER_IMG = require('../../assets/themes/shornomohol-video/shornomohol-cover.jpg');
 const SHUBHODRISTI_COVER_IMG = require('../../assets/themes/shubhodristi-video/shubhodristi-cover.jpg');
+const MAYURPANKHI_COVER_IMG = require('../../assets/themes/mayurpankhi-premium/mayurpankhi-cover.jpg');
 
 export type AnimationStyleKey =
+  | 'mayurpankhi_premium'
   | 'shubhodristi_video'
   | 'shornomohol_video'
   | 'porinoy_video'
@@ -92,6 +94,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'mayurpankhi_premium',
+    label: 'Mayurpankhi (ময়ূরপঙ্খী) 🦚',
+    desc: 'জ্যোৎস্না রাতের ময়ূরপঙ্খী নৌকা, ৩ দিনের উৎসব ও RSVP প্রিমিয়াম কার্ড',
+    envBg: '#081628',
+    flapBg: '#0F253F',
+    sealBg: '#115E49',
+    sealInk: '#F5DC9F',
+    skyTop: '#081628',
+    skyBottom: '#13314F',
+    ink: '#23302B',
+    accent: '#115E49',
+    particle: '✨',
+  },
   {
     id: 'shubhodristi_video',
     label: 'Shubhodristi Video (শুভদৃষ্টি) 🪔',
@@ -658,7 +674,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'shubhodristi_video' ||
+              {animStyle === 'mayurpankhi_premium' ||
+              animStyle === 'shubhodristi_video' ||
               animStyle === 'shornomohol_video' ||
               animStyle === 'porinoy_video' ||
               animStyle === 'kollyani_video' ||
@@ -686,7 +703,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'royal_crimson_palace' ? (
                 <Image
                   source={
-                    animStyle === 'shubhodristi_video'
+                    animStyle === 'mayurpankhi_premium'
+                      ? MAYURPANKHI_COVER_IMG
+                      : animStyle === 'shubhodristi_video'
                       ? SHUBHODRISTI_COVER_IMG
                       : animStyle === 'shornomohol_video'
                       ? SHORNOMOHOL_COVER_IMG
