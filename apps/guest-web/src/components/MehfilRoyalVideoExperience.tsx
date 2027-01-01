@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import type { StudioEventRecord } from '../lib/studioStore';
+import { MehfilPbrStage } from './MehfilPbrStage';
 
 interface Props {
   event: StudioEventRecord;
@@ -434,7 +435,7 @@ export function MehfilRoyalVideoExperience({ event, onOpenedChange, resetTrigger
             </div>
 
             <div style={{ position: 'relative', zIndex: 2, marginTop: 10 }}>
-              <TwirlingCoupleStage />
+              <MehfilPbrStage />
               <button
                 type="button"
                 onClick={() => scrollRef.current?.scrollIntoView({ behavior: 'smooth' })}

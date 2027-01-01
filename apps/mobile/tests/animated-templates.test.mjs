@@ -391,13 +391,20 @@ test('TemplatesScreen filters cards by Event and Basic / Premium / Video Invitat
   assert.match(screenSrc, /Select Event/);
 });
 
-test('Mehfil Royal 1:1 interactive letter & Mughal scroll video card is wired under video category (Specs 036 & 041)', () => {
+test('Mehfil Royal 1:1 interactive letter & WebGL PBR stage video card is wired under video category (Specs 036, 041-043)', () => {
   const expSrc = readFileSync(new URL('../../guest-web/src/components/MehfilRoyalVideoExperience.tsx', import.meta.url), 'utf8');
   assert.match(expSrc, /MehfilRoyalVideoExperience/);
+  assert.match(expSrc, /MehfilPbrStage/);
   assert.match(expSrc, /TAP SEAL TO OPEN LETTER/);
   assert.match(expSrc, /WILL YOU JOIN US\?/);
   assert.match(expSrc, /CONFIRM ATTENDANCE/);
   assert.match(expSrc, /DAWATLINK/);
+
+  const pbrSrc = readFileSync(new URL('../../guest-web/src/components/MehfilPbrStage.tsx', import.meta.url), 'utf8');
+  assert.match(pbrSrc, /sampleHdriSky/);
+  assert.match(pbrSrc, /marbleHeight/);
+  assert.match(pbrSrc, /planarRefl/);
+  assert.match(pbrSrc, /volLight/);
 
   const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
   const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
