@@ -62,6 +62,7 @@ export const CEREMONIES_BY_CATEGORY: Record<
 
 /** Animation style and link name that go with each guest template. */
 export const TEMPLATE_ANIMATIONS: Record<string, AnimationStyleKey> = {
+  'mehfil-royal-video': 'mehfil_royal_video',
   'pronoy-video': 'pronoy_video',
   'patromohol-video': 'patromohol_video',
   'patralekha-video': 'patralekha_video',

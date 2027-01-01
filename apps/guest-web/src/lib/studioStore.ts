@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'mehfil-royal-video',
+    name: 'Mehfil Royal Video',
+    subtitle: 'Floral Envelope · Palace Arch · Live Countdown · Royal RSVP Video',
+    tier: 'Free',
+    thumbnailUrl: '/themes/mehfil-royal-video/mehfil-envelope.jpg',
+    envelopeBgUrl: '/themes/mehfil-royal-video/mehfil-envelope.jpg',
+    heroSkyUrl: '/themes/mehfil-royal-video/mehfil-palace.jpg',
+    venueBgUrl: '/themes/mehfil-royal-video/mehfil-palace.jpg',
+    primaryColor: '#8C1D24',
+    accentColor: '#D4A95A',
+    surfaceBg: '#FAF3E6',
+    inkColor: '#5B3A1D',
+    sealBg: '#D4A95A',
+    sealInk: '#7A1B24',
+    styleTag: 'Mehfil Video',
+  },
+  {
     id: 'pronoy-video',
     name: 'Pronoy Video Invite',
     subtitle: 'Crimson Velvet · Ivory Botanical · Surah 30:21 · 7-Scene Video',

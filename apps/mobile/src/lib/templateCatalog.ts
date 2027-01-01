@@ -50,6 +50,7 @@ const FESTIVE_FAMILY: EventId[] = ['biye', 'holud', 'reception', 'boubhat', 'ash
 const CELEBRATION_ALL: EventId[] = ['biye', 'nikah', 'reception', 'walima', 'engagement', 'aqiqah', 'birthday', 'milad', 'anniversary', 'griha_pravesh'];
 
 export const GUEST_TEMPLATES: GuestTemplate[] = [
+  { id: 'mehfil-royal-video', templateId: 'mehfil-royal-video', tier: 'Free', category: 'video', events: [...WEDDING_ALL, 'aqiqah', 'milad', 'birthday'], title: 'Mehfil Royal Video', variant: 'crimson' },
   { id: 'pronoy-video', templateId: 'pronoy-video', tier: 'Free', category: 'video', events: [...NIKAH_RECEPTION, 'aqiqah', 'milad'], title: 'Pronoy Video Invite', variant: 'crimson' },
   { id: 'patromohol-video', templateId: 'patromohol-video', tier: 'Free', category: 'video', events: CELEBRATION_ALL, title: 'Patromohol Video Invite', variant: 'marigold' },
   { id: 'patralekha-video', templateId: 'patralekha-video', tier: 'Free', category: 'video', events: [...NIKAH_RECEPTION, 'milad'], title: 'Patralekha Video Invite', variant: 'crimson' },

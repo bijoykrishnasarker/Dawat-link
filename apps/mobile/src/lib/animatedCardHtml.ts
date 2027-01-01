@@ -267,6 +267,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'mehfil-royal-video') {
+    return buildMehfilRoyalVideoHtml(params);
+  }
   if (tplId === 'pronoy-video') {
     return buildPronoyVideoHtml(params);
   }
@@ -1832,6 +1835,156 @@ function buildPatromoholVideoHtml(params: AnimatedPreviewUrlParams): string {
   function go(n) { cur = Math.max(0, Math.min(5, n)); render(); schedule(); }
   function nextScene() { go(cur < 5 ? cur + 1 : 0); }
   function togglePlay() { playing = !playing; document.getElementById('pp').textContent = playing ? '⏸ Pause' : '▶ Play'; schedule(); }
+  render(); schedule();
+</script>
+</body>
+</html>`;
+}
+
+function buildMehfilRoyalVideoHtml(params: AnimatedPreviewUrlParams): string {
+  const groom = escapeHtml(params.groomName?.trim() || 'Arian');
+  const bride = escapeHtml(params.brideName?.trim() || 'Nabila');
+  const initials = escapeHtml(
+    `${(params.brideName?.trim() || 'N')[0]?.toUpperCase() || 'N'} & ${(params.groomName?.trim() || 'A')[0]?.toUpperCase() || 'A'}`
+  );
+  const dateText = escapeHtml(params.dateText?.trim() || '18 DECEMBER 2026');
+  const timeText = escapeHtml(params.timeText?.trim() || '7:00 PM');
+  const venue = escapeHtml(params.venueText?.trim() || 'Senakunja');
+  const area = escapeHtml(params.areaText?.trim() || 'Dhaka Cantonment, Dhaka');
+  const headerText = escapeHtml(params.headerText?.trim() || 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() || `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Senakunja'} ${params.areaText || 'Dhaka'}`)}`
+  );
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${bride} &amp; ${groom} — Mehfil Royal Video (DawatLink)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; font-family: Georgia, "Noto Serif Bengali", serif; background: radial-gradient(circle at center, #FFFDF8 0%, #FAF0DC 68%, #EEDAB6 100%); color: #5B3A1D; overflow: hidden; }
+  .wrap { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px 16px; }
+  .bars { display: flex; gap: 4px; }
+  .bar { flex: 1; height: 3.5px; border-radius: 99px; background: rgba(140,29,36,0.2); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0%; background: #8C1D24; }
+  .bar.done > i { width: 100%; }
+  .bar.active > i { width: 100%; transition: width 4.5s linear; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #8C1D24; font-weight: 700; }
+  .pill { border: 1px solid #C69A4E; background: rgba(255,250,240,0.9); color: #5B3A1D; border-radius: 999px; padding: 4px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; }
+  .scene { display: none; animation: fadeIn 0.6s ease; max-width: 290px; width: 100%; }
+  .scene.show { display: block; }
+  .seal { width: 100px; height: 120px; border-radius: 50%; margin: 0 auto 14px; background: radial-gradient(circle at 35% 30%, #FFFFFF, #F5E6C8 68%, #D6B170); border: 3px solid #D4A95A; color: #7A1B24; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 12px 26px rgba(90,58,30,0.3); }
+  .uc { font-size: 10px; letter-spacing: 2.5px; color: #9B7036; font-weight: 700; text-transform: uppercase; }
+  .script { font-size: 32px; font-style: italic; font-weight: 600; color: #8C1D24; line-height: 1.15; }
+  .cd { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin: 12px 0; }
+  .cd > div { background: #FFFDF8; border: 1px solid #D4A95A; border-radius: 10px; padding: 8px 4px; }
+  .cd b { display: block; font-size: 17px; color: #8C1D24; }
+  .cd span { font-size: 8.5px; color: #8C6230; font-weight: 700; }
+  .rsvp { background: linear-gradient(180deg,#981B25,#731119); border-radius: 16px; padding: 14px; color: #FFF6E6; }
+  .in { width: 100%; border-radius: 10px; border: 1px solid #F6D78E; padding: 8px 10px; font-size: 12px; margin: 8px 0; }
+  .btn { display: inline-block; margin-top: 10px; padding: 9px 18px; border-radius: 999px; background: #8C1D24; color: #FFF9EE; font-size: 12px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
+  .foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #8C1D24; font-weight: 700; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="bars" id="bars">
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+    </div>
+    <div class="top">
+      <span id="lbl">Mehfil · 1/7</span>
+      <div>
+        <button class="pill" id="pp" onclick="togglePlay()">⏸ Pause</button>
+        <button class="pill" onclick="go(0)">↺</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" onclick="nextScene()">
+    <div class="scene show" id="s0">
+      <div class="seal"><small style="letter-spacing:2px;font-weight:700;">MEHFIL</small><b style="font-size:20px;font-style:italic;margin-top:4px;">${initials}</b></div>
+      <div class="uc">IT OPENS LIKE A REAL LETTER</div>
+    </div>
+    <div class="scene" id="s1">
+      <div class="uc">A GRAND ENTRANCE</div>
+      <div class="script" style="font-size:36px;margin-top:10px;">${bride}</div>
+      <div style="font-size:18px;color:#C69A4E;font-style:italic;">&amp;</div>
+      <div class="script" style="font-size:36px;">${groom}</div>
+    </div>
+    <div class="scene" id="s2">
+      <div style="font-size:20px;color:#8C1D24;margin-bottom:6px;">${headerText}</div>
+      <div class="uc">A LIVE COUNTDOWN TO THE BIG DAY</div>
+      <div class="cd">
+        <div><b>42</b><span>DAYS</span></div><div><b>11</b><span>HRS</span></div>
+        <div><b>28</b><span>MIN</span></div><div><b id="sec">15</b><span>SEC</span></div>
+      </div>
+      <div class="uc" style="color:#8C1D24;">SAVE THE DATE · ${dateText}</div>
+    </div>
+    <div class="scene" id="s3">
+      <div class="uc">OUR FAMILIES &amp; STORY</div>
+      <div style="font-size:13px;font-weight:700;margin-top:8px;">Mr. Yusuf Rahman &amp; Mrs. Amina Rahman</div>
+      <div style="font-size:12px;color:#9B7036;">&amp;</div>
+      <div style="font-size:13px;font-weight:700;">Mr. Ibrahim Noor &amp; Mrs. Khadija Noor</div>
+      <p style="font-size:11.5px;font-style:italic;margin-top:12px;">Two families united in love, laughter, and lifelong blessings.</p>
+    </div>
+    <div class="scene" id="s4" onclick="event.stopPropagation()">
+      <div class="uc">THE CELEBRATIONS</div>
+      <div style="font-size:14px;font-weight:700;margin-top:10px;">${dateText} · ${timeText}</div>
+      <div style="font-size:15px;font-weight:700;color:#8C1D24;margin-top:4px;">${venue}</div>
+      <div style="font-size:12px;">${area}</div>
+      <a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+    </div>
+    <div class="scene" id="s5">
+      <div class="uc">WHAT TO WEAR &amp; GIFT NOTE</div>
+      <div style="font-size:13px;margin-top:8px;">Royal Crimson · Champagne Gold · Ivory</div>
+      <div style="font-size:28px;margin:10px 0;">🎁</div>
+      <p style="font-size:11.5px;">Your presence and duas are our greatest gift.</p>
+    </div>
+    <div class="scene" id="s6" onclick="event.stopPropagation()">
+      <div class="rsvp">
+        <div class="uc" style="color:#F6D78E;">WILL YOU JOIN US?</div>
+        <form id="mf" onsubmit="subM(event)">
+          <input id="mn" class="in" required placeholder="Your name" />
+          <button type="submit" class="btn" style="background:#F6D78E;color:#6E141C;width:100%;">Send RSVP</button>
+        </form>
+        <div id="md" style="display:none;padding:10px 0;color:#F6D78E;font-weight:700;font-size:12px;"></div>
+      </div>
+      <div class="uc" style="margin-top:12px;color:#8C1D24;">DAWATLINK</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button class="pill" onclick="go(cur - 1)">← Prev</button>
+    <span style="font-size:9.5px;letter-spacing:2.5px;">DAWATLINK</span>
+    <button class="pill" onclick="nextScene()">Next →</button>
+  </div>
+</div>
+<script>
+  var cur = 0, playing = true, timer = null, sVal = 15;
+  setInterval(function(){ sVal = sVal > 0 ? sVal - 1 : 59; var el = document.getElementById('sec'); if(el) el.textContent = (sVal < 10 ? '0' : '') + sVal; }, 1000);
+  function render() {
+    for (var i = 0; i < 7; i++) {
+      document.getElementById('s' + i).classList.toggle('show', i === cur);
+      var b = document.getElementById('bars').children[i];
+      b.className = 'bar' + (i < cur ? ' done' : i === cur ? ' active' : '');
+    }
+    document.getElementById('lbl').textContent = 'Mehfil · ' + (cur + 1) + '/7';
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing) return;
+    timer = setTimeout(function() { if (cur < 6) { cur++; render(); schedule(); } else { playing = false; document.getElementById('pp').textContent = '▶ Play'; } }, 4500);
+  }
+  function go(n) { cur = Math.max(0, Math.min(6, n)); render(); schedule(); }
+  function nextScene() { go(cur < 6 ? cur + 1 : 0); }
+  function togglePlay() { playing = !playing; document.getElementById('pp').textContent = playing ? '⏸ Pause' : '▶ Play'; schedule(); }
+  function subM(e) { e.preventDefault(); document.getElementById('mf').style.display='none'; var d=document.getElementById('md'); d.style.display='block'; d.textContent='Thank you '+document.getElementById('mn').value+'! RSVP saved.'; }
   render(); schedule();
 </script>
 </body>

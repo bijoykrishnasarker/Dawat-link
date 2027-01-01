@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 21 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 22 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 21);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 22);
   assert.ok(!catalog.GUEST_TEMPLATES.some((t) => t.id === 'sacred-hands-temple'), 'sacred-hands-temple must be removed (Spec 028)');
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
@@ -379,4 +379,25 @@ test('TemplatesScreen filters cards by Event and Basic / Premium / Video Invitat
   assert.match(screenSrc, /eventFiltered/);
   assert.match(screenSrc, /dropdownRow/);
   assert.match(screenSrc, /Select Event/);
+});
+
+test('Mehfil Royal 7-scene video invitation card is wired under video category (Spec 036)', () => {
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/MehfilRoyalVideoExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /MehfilRoyalVideoExperience/);
+  assert.match(expSrc, /WILL YOU JOIN US\?/);
+  assert.match(expSrc, /DAWATLINK/);
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'mehfil_royal_video',
+    groomName: 'Arian',
+    brideName: 'Nabila',
+    dateText: '18 DECEMBER 2026',
+    venueText: 'Senakunja',
+    areaText: 'Dhaka Cantonment, Dhaka',
+    lang: 'en',
+  });
+  assert.ok(html.includes('Mehfil'));
+  assert.ok(html.includes('DAWATLINK'));
 });

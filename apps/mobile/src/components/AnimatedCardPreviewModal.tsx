@@ -41,8 +41,10 @@ const BLUEPRINT_COVER_IMG = require('../../assets/themes/engineer-blueprint/blue
 const PATRALEKHA_COVER_IMG = require('../../assets/themes/patralekha-video/patralekha-envelope.jpg');
 const PATROMOHOL_COVER_IMG = require('../../assets/themes/patromohol-video/patromohol-envelope.jpg');
 const PRONOY_COVER_IMG = require('../../assets/themes/pronoy-video/pronoy-cover.png');
+const MEHFIL_COVER_IMG = require('../../assets/themes/mehfil-royal-video/mehfil-envelope.jpg');
 
 export type AnimationStyleKey =
+  | 'mehfil_royal_video'
   | 'pronoy_video'
   | 'patromohol_video'
   | 'patralekha_video'
@@ -82,6 +84,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'mehfil_royal_video',
+    label: 'Mehfil Royal Video 👑',
+    desc: 'Floral letter envelope, royal arch, live countdown & crimson RSVP video',
+    envBg: '#FAF3E6',
+    flapBg: '#EEDAB6',
+    sealBg: '#D4A95A',
+    sealInk: '#7A1B24',
+    skyTop: '#FFFDF8',
+    skyBottom: '#EEDAB6',
+    ink: '#5B3A1D',
+    accent: '#8C1D24',
+    particle: '✨',
+  },
   {
     id: 'pronoy_video',
     label: 'Pronoy Video Invite ❤️',
@@ -578,7 +594,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'pronoy_video' ||
+              {animStyle === 'mehfil_royal_video' ||
+              animStyle === 'pronoy_video' ||
               animStyle === 'patromohol_video' ||
               animStyle === 'patralekha_video' ||
               animStyle === 'engineer_blueprint' ||
@@ -601,7 +618,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'royal_crimson_palace' ? (
                 <Image
                   source={
-                    animStyle === 'pronoy_video'
+                    animStyle === 'mehfil_royal_video'
+                      ? MEHFIL_COVER_IMG
+                      : animStyle === 'pronoy_video'
                       ? PRONOY_COVER_IMG
                       : animStyle === 'patromohol_video'
                       ? PATROMOHOL_COVER_IMG
