@@ -373,11 +373,12 @@ test('TemplatesScreen filters cards by Event and Basic / Premium / Video Invitat
   }
 
   const screenSrc = readFileSync(mobile('src/screens/TemplatesScreen.tsx'), 'utf8');
-  assert.match(screenSrc, /Basic \(/);
-  assert.match(screenSrc, /Premium \(/);
-  assert.match(screenSrc, /Video Invitation \(/);
+  assert.match(screenSrc, /'Basic'/);
+  assert.match(screenSrc, /'Premium'/);
+  assert.match(screenSrc, /'Video Invitation'/);
   assert.match(screenSrc, /eventFiltered/);
   assert.match(screenSrc, /dropdownRow/);
+  assert.match(screenSrc, /tierBoxesRow/);
   assert.match(screenSrc, /Select Event/);
 });
 

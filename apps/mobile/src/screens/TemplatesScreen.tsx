@@ -50,8 +50,8 @@ export function TemplatesScreen({
   // const cardText = translate(CARD_STRINGS, locale);
   // const { cards: remoteCards } = useCardCatalog();
   const [filter, setFilter] = useState<EventId[]>(initialEvents);
-  const [cardType, setCardType] = useState<'all' | CardCategory>('all');
-  const [openMenu, setOpenMenu] = useState<'event' | 'type' | null>(null);
+  const [cardType, setCardType] = useState<CardCategory>('normal');
+  const [eventMenuOpen, setEventMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [previewTemplate, setPreviewTemplate] = useState<GuestTemplate | null>(null);
   // Measured, not taken from the window: a desktop scrollbar narrows the page.
@@ -66,14 +66,13 @@ export function TemplatesScreen({
   const normalCount = eventFiltered.filter((tpl) => tpl.category === 'normal').length;
   const premiumCount = eventFiltered.filter((tpl) => tpl.category === 'premium').length;
   const videoCount = eventFiltered.filter((tpl) => tpl.category === 'video').length;
-  const cardTypeTabs: Array<{ key: 'all' | CardCategory; label: string }> = [
-    { key: 'all', label: locale === 'bn' ? `সব কার্ড (${eventFiltered.length})` : `All Cards (${eventFiltered.length})` },
-    { key: 'normal', label: locale === 'bn' ? `বেসিক (${normalCount})` : `Basic (${normalCount})` },
-    { key: 'premium', label: locale === 'bn' ? `প্রিমিয়াম (${premiumCount})` : `Premium (${premiumCount})` },
-    { key: 'video', label: locale === 'bn' ? `ভিডিও ইনভিটেশন (${videoCount})` : `Video Invitation (${videoCount})` },
+  const cardTypeBoxes: Array<{ key: CardCategory; label: string; count: number }> = [
+    { key: 'normal', label: locale === 'bn' ? 'বেসিক' : 'Basic', count: normalCount },
+    { key: 'premium', label: locale === 'bn' ? 'প্রিমিয়াম' : 'Premium', count: premiumCount },
+    { key: 'video', label: locale === 'bn' ? 'ভিডিও ইনভিটেশন' : 'Video Invitation', count: videoCount },
   ];
   const animatedTemplates = eventFiltered.filter(
-    (tpl) => (cardType === 'all' || tpl.category === cardType) && matches(tpl.title),
+    (tpl) => tpl.category === cardType && matches(tpl.title),
   );
   // const printed = PRINTED_CARDS.filter((card) => (filter.length === 0 || card.events.some((id) => filter.includes(id))) && matches(card.title));
   // const eventFor = (card: PrintedCard) => (filter.length === 0 ? card.events[0]! : cardEvent(card.events, filter));
@@ -86,8 +85,6 @@ export function TemplatesScreen({
         : locale === 'bn'
           ? `${filter.length}টি অনুষ্ঠান`
           : `${filter.length} Events`;
-  const selectedCardTypeLabel =
-    cardTypeTabs.find((tab) => tab.key === cardType)?.label ?? cardTypeTabs[0]!.label;
 
   const lock = <Ornament name="lock" width={13} height={13} color={tokens.colors.brand} />;
   const animStyleFor = (tpl: GuestTemplate): AnimationStyleKey =>
@@ -120,39 +117,53 @@ export function TemplatesScreen({
       <View style={styles.dropdownRow}>
         <Pressable
           accessibilityRole="button"
-          onPress={() => setOpenMenu('event')}
+          onPress={() => setEventMenuOpen(true)}
           style={[styles.dropdownBtn, filter.length > 0 && styles.dropdownBtnActive]}
         >
           <AppText
-            size={13}
-            lineHeight={18}
-            weight="600"
+            size={14}
+            lineHeight={20}
+            weight="700"
             color={filter.length > 0 ? tokens.colors.brand : tokens.colors.ink}
             numberOfLines={1}
             style={styles.dropdownLabel}
           >
             {selectedEventLabel}
           </AppText>
-          <AppText size={12} lineHeight={16} color={tokens.colors.muted}>▾</AppText>
+          <AppText size={13} lineHeight={18} color={tokens.colors.muted}>▾</AppText>
         </Pressable>
+      </View>
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setOpenMenu('type')}
-          style={[styles.dropdownBtn, cardType !== 'all' && styles.dropdownBtnActive]}
-        >
-          <AppText
-            size={13}
-            lineHeight={18}
-            weight="600"
-            color={cardType !== 'all' ? tokens.colors.brand : tokens.colors.ink}
-            numberOfLines={1}
-            style={styles.dropdownLabel}
-          >
-            {selectedCardTypeLabel}
-          </AppText>
-          <AppText size={12} lineHeight={16} color={tokens.colors.muted}>▾</AppText>
-        </Pressable>
+      <View style={styles.tierBoxesRow}>
+        {cardTypeBoxes.map((box) => {
+          const active = cardType === box.key;
+          return (
+            <Pressable
+              key={box.key}
+              accessibilityRole="button"
+              onPress={() => setCardType(box.key)}
+              style={[styles.tierBox, active && styles.tierBoxActive]}
+            >
+              <AppText
+                size={13}
+                lineHeight={18}
+                weight="700"
+                color={active ? tokens.colors.brand : tokens.colors.ink}
+                numberOfLines={1}
+              >
+                {box.label}
+              </AppText>
+              <AppText
+                size={11}
+                lineHeight={15}
+                weight="600"
+                color={active ? tokens.colors.brand : tokens.colors.muted}
+              >
+                {locale === 'bn' ? `${box.count}টি কার্ড` : `${box.count} cards`}
+              </AppText>
+            </Pressable>
+          );
+        })}
       </View>
 
       {onOpenAiStudio && (
@@ -254,104 +265,71 @@ export function TemplatesScreen({
       )}
 
       <Modal
-        visible={openMenu !== null}
+        visible={eventMenuOpen}
         transparent
         animationType="fade"
-        onRequestClose={() => setOpenMenu(null)}
+        onRequestClose={() => setEventMenuOpen(false)}
       >
         <View style={styles.modalRoot}>
-          <Pressable style={styles.modalBackdrop} onPress={() => setOpenMenu(null)} />
+          <Pressable style={styles.modalBackdrop} onPress={() => setEventMenuOpen(false)} />
           <View style={styles.modalSheet}>
             <View style={styles.modalHead}>
               <AppText size={16} lineHeight={22} weight="700" color={tokens.colors.ink}>
-                {openMenu === 'event'
-                  ? (locale === 'bn' ? 'অনুষ্ঠান বেছে নিন' : 'Select Event')
-                  : (locale === 'bn' ? 'কার্ডের ধরন বেছে নিন' : 'Select Card Type')}
+                {locale === 'bn' ? 'অনুষ্ঠান বেছে নিন' : 'Select Event'}
               </AppText>
-              <Pressable accessibilityRole="button" onPress={() => setOpenMenu(null)} style={styles.modalClose}>
+              <Pressable accessibilityRole="button" onPress={() => setEventMenuOpen(false)} style={styles.modalClose}>
                 <AppText size={14} lineHeight={18} weight="700" color={tokens.colors.brand}>
                   {locale === 'bn' ? 'বন্ধ' : 'Done'}
                 </AppText>
               </Pressable>
             </View>
             <ScrollView style={styles.modalList}>
-              {openMenu === 'event' ? (
-                <>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setFilter([]);
+                  setEventMenuOpen(false);
+                }}
+                style={[styles.menuItem, filter.length === 0 && styles.menuItemActive]}
+              >
+                <AppText
+                  size={14}
+                  lineHeight={20}
+                  weight={filter.length === 0 ? '700' : '500'}
+                  color={filter.length === 0 ? tokens.colors.brand : tokens.colors.ink}
+                >
+                  {t('allEvents')}
+                </AppText>
+                {filter.length === 0 && (
+                  <AppText size={14} lineHeight={20} weight="700" color={tokens.colors.brand}>✓</AppText>
+                )}
+              </Pressable>
+              {options.map((opt) => {
+                const active = filter.includes(opt.key);
+                return (
                   <Pressable
+                    key={opt.key}
                     accessibilityRole="button"
                     onPress={() => {
-                      setFilter([]);
-                      setOpenMenu(null);
+                      setFilter([opt.key]);
+                      setEventMenuOpen(false);
                     }}
-                    style={[styles.menuItem, filter.length === 0 && styles.menuItemActive]}
+                    style={[styles.menuItem, active && styles.menuItemActive]}
                   >
                     <AppText
                       size={14}
                       lineHeight={20}
-                      weight={filter.length === 0 ? '700' : '500'}
-                      color={filter.length === 0 ? tokens.colors.brand : tokens.colors.ink}
+                      weight={active ? '700' : '500'}
+                      color={active ? tokens.colors.brand : tokens.colors.ink}
                     >
-                      {t('allEvents')}
+                      {opt.label}
                     </AppText>
-                    {filter.length === 0 && (
+                    {active && (
                       <AppText size={14} lineHeight={20} weight="700" color={tokens.colors.brand}>✓</AppText>
                     )}
                   </Pressable>
-                  {options.map((opt) => {
-                    const active = filter.includes(opt.key);
-                    return (
-                      <Pressable
-                        key={opt.key}
-                        accessibilityRole="button"
-                        onPress={() => {
-                          setFilter([opt.key]);
-                          setOpenMenu(null);
-                        }}
-                        style={[styles.menuItem, active && styles.menuItemActive]}
-                      >
-                        <AppText
-                          size={14}
-                          lineHeight={20}
-                          weight={active ? '700' : '500'}
-                          color={active ? tokens.colors.brand : tokens.colors.ink}
-                        >
-                          {opt.label}
-                        </AppText>
-                        {active && (
-                          <AppText size={14} lineHeight={20} weight="700" color={tokens.colors.brand}>✓</AppText>
-                        )}
-                      </Pressable>
-                    );
-                  })}
-                </>
-              ) : (
-                cardTypeTabs.map((tab) => {
-                  const active = cardType === tab.key;
-                  return (
-                    <Pressable
-                      key={tab.key}
-                      accessibilityRole="button"
-                      onPress={() => {
-                        setCardType(tab.key);
-                        setOpenMenu(null);
-                      }}
-                      style={[styles.menuItem, active && styles.menuItemActive]}
-                    >
-                      <AppText
-                        size={14}
-                        lineHeight={20}
-                        weight={active ? '700' : '500'}
-                        color={active ? tokens.colors.brand : tokens.colors.ink}
-                      >
-                        {tab.label}
-                      </AppText>
-                      {active && (
-                        <AppText size={14} lineHeight={20} weight="700" color={tokens.colors.brand}>✓</AppText>
-                      )}
-                    </Pressable>
-                  );
-                })
-              )}
+                );
+              })}
             </ScrollView>
           </View>
         </View>
@@ -399,6 +377,28 @@ const styles = StyleSheet.create({
   },
   dropdownLabel: {
     flex: 1,
+  },
+  tierBoxesRow: {
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 8,
+  },
+  tierBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    paddingVertical: 11,
+    paddingHorizontal: 8,
+    borderRadius: 14,
+    backgroundColor: tokens.colors.surface,
+    borderWidth: 1,
+    borderColor: tokens.colors.controlBorder,
+  },
+  tierBoxActive: {
+    backgroundColor: tokens.colors.brandSoft,
+    borderColor: tokens.colors.brand,
   },
   modalRoot: {
     flex: 1,
