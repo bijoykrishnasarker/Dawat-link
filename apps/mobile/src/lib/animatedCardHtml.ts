@@ -704,7 +704,7 @@ function buildShahiMahalHtml(params: AnimatedPreviewUrlParams): string {
   .hero-names span { color: #E5BC66; }
   .hero-date { margin-top: 10px; font-size: 13px; letter-spacing: 2.5px; color: #FFF5DE; }
   .hero-venue { margin-top: 4px; font-size: 13px; opacity: 0.92; }
-  .scroll-cue { font-size: 10px; letter-spacing: 3px; opacity: 0.85; margin-top: 10px; animation: bob 2.2s infinite; }
+  .scroll-cue { font-size: 10px; letter-spacing: 3px; opacity: 0.85; margin-top: 10px; animation: bob 5.5s ease-in-out infinite; }
   .sec { padding: 22px 14px; text-align: center; }
   .frame-outer { border: 1px solid #D8C5A0; border-radius: 22px; background: #FAF3E3; padding: 6px; box-shadow: 0 6px 20px rgba(59,38,28,0.06); }
   .frame-inner { border: 1px solid #E2D2B2; border-radius: 17px; padding: 22px 16px; }
@@ -727,7 +727,7 @@ function buildShahiMahalHtml(params: AnimatedPreviewUrlParams): string {
   .night-footer { background: #14122B; color: #FFF8EC; padding: 34px 18px 26px; text-align: center; margin-top: 16px; }
   .wa-btn { display: inline-block; background: #1FA356; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 12px; font-weight: 700; border: none; margin: 10px 4px 0; cursor: pointer; }
   .cp-btn { display: inline-block; background: transparent; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.35); margin: 10px 4px 0; cursor: pointer; }
-  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(5px)} }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(2px)} }
 </style>
 </head>
 <body>

@@ -209,12 +209,12 @@ export function ShahiMahalPalaceExperience({
     <div className="min-h-full w-full bg-[#F5EAD3] text-[#3B261C] font-serif">
       <style>{`
         @keyframes smpTwinkle {
-          0%, 100% { opacity: 0.35; transform: scale(0.95); }
-          50% { opacity: 1; transform: scale(1.15); }
+          0%, 100% { opacity: 0.45; }
+          50% { opacity: 0.82; }
         }
         @keyframes smpFloat {
           0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(5px); }
+          50% { transform: translateY(2px); }
         }
       `}</style>
 
@@ -227,17 +227,17 @@ export function ShahiMahalPalaceExperience({
       >
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071630]/80 via-[#0B1F3F]/30 to-[#140E0A]/55" />
 
-        {/* Soft twinkling stars */}
+        {/* Soft calm stars */}
         {[
           { top: '7%', left: '16%', delay: '0s' },
-          { top: '12%', left: '82%', delay: '0.8s' },
-          { top: '18%', left: '24%', delay: '1.4s' },
-          { top: '9%', left: '66%', delay: '0.4s' },
+          { top: '12%', left: '82%', delay: '1.8s' },
+          { top: '18%', left: '24%', delay: '3.2s' },
+          { top: '9%', left: '66%', delay: '1.1s' },
         ].map((st, idx) => (
           <span
             key={idx}
-            className="pointer-events-none absolute text-[10px] text-[#FFE8B0]"
-            style={{ top: st.top, left: st.left, animation: `smpTwinkle 3.2s ease-in-out infinite ${st.delay}` }}
+            className="pointer-events-none absolute text-[9px] text-[#FFE8B0]"
+            style={{ top: st.top, left: st.left, animation: `smpTwinkle 7.5s ease-in-out infinite ${st.delay}` }}
           >
             ✦
           </span>
@@ -261,21 +261,25 @@ export function ShahiMahalPalaceExperience({
           <p className="text-xs text-[#F2E3C6]/85">{venueAddress}</p>
         </div>
 
-        <div
-          className="relative z-10 mt-auto flex flex-col items-center pt-40"
-          style={{ animation: 'smpFloat 2.4s ease-in-out infinite' }}
+        <button
+          type="button"
+          onClick={() => {
+            document.getElementById('smp-bismillah')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          className="relative z-10 mx-auto mt-auto flex flex-col items-center pt-40 focus:outline-none"
+          style={{ animation: 'smpFloat 5.5s ease-in-out infinite' }}
         >
           <span className="text-[10px] font-semibold uppercase tracking-[0.35em] text-[#FFF7E6]/90">
             {isBn ? 'নিচে স্ক্রল করুন' : 'SCROLL'}
           </span>
           <ChevronDown className="mt-1 h-4 w-4 text-[#FFE6A3]" />
-        </div>
+        </button>
       </section>
 
       {/* ================================================================ */}
       {/* 2. BISMILLAH + BRIDE & GROOM PHOTOS CARD                         */}
       {/* ================================================================ */}
-      <section className="px-4 pt-14 pb-8">
+      <section id="smp-bismillah" className="px-4 pt-14 pb-8">
         <SoftReveal>
           <div className="rounded-3xl border border-[#D8C5A0] bg-[#FAF3E3] p-1.5 shadow-sm">
             <div className="rounded-[20px] border border-[#E2D2B2] px-5 pt-4 pb-8 text-center">
