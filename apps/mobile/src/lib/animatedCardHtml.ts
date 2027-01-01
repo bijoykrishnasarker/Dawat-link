@@ -285,6 +285,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'curzon-hall-video') {
+    return buildCurzonHallHtml(params);
+  }
   if (tplId === 'shahi-mahal-palace') {
     return buildShahiMahalHtml(params);
   }
@@ -848,6 +851,138 @@ function buildShahiMahalHtml(params: AnimatedPreviewUrlParams): string {
     d.style.display = 'block';
     d.textContent = 'Thank you ' + n + '! Your reply has been received.';
   }
+</script>
+</body>
+</html>`;
+}
+
+function buildCurzonHallHtml(params: AnimatedPreviewUrlParams): string {
+  const lang = params.lang === 'bn' ? 'bn' : 'en';
+  const groom = escapeHtml(params.groomName?.trim() || 'Aymain Saif');
+  const bride = escapeHtml(params.brideName?.trim() || 'Manjarin Nahid');
+  const parents = escapeHtml(params.parentsText?.trim() || 'MR. YUSUF RAHMAN & MRS. AMINA RAHMAN');
+  const dateText = escapeHtml(params.dateText?.trim() || '15 DECEMBER 2026');
+  const timeText = escapeHtml(params.timeText?.trim() || '08:00 PM');
+  const venue = escapeHtml(params.venueText?.trim() || 'Senakunja');
+  const area = escapeHtml(params.areaText?.trim() || 'Dhaka Cantonment, Dhaka');
+
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Curzon Hall — ${groom} &amp; ${bride}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; font-family: Georgia, "Noto Serif Bengali", serif; background: #2B120C; color: #3D2216; }
+  .stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; }
+  .parchment { background: radial-gradient(circle at 50% 40%, #FAF0D7 0%, #EAD4AC 100%); }
+  .courtyard {
+    background: linear-gradient(180deg, #E8B078 0%, #C75B39 45%, #7A231D 100%);
+    z-index: 20; transition: transform 1s ease-in-out, opacity 1s ease-in-out; transform-origin: top left;
+  }
+  .courtyard.peel { transform: translate(-105%, -18%) rotate(-14deg) scale(0.92); opacity: 0; pointer-events: none; }
+  .doors { position: absolute; inset: 0; z-index: 30; display: flex; cursor: pointer; }
+  .doors.open { pointer-events: none; }
+  .door { width: 50%; height: 100%; background: linear-gradient(180deg, #D98E54 0%, #9E2B22 52%, #5A1412 100%); position: relative; transition: transform 1.2s ease-in-out; }
+  .door.l { border-right: 1px solid #F3D89A88; }
+  .door.r { border-left: 1px solid #F3D89A88; }
+  .doors.open .door.l { transform: translateX(-102%); }
+  .doors.open .door.r { transform: translateX(102%); }
+  .ribbon { position: absolute; left: 0; right: 0; top: 50%; height: 42px; transform: translateY(-50%); background: linear-gradient(180deg, #5A0B12, #9E1B24 35%, #751118 70%, #48070D); }
+  .play-btn {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 40;
+    width: 78px; height: 78px; border-radius: 50%; border: 2px solid #F3D89A;
+    background: rgba(94,14,21,0.95); color: #FFF4D6; font-size: 28px; cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  .doors.open .play-btn { opacity: 0; pointer-events: none; }
+  .scene { display: none; animation: fadeUp 0.8s ease both; max-width: 280px; }
+  .scene.active { display: block; }
+  .names { font-size: 30px; font-style: italic; font-weight: 700; color: #6E1D1E; line-height: 1.25; }
+  .amp { font-size: 22px; font-style: italic; color: #9C6E32; margin: 6px 0; }
+  .uc { font-size: 10px; letter-spacing: 2.2px; text-transform: uppercase; font-weight: 700; color: #5C3A28; }
+  .top-pill { position: absolute; top: 12px; left: 12px; z-index: 45; background: rgba(0,0,0,0.45); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+  .bar {
+    position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 45;
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
+    background: rgba(0,0,0,0.58); color: #fff;
+  }
+  .bar button { border: none; background: rgba(255,255,255,0.18); color: #fff; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 12px; }
+  .track { flex: 1; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.28); overflow: hidden; }
+  .fill { height: 100%; width: 0%; background: #F3D89A; border-radius: 999px; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="top-pill">Curzon Hall</div>
+
+  <div class="layer parchment">
+    <div class="scene" id="sNames">
+      <div style="font-size:28px;margin-bottom:8px;">🕊️ 🕊️</div>
+      <div class="names">${groom}</div>
+      <div class="amp">&amp;</div>
+      <div class="names">${bride}</div>
+    </div>
+    <div class="scene" id="sFamily">
+      <div class="uc">WITH THE BLESSINGS OF OUR FAMILIES</div>
+      <div class="uc" style="color:#8C2626;margin-top:14px;">GROOM'S FAMILY</div>
+      <p style="font-size:13px;font-weight:700;margin-top:4px;">${parents}</p>
+      <p style="font-size:11px;font-style:italic;margin-top:16px;color:#5C3A28;">MAY THIS WEDDING BE A LIGHT UPON YOU AND A SHELTER FOR YEARS TO COME.</p>
+    </div>
+    <div class="scene" id="sVenue">
+      <div style="font-size:28px;margin-bottom:6px;">💍</div>
+      <div class="uc">YOUR BLESSING IS THE GIFT WE HOLD DEAREST</div>
+      <div style="font-size:20px;font-weight:700;color:#6E1D1E;margin-top:12px;">${dateText}</div>
+      <div style="font-size:14px;font-weight:700;margin-top:4px;">${timeText}</div>
+      <div style="font-size:18px;font-weight:700;color:#6E1D1E;margin-top:12px;">${venue}</div>
+      <div style="font-size:12px;color:#5C3A28;margin-top:2px;">${area}</div>
+    </div>
+  </div>
+
+  <div class="layer courtyard" id="courtyard">
+    <div style="background:rgba(255,248,235,0.88);padding:14px 20px;border-radius:16px;">
+      <p style="font-size:17px;font-weight:700;color:#4E2318;">You are invited<br/>to the wedding of</p>
+    </div>
+    <div style="margin-top:46px;font-size:32px;">🚗💐</div>
+    <div style="margin-top:6px;background:rgba(78,24,24,0.85);color:#FFF3D4;padding:4px 14px;border-radius:999px;font-size:11px;font-style:italic;">Just Married ✦</div>
+  </div>
+
+  <div class="doors" id="doors" onclick="startVideo()">
+    <div class="door l"><div class="ribbon"></div></div>
+    <div class="door r"><div class="ribbon"></div></div>
+    <button class="play-btn" type="button" onclick="event.stopPropagation();startVideo();">▶</button>
+  </div>
+
+  <div class="bar">
+    <button type="button" id="ppBtn" onclick="togglePlay()">▶</button>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <button type="button" onclick="replay()">↺</button>
+  </div>
+</div>
+<script>
+  var TOTAL = 26000, elapsed = 0, playing = false, last = 0;
+  function render() {
+    document.getElementById('fill').style.width = Math.min(100, (elapsed / TOTAL) * 100) + '%';
+    document.getElementById('doors').classList.toggle('open', elapsed >= 300);
+    document.getElementById('courtyard').classList.toggle('peel', elapsed >= 8500);
+    document.getElementById('sNames').classList.toggle('active', elapsed >= 8800 && elapsed < 15000);
+    document.getElementById('sFamily').classList.toggle('active', elapsed >= 15000 && elapsed < 20500);
+    document.getElementById('sVenue').classList.toggle('active', elapsed >= 20500);
+    document.getElementById('ppBtn').textContent = playing ? '❚❚' : '▶';
+  }
+  function loop(now) {
+    if (!playing) return;
+    elapsed += (now - last); last = now;
+    if (elapsed >= TOTAL) { elapsed = TOTAL; playing = false; }
+    render();
+    if (playing) requestAnimationFrame(loop);
+  }
+  function startVideo() { if (elapsed >= TOTAL) elapsed = 0; playing = true; last = performance.now(); render(); requestAnimationFrame(loop); }
+  function togglePlay() { if (playing) { playing = false; render(); } else startVideo(); }
+  function replay() { elapsed = 0; startVideo(); }
 </script>
 </body>
 </html>`;

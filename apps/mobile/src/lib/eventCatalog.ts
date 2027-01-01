@@ -62,6 +62,7 @@ export const CEREMONIES_BY_CATEGORY: Record<
 
 /** Animation style and link name that go with each guest template. */
 export const TEMPLATE_ANIMATIONS: Record<string, AnimationStyleKey> = {
+  'curzon-hall-video': 'curzon_hall_video',
   'shahi-mahal-palace': 'shahi_mahal_palace',
   'jamdani-royal-scroll': 'jamdani_royal_scroll',
   'mughal-jali-archway': 'mughal_jali_archway',

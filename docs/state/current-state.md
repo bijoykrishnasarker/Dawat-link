@@ -18,3 +18,5 @@ Project status: in progress
 | 021 | Fix Android half-screen layout glitch in Screen | bijoykrishnasarker | main | 07 | Released |
 | 022 | Android WebView real animations & self-contained share links | bijoykrishnasarker | main | 07 | Released |
 | 023 | Shahi Mahal Palace animated card with couple photos | bijoykrishnasarker | main | 07 | Released |
+| 024 | Fix QR code URL and tappable live link on ShareSheet | bijoykrishnasarker | main | 01 | Waiting for G1 approval |
+| 025 | Curzon Hall cinematic video-style animated card | bijoykrishnasarker | main | 07 | Released |

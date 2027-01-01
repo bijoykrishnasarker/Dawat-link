@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 15 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 16 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 15);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 16);
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
     assert.ok(animKey, `missing TEMPLATE_ANIMATIONS entry for ${tpl.id}`);
@@ -199,4 +199,27 @@ test('Shahi Mahal Palace animated card with couple photos is wired across web, A
   const previewSrc = readFileSync(mobile('src/screens/PreviewScreen.tsx'), 'utf8');
   assert.match(previewSrc, /groomPhotoUrl/);
   assert.match(previewSrc, /bridePhotoUrl/);
+});
+
+test('Curzon Hall cinematic video-style card is wired across web and Android WebView (Spec 025)', () => {
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/CurzonHallVideoExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /CurzonHallVideoExperience/);
+  assert.match(expSrc, /You are invited/);
+  assert.match(expSrc, /WITH THE BLESSINGS OF OUR FAMILIES/);
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'curzon_hall_video',
+    groomName: 'Aymain Saif',
+    brideName: 'Manjarin Nahid',
+    dateText: '15 December 2026',
+    timeText: '08:00 PM',
+    venueText: 'Senakunja',
+    areaText: 'Dhaka Cantonment',
+    lang: 'en',
+  });
+  assert.ok(html.includes('Curzon Hall'));
+  assert.ok(html.includes('Aymain Saif'));
+  assert.ok(html.includes('Manjarin Nahid'));
 });

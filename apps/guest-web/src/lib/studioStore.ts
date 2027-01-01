@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'curzon-hall-video',
+    name: 'Curzon Hall Video Invite',
+    subtitle: '6-Scene Auto-Play Story · Ribbon Gatefold · Floral Car & Doves',
+    tier: 'Free',
+    thumbnailUrl: '/themes/curzon-hall-video/curzon-cover.jpg',
+    envelopeBgUrl: '/themes/curzon-hall-video/curzon-cover.jpg',
+    heroSkyUrl: '/themes/curzon-hall-video/curzon-courtyard-car.jpg',
+    venueBgUrl: '/themes/curzon-hall-video/curzon-parchment-couple.jpg',
+    primaryColor: '#7A161B',
+    accentColor: '#D4AF37',
+    surfaceBg: '#F5E6C8',
+    inkColor: '#3D2216',
+    sealBg: '#7A161B',
+    sealInk: '#FFF4D6',
+    styleTag: 'Video Invite',
+  },
+  {
     id: 'shahi-mahal-palace',
     name: 'Shahi Mahal Palace',
     subtitle: 'Starry Marble Mandap · Couple Photos · Celebrations & Maps',

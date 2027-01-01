@@ -35,8 +35,10 @@ const SACRED_HANDS_COVER_IMG = require('../../assets/themes/sacred-hands-temple/
 const JAMDANI_SCROLL_COVER_IMG = require('../../assets/themes/jamdani-royal-scroll/cover.jpg');
 const MUGHAL_JALI_COVER_IMG = require('../../assets/themes/mughal-jali-archway/cover.jpg');
 const SHAHI_MAHAL_COVER_IMG = require('../../assets/themes/shahi-mahal-palace/hero-marble-mandap.jpg');
+const CURZON_HALL_COVER_IMG = require('../../assets/themes/curzon-hall-video/curzon-cover.jpg');
 
 export type AnimationStyleKey =
+  | 'curzon_hall_video'
   | 'shahi_mahal_palace'
   | 'jamdani_royal_scroll'
   | 'mughal_jali_archway'
@@ -70,6 +72,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'curzon_hall_video',
+    label: 'Curzon Hall Video Invite 🎬',
+    desc: '6-scene auto-play story, ribbon gatefold, floral car & doves',
+    envBg: '#4E1512',
+    flapBg: '#7A161B',
+    sealBg: '#7A161B',
+    sealInk: '#FFF4D6',
+    skyTop: '#F5E6C8',
+    skyBottom: '#EAD4AC',
+    ink: '#3D2216',
+    accent: '#D4AF37',
+    particle: '🕊️',
+  },
   {
     id: 'shahi_mahal_palace',
     label: 'Shahi Mahal Palace 🕌',
@@ -482,7 +498,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'shahi_mahal_palace' ||
+              {animStyle === 'curzon_hall_video' ||
+              animStyle === 'shahi_mahal_palace' ||
               animStyle === 'jamdani_royal_scroll' ||
               animStyle === 'mughal_jali_archway' ||
               animStyle === 'dreamy_lavender' ||
@@ -499,7 +516,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'sacred_hands_temple' ? (
                 <Image
                   source={
-                    animStyle === 'shahi_mahal_palace'
+                    animStyle === 'curzon_hall_video'
+                      ? CURZON_HALL_COVER_IMG
+                      : animStyle === 'shahi_mahal_palace'
                       ? SHAHI_MAHAL_COVER_IMG
                       : animStyle === 'jamdani_royal_scroll'
                       ? JAMDANI_SCROLL_COVER_IMG

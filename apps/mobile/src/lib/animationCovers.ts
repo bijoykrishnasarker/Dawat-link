@@ -1,6 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 export const ANIMATION_COVERS: Record<string, ImageSourcePropType> = {
+  curzon_hall_video: require('../../assets/themes/curzon-hall-video/curzon-cover.jpg'),
   shahi_mahal_palace: require('../../assets/themes/shahi-mahal-palace/hero-marble-mandap.jpg'),
   jamdani_royal_scroll: require('../../assets/themes/jamdani-royal-scroll/cover.jpg'),
   mughal_jali_archway: require('../../assets/themes/mughal-jali-archway/cover.jpg'),

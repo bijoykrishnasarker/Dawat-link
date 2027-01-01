@@ -34,6 +34,7 @@ import { SacredHandsTempleExperience } from './SacredHandsTempleExperience';
 import { JamdaniRoyalScrollExperience } from './JamdaniRoyalScrollExperience';
 import { MughalJaliArchwayExperience } from './MughalJaliArchwayExperience';
 import { ShahiMahalPalaceExperience } from './ShahiMahalPalaceExperience';
+import { CurzonHallVideoExperience } from './CurzonHallVideoExperience';
 import {
   addEventVideo,
   getTemplateById,
@@ -292,7 +293,14 @@ export function InteractivePhonePreview({
           className="relative flex-1 overflow-y-auto overflow-x-hidden rounded-[40px] scroll-smooth"
           style={{ backgroundColor: template.surfaceBg }}
         >
-          {template.id === 'shahi-mahal-palace' ? (
+          {template.id === 'curzon-hall-video' ? (
+            <CurzonHallVideoExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'shahi-mahal-palace' ? (
             <ShahiMahalPalaceExperience
               event={event}
               locale={locale}

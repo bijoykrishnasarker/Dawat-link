@@ -41,6 +41,7 @@ export interface GuestTemplate {
 }
 
 export const GUEST_TEMPLATES: GuestTemplate[] = [
+  { id: 'curzon-hall-video', templateId: 'curzon-hall-video', tier: 'Free', title: 'Curzon Hall Video Invite', variant: 'crimson' },
   { id: 'shahi-mahal-palace', templateId: 'shahi-mahal-palace', tier: 'Free', title: 'Shahi Mahal Palace', variant: 'crimson' },
   { id: 'jamdani-royal-scroll', templateId: 'jamdani-royal-scroll', tier: 'Free', title: 'Jamdani Royal Scroll', variant: 'crimson' },
   { id: 'mughal-jali-archway', templateId: 'mughal-jali-archway', tier: 'Free', title: 'Mughal Jali Archway', variant: 'emerald' },
