@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 29 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 30 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 29);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 30);
   assert.ok(!catalog.GUEST_TEMPLATES.some((t) => t.id === 'sacred-hands-temple'), 'sacred-hands-temple must be removed (Spec 028)');
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
@@ -377,7 +377,7 @@ test('TemplatesScreen filters cards by Event and Basic / Premium / Video Invitat
   assert.equal(catalog.GUEST_TEMPLATES.find((t) => t.id === 'royal-crimson-palace')?.category, 'normal');
   assert.equal(catalog.GUEST_TEMPLATES.find((t) => t.id === 'royal-lotus-nikkah')?.category, 'video');
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'normal').length, 9);
-  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'premium').length, 10);
+  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'premium').length, 11);
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'video').length, 10);
 
   const screenSrc = readFileSync(mobile('src/screens/TemplatesScreen.tsx'), 'utf8');
@@ -610,5 +610,34 @@ test('Shilmohor wax-seal vintage letter 8-section Premium card is wired under pr
     lang: 'en',
   });
   assert.ok(html.includes('SHILMOHOR'));
+  assert.ok(html.includes('DAWATLINK'));
+});
+
+test('Alta white-marble & crimson footprints 8-section Premium card is wired under premium category (Spec 054)', () => {
+  const catalog = loadSource('../src/lib/templateCatalog.ts');
+  const tpl = catalog.GUEST_TEMPLATES.find((t) => t.id === 'alta-premium');
+  assert.equal(tpl?.category, 'premium');
+  assert.equal(tpl?.tier, 'Premium');
+
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/AltaPremiumExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /AltaPremiumExperience/);
+  assert.match(expSrc, /alta-marble\.jpg/);
+  assert.match(expSrc, /শুভ বিবাহ/);
+  assert.match(expSrc, /Bou Bhat/);
+  assert.match(expSrc, /DAWATLINK/);
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'alta_premium',
+    groomName: 'Raj',
+    brideName: 'Subhashree',
+    dateText: '12 · 12 · 2026',
+    timeText: '7:00 PM onwards',
+    venueText: 'Ramna Kali Bari Hall',
+    areaText: 'Ramna, Dhaka',
+    lang: 'en',
+  });
+  assert.ok(html.includes('ALTA'));
   assert.ok(html.includes('DAWATLINK'));
 });

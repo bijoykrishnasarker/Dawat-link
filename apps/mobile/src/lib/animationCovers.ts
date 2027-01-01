@@ -1,6 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 export const ANIMATION_COVERS: Record<string, ImageSourcePropType> = {
+  alta_premium: require('../../assets/themes/alta-premium/alta-cover.jpg'),
   shilmohor_premium: require('../../assets/themes/shilmohor-premium/shilmohor-cover.jpg'),
   shubho_bibaho_premium: require('../../assets/themes/shubho-bibaho-premium/shubho-bibaho-cover.jpg'),
   mayurpankhi_premium: require('../../assets/themes/mayurpankhi-premium/mayurpankhi-cover.jpg'),

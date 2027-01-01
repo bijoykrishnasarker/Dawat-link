@@ -267,6 +267,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'alta-premium') {
+    return buildAltaPremiumHtml(params);
+  }
   if (tplId === 'shilmohor-premium') {
     return buildShilmohorPremiumHtml(params);
   }
@@ -2653,6 +2656,97 @@ function buildShilmohorPremiumHtml(params: AnimatedPreviewUrlParams): string {
   ];
   function pick(i) {
     for (var k = 0; k < 3; k++) document.getElementById('m' + k).classList.toggle('on', k === i);
+    document.getElementById('evT').textContent = DAYS[i].t;
+    document.getElementById('evD').textContent = DAYS[i].d;
+  }
+</script>
+</body>
+</html>`;
+}
+
+function buildAltaPremiumHtml(params: AnimatedPreviewUrlParams): string {
+  const groom = escapeHtml(params.groomName?.trim() || 'Raj');
+  const bride = escapeHtml(params.brideName?.trim() || 'Subhashree');
+  const parents = escapeHtml(
+    params.parentsText?.trim() || 'Sree Subrata Mukherjee & Srimati Mitali Mukherjee · Sree Dipak Chatterjee & Srimati Aparna Chatterjee'
+  );
+  const dateText = escapeHtml(params.dateText?.trim() || '12 · 12 · 2026');
+  const timeText = escapeHtml(params.timeText?.trim() || '7:00 PM onwards');
+  const venue = escapeHtml(params.venueText?.trim() || 'Ramna Kali Bari Hall');
+  const area = escapeHtml(params.areaText?.trim() || 'Ramna, Dhaka');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() && /^https?:\/\//i.test(params.mapsUrl.trim())
+      ? params.mapsUrl.trim()
+      : `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Ramna Kali Bari Hall'} ${params.areaText || 'Dhaka'}`)}`
+  );
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — Alta (DawatLink)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; font-family: "Noto Serif Bengali", Georgia, serif; background: #FCFBF9; color: #3B181A; }
+  .hero { min-height: 92vh; background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #ECEAE6 100%); color: #3B181A; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: 40px 20px 28px; border: 6px solid #ECEAE6; outline: 1px solid #E6C7C4; outline-offset: -12px; }
+  .sec { padding: 34px 18px; text-align: center; border-bottom: 1px solid #EFE3DF; }
+  .card { max-width: 310px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E6C7C4; border-radius: 16px; padding: 22px 16px; }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0; }
+  .tab { border: 1px solid #A61822; background: #fff; color: #A61822; border-radius: 999px; padding: 6px 11px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+  .tab.on { background: #A61822; color: #fff; }
+  .btn { display: inline-block; margin-top: 12px; padding: 9px 18px; border-radius: 999px; background: #A61822; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <div style="font-size:10px;letter-spacing:3px;color:#9E4A46;">✦ ALTA · DAWATLINK ✦</div>
+    <div>
+      <div style="font-size:10px;letter-spacing:3px;color:#9E4A46;">THE WEDDING OF</div>
+      <h1 style="font-size:34px;font-style:italic;color:#A61822;margin-top:8px;">${groom} <span style="color:#C98A5B;">&amp;</span> ${bride}</h1>
+      <div style="margin-top:10px;font-size:12px;letter-spacing:2.5px;color:#7A3B38;font-weight:700;">${dateText}</div>
+      <div style="margin-top:6px;font-size:13px;font-weight:700;color:#5E282A;">${venue}</div>
+      <div style="font-size:11px;color:#7A5956;">${area}</div>
+    </div>
+    <div style="font-size:30px;">👣 🪷 👣<div style="font-size:10px;letter-spacing:3px;color:#A61822;margin-top:8px;">SCROLL ↓</div></div>
+  </section>
+
+  <section class="sec">
+    <div class="card">
+      <div style="font-size:22px;color:#A61822;font-weight:700;">শুভ বিবাহ</div>
+      <p style="font-size:11.5px;color:#6E4C4A;margin-top:10px;line-height:1.6;">With the blessings of Bhagavan and our families</p>
+      <div style="font-size:26px;font-style:italic;font-weight:700;color:#A61822;margin-top:12px;">${groom} &amp; ${bride}</div>
+      <p style="font-size:11.5px;color:#5E282A;margin-top:10px;font-weight:700;">${parents}</p>
+    </div>
+  </section>
+
+  <section class="sec" style="background:#FAF5F2;">
+    <div style="font-size:10px;letter-spacing:2.5px;color:#9E6B68;font-weight:700;">FOUR DAYS OF SACRED CELEBRATION</div>
+    <h2 style="font-size:24px;font-style:italic;color:#A61822;margin-top:4px;">The celebrations</h2>
+    <div class="tabs">
+      <button class="tab" id="a0" onclick="pick(0)">Ashirbad</button>
+      <button class="tab" id="a1" onclick="pick(1)">Gaye Holud</button>
+      <button class="tab on" id="a2" onclick="pick(2)">Biye</button>
+      <button class="tab" id="a3" onclick="pick(3)">Bou Bhat</button>
+    </div>
+    <div class="card">
+      <div id="evT" style="font-size:22px;font-style:italic;font-weight:700;color:#A61822;">Biye</div>
+      <div id="evD" style="font-size:12px;color:#7A3B38;font-weight:700;margin-top:6px;">${dateText} · ${timeText}</div>
+      <div style="font-size:13px;font-weight:700;margin-top:8px;">${venue}</div>
+      <div style="font-size:11px;color:#7A5956;">${area}</div>
+      <a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">See directions</a>
+    </div>
+    <div style="margin-top:26px;font-size:11px;letter-spacing:3.5px;color:#A61822;font-weight:700;">DAWATLINK</div>
+  </section>
+<script>
+  var DAYS = [
+    { t: 'Ashirbad', d: 'Thursday, 10 December 2026 · 7:00 PM' },
+    { t: 'Gaye Holud', d: 'Friday, 11 December 2026 · 11:00 AM' },
+    { t: 'Biye', d: '${dateText} · ${timeText}' },
+    { t: 'Bou Bhat', d: 'Sunday, 13 December 2026 · 7:30 PM' }
+  ];
+  function pick(i) {
+    for (var k = 0; k < 4; k++) document.getElementById('a' + k).classList.toggle('on', k === i);
     document.getElementById('evT').textContent = DAYS[i].t;
     document.getElementById('evD').textContent = DAYS[i].d;
   }

@@ -49,8 +49,10 @@ const SHUBHODRISTI_COVER_IMG = require('../../assets/themes/shubhodristi-video/s
 const MAYURPANKHI_COVER_IMG = require('../../assets/themes/mayurpankhi-premium/mayurpankhi-cover.jpg');
 const SHUBHO_BIBAHO_COVER_IMG = require('../../assets/themes/shubho-bibaho-premium/shubho-bibaho-cover.jpg');
 const SHILMOHOR_COVER_IMG = require('../../assets/themes/shilmohor-premium/shilmohor-cover.jpg');
+const ALTA_COVER_IMG = require('../../assets/themes/alta-premium/alta-cover.jpg');
 
 export type AnimationStyleKey =
+  | 'alta_premium'
   | 'shilmohor_premium'
   | 'shubho_bibaho_premium'
   | 'mayurpankhi_premium'
@@ -98,6 +100,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'alta_premium',
+    label: 'Alta (আলতা) 👣',
+    desc: 'সাদা মার্বেল, আলপনা, লাল আলতা পায়ের ছাপ ও ৪ দিনের মঙ্গল উৎসব প্রিমিয়াম কার্ড',
+    envBg: '#ECEAE6',
+    flapBg: '#E2DDD7',
+    sealBg: '#A61822',
+    sealInk: '#FFFFFF',
+    skyTop: '#FCFBF9',
+    skyBottom: '#ECEAE6',
+    ink: '#3B181A',
+    accent: '#A61822',
+    particle: '👣',
+  },
   {
     id: 'shilmohor_premium',
     label: 'Shilmohor (সিলমোহর) ✉️',
@@ -706,7 +722,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'shilmohor_premium' ||
+              {animStyle === 'alta_premium' ||
+              animStyle === 'shilmohor_premium' ||
               animStyle === 'shubho_bibaho_premium' ||
               animStyle === 'mayurpankhi_premium' ||
               animStyle === 'shubhodristi_video' ||
@@ -737,7 +754,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'royal_crimson_palace' ? (
                 <Image
                   source={
-                    animStyle === 'shilmohor_premium'
+                    animStyle === 'alta_premium'
+                      ? ALTA_COVER_IMG
+                      : animStyle === 'shilmohor_premium'
                       ? SHILMOHOR_COVER_IMG
                       : animStyle === 'shubho_bibaho_premium'
                       ? SHUBHO_BIBAHO_COVER_IMG

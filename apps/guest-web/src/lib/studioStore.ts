@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'alta-premium',
+    name: 'Alta (আলতা)',
+    subtitle: 'White Marble · Alpana Mandala · Crimson Alta Footprints · 4-Day RSVP',
+    tier: 'Premium',
+    thumbnailUrl: '/themes/alta-premium/alta-cover.jpg',
+    envelopeBgUrl: '/themes/alta-premium/alta-cover.jpg',
+    heroSkyUrl: '/themes/alta-premium/alta-marble.jpg',
+    venueBgUrl: '/themes/alta-premium/alta-flatlay.jpg',
+    primaryColor: '#A61822',
+    accentColor: '#C98A5B',
+    surfaceBg: '#FCFBF9',
+    inkColor: '#3B181A',
+    sealBg: '#A61822',
+    sealInk: '#FFFFFF',
+    styleTag: 'Alta Premium',
+  },
+  {
     id: 'shilmohor-premium',
     name: 'Shilmohor (সিলমোহর)',
     subtitle: 'Handwritten Vintage Letter · Wax Seal · Mahogany Desk · RSVP',

@@ -62,6 +62,7 @@ export const CEREMONIES_BY_CATEGORY: Record<
 
 /** Animation style and link name that go with each guest template. */
 export const TEMPLATE_ANIMATIONS: Record<string, AnimationStyleKey> = {
+  'alta-premium': 'alta_premium',
   'shilmohor-premium': 'shilmohor_premium',
   'shubho-bibaho-premium': 'shubho_bibaho_premium',
   'mayurpankhi-premium': 'mayurpankhi_premium',
