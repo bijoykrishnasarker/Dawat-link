@@ -30,7 +30,6 @@ import { PaperCutGazeboExperience } from './PaperCutGazeboExperience';
 import { CrimsonSatinCurtainExperience } from './CrimsonSatinCurtainExperience';
 import { CrimsonTulipExperience } from './CrimsonTulipExperience';
 import { RoyalCrimsonPalaceExperience } from './RoyalCrimsonPalaceExperience';
-import { SacredHandsTempleExperience } from './SacredHandsTempleExperience';
 import { JamdaniRoyalScrollExperience } from './JamdaniRoyalScrollExperience';
 import { MughalJaliArchwayExperience } from './MughalJaliArchwayExperience';
 import { ShahiMahalPalaceExperience } from './ShahiMahalPalaceExperience';
@@ -332,13 +331,6 @@ export function InteractivePhonePreview({
             />
           ) : template.id === 'mughal-jali-archway' ? (
             <MughalJaliArchwayExperience
-              event={event}
-              locale={locale}
-              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
-              resetTrigger={lotusResetTick}
-            />
-          ) : template.id === 'sacred-hands-temple' ? (
-            <SacredHandsTempleExperience
               event={event}
               locale={locale}
               onOpenedChange={(opened) => setEnvelopeOpen(opened)}

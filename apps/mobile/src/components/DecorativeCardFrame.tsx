@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 
 export const TEMPLATE_IMAGES: Record<string, ImageSourcePropType> = {
-  'sacred-hands-temple': require('../../assets/themes/sacred-hands-temple/cover.png'),
   'royal-crimson-palace': require('../../assets/themes/royal-crimson-palace/cover.png'),
   'crimson-tulip-olive': require('../../assets/themes/crimson-tulip-olive/cover.png'),
   'crimson-satin-curtain': require('../../assets/themes/crimson-satin-curtain/cover.png'),

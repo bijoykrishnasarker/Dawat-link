@@ -22,3 +22,4 @@ Project status: in progress
 | 025 | Curzon Hall cinematic video-style animated card | bijoykrishnasarker | main | 07 | Released |
 | 026 | Potchitro Bengali folk-art scroll card | bijoykrishnasarker | main | 07 | Released |
 | 027 | Nakshi Kantha hand-stitched quilt card | bijoykrishnasarker | main | 07 | Released |
+| 028 | Remove Sacred Hands & Temple Parchment card | bijoykrishnasarker | main | 07 | Released |

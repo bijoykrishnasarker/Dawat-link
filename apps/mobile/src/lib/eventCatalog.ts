@@ -68,7 +68,6 @@ export const TEMPLATE_ANIMATIONS: Record<string, AnimationStyleKey> = {
   'shahi-mahal-palace': 'shahi_mahal_palace',
   'jamdani-royal-scroll': 'jamdani_royal_scroll',
   'mughal-jali-archway': 'mughal_jali_archway',
-  'sacred-hands-temple': 'sacred_hands_temple',
   'royal-crimson-palace': 'royal_crimson_palace',
   'crimson-tulip-olive': 'crimson_tulip_olive',
   'crimson-satin-curtain': 'crimson_satin_curtain',

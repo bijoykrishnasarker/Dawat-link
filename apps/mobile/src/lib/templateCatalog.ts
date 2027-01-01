@@ -47,7 +47,6 @@ export const GUEST_TEMPLATES: GuestTemplate[] = [
   { id: 'shahi-mahal-palace', templateId: 'shahi-mahal-palace', tier: 'Free', title: 'Shahi Mahal Palace', variant: 'crimson' },
   { id: 'jamdani-royal-scroll', templateId: 'jamdani-royal-scroll', tier: 'Free', title: 'Jamdani Royal Scroll', variant: 'crimson' },
   { id: 'mughal-jali-archway', templateId: 'mughal-jali-archway', tier: 'Free', title: 'Mughal Jali Archway', variant: 'emerald' },
-  { id: 'sacred-hands-temple', templateId: 'sacred-hands-temple', tier: 'Premium', title: 'Sacred Hands & Temple Parchment', variant: 'marigold' },
   { id: 'royal-crimson-palace', templateId: 'royal-crimson-palace', tier: 'Premium', title: 'Royal Crimson Palace & Scratch Reveal', variant: 'crimson' },
   { id: 'crimson-tulip-olive', templateId: 'crimson-tulip-olive', tier: 'Premium', title: 'Crimson Tulip & Olive Envelope', variant: 'botanical' },
   { id: 'crimson-satin-curtain', templateId: 'crimson-satin-curtain', tier: 'Premium', title: 'Crimson Satin Curtain & Ivory Arch', variant: 'crimson' },

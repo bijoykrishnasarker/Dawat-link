@@ -7,7 +7,6 @@ const ANIM_STYLE_TO_STUDIO_TPL: Record<AnimationStyleKey, string> = {
   shahi_mahal_palace: 'shahi-mahal-palace',
   jamdani_royal_scroll: 'jamdani-royal-scroll',
   mughal_jali_archway: 'mughal-jali-archway',
-  sacred_hands_temple: 'sacred-hands-temple',
   royal_crimson_palace: 'royal-crimson-palace',
   crimson_tulip_olive: 'crimson-tulip-olive',
   crimson_satin_curtain: 'crimson-satin-curtain',

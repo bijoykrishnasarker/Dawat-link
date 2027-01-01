@@ -31,7 +31,6 @@ const GAZEBO_COVER_IMG = require('../../assets/themes/paper-cut-gazebo/cover.png
 const CRIMSON_CURTAIN_COVER_IMG = require('../../assets/themes/crimson-satin-curtain/cover.png');
 const CRIMSON_TULIP_COVER_IMG = require('../../assets/themes/crimson-tulip-olive/cover.png');
 const ROYAL_PALACE_COVER_IMG = require('../../assets/themes/royal-crimson-palace/cover.png');
-const SACRED_HANDS_COVER_IMG = require('../../assets/themes/sacred-hands-temple/cover.png');
 const JAMDANI_SCROLL_COVER_IMG = require('../../assets/themes/jamdani-royal-scroll/cover.jpg');
 const MUGHAL_JALI_COVER_IMG = require('../../assets/themes/mughal-jali-archway/cover.jpg');
 const SHAHI_MAHAL_COVER_IMG = require('../../assets/themes/shahi-mahal-palace/hero-marble-mandap.jpg');
@@ -46,7 +45,6 @@ export type AnimationStyleKey =
   | 'shahi_mahal_palace'
   | 'jamdani_royal_scroll'
   | 'mughal_jali_archway'
-  | 'sacred_hands_temple'
   | 'royal_crimson_palace'
   | 'crimson_tulip_olive'
   | 'crimson_satin_curtain'
@@ -159,20 +157,6 @@ export const ANIMATION_STYLES: Array<{
     ink: '#FFE6A3',
     accent: '#E6C587',
     particle: '🌼',
-  },
-  {
-    id: 'sacred_hands_temple',
-    label: 'Sacred Hands & Temple Parchment 🕉️',
-    desc: 'Divine hands joining, Om & Trishul on antique sandalwood parchment',
-    envBg: '#E7D4B6',
-    flapBg: '#D9C09A',
-    sealBg: '#6E1420',
-    sealInk: '#F4E9D6',
-    skyTop: '#F2E6D2',
-    skyBottom: '#D9C09A',
-    ink: '#4A2C1D',
-    accent: '#6E1420',
-    particle: '🪷',
   },
   {
     id: 'royal_crimson_palace',
@@ -546,8 +530,7 @@ export function AnimatedCardPreviewModal({
               animStyle === 'paper_cut_gazebo' ||
               animStyle === 'crimson_satin_curtain' ||
               animStyle === 'crimson_tulip_olive' ||
-              animStyle === 'royal_crimson_palace' ||
-              animStyle === 'sacred_hands_temple' ? (
+              animStyle === 'royal_crimson_palace' ? (
                 <Image
                   source={
                     animStyle === 'nakshi_kantha_quilt'
@@ -562,8 +545,6 @@ export function AnimatedCardPreviewModal({
                       ? JAMDANI_SCROLL_COVER_IMG
                       : animStyle === 'mughal_jali_archway'
                       ? MUGHAL_JALI_COVER_IMG
-                      : animStyle === 'sacred_hands_temple'
-                      ? SACRED_HANDS_COVER_IMG
                       : animStyle === 'royal_crimson_palace'
                       ? ROYAL_PALACE_COVER_IMG
                       : animStyle === 'crimson_tulip_olive'
@@ -607,8 +588,7 @@ export function AnimatedCardPreviewModal({
                   animStyle !== 'paper_cut_gazebo' &&
                   animStyle !== 'crimson_satin_curtain' &&
                   animStyle !== 'crimson_tulip_olive' &&
-                  animStyle !== 'royal_crimson_palace' &&
-                  animStyle !== 'sacred_hands_temple' && (
+                  animStyle !== 'royal_crimson_palace' && (
                   <Animated.View
                     style={[
                       styles.waxSeal,
@@ -630,8 +610,7 @@ export function AnimatedCardPreviewModal({
                   animStyle === 'paper_cut_gazebo' ||
                   animStyle === 'crimson_satin_curtain' ||
                   animStyle === 'crimson_tulip_olive' ||
-                  animStyle === 'royal_crimson_palace' ||
-                  animStyle === 'sacred_hands_temple') && (
+                  animStyle === 'royal_crimson_palace') && (
                   <View
                     style={{
                       marginTop: 140,
@@ -695,8 +674,7 @@ export function AnimatedCardPreviewModal({
                   animStyle !== 'paper_cut_gazebo' &&
                   animStyle !== 'crimson_satin_curtain' &&
                   animStyle !== 'crimson_tulip_olive' &&
-                  animStyle !== 'royal_crimson_palace' &&
-                  animStyle !== 'sacred_hands_temple' && (
+                  animStyle !== 'royal_crimson_palace' && (
                   <>
                     <Text style={[styles.envCouple, { color: '#FFFFFF' }]}>
                       {gDisplay} &amp; {bDisplay}
