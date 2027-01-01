@@ -370,4 +370,6 @@ test('TemplatesScreen separates Normal, Premium, and Video Animation card catego
   assert.match(screenSrc, /Normal Card/);
   assert.match(screenSrc, /Premium Card/);
   assert.match(screenSrc, /Video Animation/);
+  assert.match(screenSrc, /dropdownRow/);
+  assert.match(screenSrc, /Select Event/);
 });

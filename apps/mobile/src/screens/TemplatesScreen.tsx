@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AnimatedCardPreviewModal, type AnimationStyleKey } from '../components/AnimatedCardPreviewModal';
 // import { cardContent, SAMPLE_DETAILS } from '../cards/card-content';
 // import { CardPreview } from '../cards/CardPreview';
@@ -15,7 +15,6 @@ import { EVENTS, type EventId } from '../lib/eventKinds';
 import { GUEST_TEMPLATES, type CardCategory, type GuestTemplate, type PrintedCard } from '../lib/templateCatalog';
 import { AppText } from '../shared/AppText';
 // import { CardArt } from '../shared/CardArt';
-import { Chip } from '../shared/Chip';
 import { MaroonHeader } from '../shared/MaroonHeader';
 import { Ornament } from '../shared/Ornament';
 import { Screen } from '../shared/Screen';
@@ -52,6 +51,7 @@ export function TemplatesScreen({
   // const { cards: remoteCards } = useCardCatalog();
   const [filter, setFilter] = useState<EventId[]>(initialEvents);
   const [cardType, setCardType] = useState<'all' | CardCategory>('all');
+  const [openMenu, setOpenMenu] = useState<'event' | 'type' | null>(null);
   const [query, setQuery] = useState('');
   const [previewTemplate, setPreviewTemplate] = useState<GuestTemplate | null>(null);
   // Measured, not taken from the window: a desktop scrollbar narrows the page.
@@ -75,6 +75,16 @@ export function TemplatesScreen({
   // const printed = PRINTED_CARDS.filter((card) => (filter.length === 0 || card.events.some((id) => filter.includes(id))) && matches(card.title));
   // const eventFor = (card: PrintedCard) => (filter.length === 0 ? card.events[0]! : cardEvent(card.events, filter));
   const options = EVENTS.map((event) => ({ key: event.id as EventId, label: event[locale] }));
+  const selectedEventLabel =
+    filter.length === 0
+      ? t('allEvents')
+      : filter.length === 1
+        ? (options.find((o) => o.key === filter[0])?.label ?? t('allEvents'))
+        : locale === 'bn'
+          ? `${filter.length}টি অনুষ্ঠান`
+          : `${filter.length} Events`;
+  const selectedCardTypeLabel =
+    cardTypeTabs.find((tab) => tab.key === cardType)?.label ?? cardTypeTabs[0]!.label;
 
   const lock = <Ornament name="lock" width={13} height={13} color={tokens.colors.brand} />;
   const animStyleFor = (tpl: GuestTemplate): AnimationStyleKey =>
@@ -104,33 +114,43 @@ export function TemplatesScreen({
         <View style={styles.search}><SearchField label={t('search')} value={query} onChangeText={setQuery} /></View>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.filters}
-        contentContainerStyle={styles.filterRow}
-      >
-        <Chip
-          label={t('allEvents')}
-          selected={filter.length === 0}
-          onPress={() => setFilter([])}
-        />
-        {options.map((opt) => {
-          const isSelected = filter.includes(opt.key);
-          return (
-            <Chip
-              key={opt.key}
-              label={opt.label}
-              selected={isSelected}
-              onPress={() =>
-                setFilter((prev) =>
-                  prev.includes(opt.key) ? prev.filter((id) => id !== opt.key) : [...prev, opt.key],
-                )
-              }
-            />
-          );
-        })}
-      </ScrollView>
+      <View style={styles.dropdownRow}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setOpenMenu('event')}
+          style={[styles.dropdownBtn, filter.length > 0 && styles.dropdownBtnActive]}
+        >
+          <AppText
+            size={13}
+            lineHeight={18}
+            weight="600"
+            color={filter.length > 0 ? tokens.colors.brand : tokens.colors.ink}
+            numberOfLines={1}
+            style={styles.dropdownLabel}
+          >
+            {selectedEventLabel}
+          </AppText>
+          <AppText size={12} lineHeight={16} color={tokens.colors.muted}>▾</AppText>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setOpenMenu('type')}
+          style={[styles.dropdownBtn, cardType !== 'all' && styles.dropdownBtnActive]}
+        >
+          <AppText
+            size={13}
+            lineHeight={18}
+            weight="600"
+            color={cardType !== 'all' ? tokens.colors.brand : tokens.colors.ink}
+            numberOfLines={1}
+            style={styles.dropdownLabel}
+          >
+            {selectedCardTypeLabel}
+          </AppText>
+          <AppText size={12} lineHeight={16} color={tokens.colors.muted}>▾</AppText>
+        </Pressable>
+      </View>
 
       {onOpenAiStudio && (
         <Pressable accessibilityRole="button" onPress={onOpenAiStudio} style={styles.ai}>
@@ -142,22 +162,6 @@ export function TemplatesScreen({
           <Ornament name="chevronRight" width={18} height={18} color={tokens.colors.brand} />
         </Pressable>
       )}
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.categoryBar}
-        contentContainerStyle={styles.filterRow}
-      >
-        {cardTypeTabs.map((tab) => (
-          <Chip
-            key={tab.key}
-            label={tab.label}
-            selected={cardType === tab.key}
-            onPress={() => setCardType(tab.key)}
-          />
-        ))}
-      </ScrollView>
 
       <View style={styles.grid} onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
         {gridWidth > 0 &&
@@ -246,6 +250,110 @@ export function TemplatesScreen({
         />
       )}
 
+      <Modal
+        visible={openMenu !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setOpenMenu(null)}
+      >
+        <View style={styles.modalRoot}>
+          <Pressable style={styles.modalBackdrop} onPress={() => setOpenMenu(null)} />
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHead}>
+              <AppText size={16} lineHeight={22} weight="700" color={tokens.colors.ink}>
+                {openMenu === 'event'
+                  ? (locale === 'bn' ? 'অনুষ্ঠান বেছে নিন' : 'Select Event')
+                  : (locale === 'bn' ? 'কার্ডের ধরন বেছে নিন' : 'Select Card Type')}
+              </AppText>
+              <Pressable accessibilityRole="button" onPress={() => setOpenMenu(null)} style={styles.modalClose}>
+                <AppText size={14} lineHeight={18} weight="700" color={tokens.colors.brand}>
+                  {locale === 'bn' ? 'বন্ধ' : 'Done'}
+                </AppText>
+              </Pressable>
+            </View>
+            <ScrollView style={styles.modalList}>
+              {openMenu === 'event' ? (
+                <>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      setFilter([]);
+                      setOpenMenu(null);
+                    }}
+                    style={[styles.menuItem, filter.length === 0 && styles.menuItemActive]}
+                  >
+                    <AppText
+                      size={14}
+                      lineHeight={20}
+                      weight={filter.length === 0 ? '700' : '500'}
+                      color={filter.length === 0 ? tokens.colors.brand : tokens.colors.ink}
+                    >
+                      {t('allEvents')}
+                    </AppText>
+                    {filter.length === 0 && (
+                      <AppText size={14} lineHeight={20} weight="700" color={tokens.colors.brand}>✓</AppText>
+                    )}
+                  </Pressable>
+                  {options.map((opt) => {
+                    const active = filter.includes(opt.key);
+                    return (
+                      <Pressable
+                        key={opt.key}
+                        accessibilityRole="button"
+                        onPress={() => {
+                          setFilter([opt.key]);
+                          setOpenMenu(null);
+                        }}
+                        style={[styles.menuItem, active && styles.menuItemActive]}
+                      >
+                        <AppText
+                          size={14}
+                          lineHeight={20}
+                          weight={active ? '700' : '500'}
+                          color={active ? tokens.colors.brand : tokens.colors.ink}
+                        >
+                          {opt.label}
+                        </AppText>
+                        {active && (
+                          <AppText size={14} lineHeight={20} weight="700" color={tokens.colors.brand}>✓</AppText>
+                        )}
+                      </Pressable>
+                    );
+                  })}
+                </>
+              ) : (
+                cardTypeTabs.map((tab) => {
+                  const active = cardType === tab.key;
+                  return (
+                    <Pressable
+                      key={tab.key}
+                      accessibilityRole="button"
+                      onPress={() => {
+                        setCardType(tab.key);
+                        setOpenMenu(null);
+                      }}
+                      style={[styles.menuItem, active && styles.menuItemActive]}
+                    >
+                      <AppText
+                        size={14}
+                        lineHeight={20}
+                        weight={active ? '700' : '500'}
+                        color={active ? tokens.colors.brand : tokens.colors.ink}
+                      >
+                        {tab.label}
+                      </AppText>
+                      {active && (
+                        <AppText size={14} lineHeight={20} weight="700" color={tokens.colors.brand}>✓</AppText>
+                      )}
+                    </Pressable>
+                  );
+                })
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
     </Screen>
   );
 }
@@ -263,9 +371,76 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
   search: { marginTop: 12 },
-  filters: { marginTop: 28, marginHorizontal: -20 },
-  categoryBar: { marginTop: 12, marginHorizontal: -20 },
-  filterRow: { paddingHorizontal: 20, gap: 8, alignItems: 'center' },
+  dropdownRow: {
+    marginTop: 22,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  dropdownBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    borderRadius: tokens.radii.card,
+    backgroundColor: tokens.colors.surface,
+    borderWidth: 1,
+    borderColor: tokens.colors.controlBorder,
+  },
+  dropdownBtnActive: {
+    backgroundColor: tokens.colors.brandSoft,
+    borderColor: tokens.colors.brand,
+  },
+  dropdownLabel: {
+    flex: 1,
+  },
+  modalRoot: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  modalBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: tokens.colors.ink,
+    opacity: 0.45,
+  },
+  modalSheet: {
+    backgroundColor: tokens.colors.surface,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    paddingHorizontal: 20,
+    paddingTop: 18,
+    paddingBottom: 24,
+    maxHeight: '72%',
+  },
+  modalHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: tokens.colors.border,
+  },
+  modalClose: {
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+  },
+  modalList: {
+    marginTop: 8,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 13,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+  },
+  menuItemActive: {
+    backgroundColor: tokens.colors.brandSoft,
+  },
   ai: { marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: tokens.radii.card, backgroundColor: tokens.colors.brandSoft },
   aiText: { flex: 1, gap: 2 },
   grid: { marginTop: 20, flexDirection: 'row', flexWrap: 'wrap', columnGap: COLUMN_GAP, rowGap: 20 },
