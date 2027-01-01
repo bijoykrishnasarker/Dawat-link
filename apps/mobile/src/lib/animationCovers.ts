@@ -1,6 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 export const ANIMATION_COVERS: Record<string, ImageSourcePropType> = {
+  pronoy_video: require('../../assets/themes/pronoy-video/pronoy-cover.png'),
   patromohol_video: require('../../assets/themes/patromohol-video/patromohol-envelope.jpg'),
   patralekha_video: require('../../assets/themes/patralekha-video/patralekha-envelope.jpg'),
   engineer_blueprint: require('../../assets/themes/engineer-blueprint/blueprint-hero.jpg'),

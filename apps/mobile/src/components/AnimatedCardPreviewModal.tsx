@@ -40,8 +40,10 @@ const NAKSHI_KANTHA_COVER_IMG = require('../../assets/themes/nakshi-kantha-quilt
 const BLUEPRINT_COVER_IMG = require('../../assets/themes/engineer-blueprint/blueprint-hero.jpg');
 const PATRALEKHA_COVER_IMG = require('../../assets/themes/patralekha-video/patralekha-envelope.jpg');
 const PATROMOHOL_COVER_IMG = require('../../assets/themes/patromohol-video/patromohol-envelope.jpg');
+const PRONOY_COVER_IMG = require('../../assets/themes/pronoy-video/pronoy-cover.png');
 
 export type AnimationStyleKey =
+  | 'pronoy_video'
   | 'patromohol_video'
   | 'patralekha_video'
   | 'engineer_blueprint'
@@ -80,6 +82,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'pronoy_video',
+    label: 'Pronoy Video Invite ❤️',
+    desc: 'Crimson velvet Save the Date, Surah 30:21, couple families & 7-scene video',
+    envBg: '#7B0B0F',
+    flapBg: '#4E0508',
+    sealBg: '#F4D9A2',
+    sealInk: '#6A161C',
+    skyTop: '#FAF1DF',
+    skyBottom: '#EFE0C2',
+    ink: '#6A161C',
+    accent: '#C9A15C',
+    particle: '✦',
+  },
   {
     id: 'patromohol_video',
     label: 'Patromohol Video Invite ✨',
@@ -562,7 +578,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'patromohol_video' ||
+              {animStyle === 'pronoy_video' ||
+              animStyle === 'patromohol_video' ||
               animStyle === 'patralekha_video' ||
               animStyle === 'engineer_blueprint' ||
               animStyle === 'nakshi_kantha_quilt' ||
@@ -584,7 +601,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'royal_crimson_palace' ? (
                 <Image
                   source={
-                    animStyle === 'patromohol_video'
+                    animStyle === 'pronoy_video'
+                      ? PRONOY_COVER_IMG
+                      : animStyle === 'patromohol_video'
                       ? PATROMOHOL_COVER_IMG
                       : animStyle === 'patralekha_video'
                       ? PATRALEKHA_COVER_IMG

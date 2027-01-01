@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'pronoy-video',
+    name: 'Pronoy Video Invite',
+    subtitle: 'Crimson Velvet · Ivory Botanical · Surah 30:21 · 7-Scene Video',
+    tier: 'Free',
+    thumbnailUrl: '/themes/pronoy-video/pronoy-cover.png',
+    envelopeBgUrl: '/themes/pronoy-video/pronoy-cover.png',
+    heroSkyUrl: '/themes/pronoy-video/pronoy-cover.png',
+    venueBgUrl: '/themes/pronoy-video/pronoy-cover.png',
+    primaryColor: '#7B0B0F',
+    accentColor: '#C9A15C',
+    surfaceBg: '#FAF1DF',
+    inkColor: '#6A161C',
+    sealBg: '#8C1D24',
+    sealInk: '#FFF6E8',
+    styleTag: 'Pronoy Video',
+  },
+  {
     id: 'patromohol-video',
     name: 'Patromohol Video Invite',
     subtitle: 'Champagne Gold Envelope · Silk Curtains · Chandelier Video',

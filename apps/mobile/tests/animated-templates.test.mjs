@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 20 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 21 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 20);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 21);
   assert.ok(!catalog.GUEST_TEMPLATES.some((t) => t.id === 'sacred-hands-temple'), 'sacred-hands-temple must be removed (Spec 028)');
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
@@ -332,6 +332,29 @@ test('Patromohol champagne video invite card is wired with DawatLink branding on
     lang: 'en',
   });
   assert.ok(html.includes('Patromohol'));
+  assert.ok(html.includes('DAWATLINK'));
+  assert.ok(!/biyer.?pata/i.test(html));
+});
+
+test('Pronoy crimson-to-ivory video invite card is wired with DawatLink branding only (Spec 032)', () => {
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/PronoyVideoExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /PronoyVideoExperience/);
+  assert.match(expSrc, /Quran 30:21/);
+  assert.match(expSrc, /DAWATLINK/);
+  assert.ok(!/biyer.?pata/i.test(expSrc), 'must not contain third-party watermark');
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'pronoy_video',
+    groomName: 'Ahmed Bin Wasif',
+    brideName: 'Kayanat Rashid',
+    dateText: 'SEPTEMBER 15, 2030',
+    venueText: 'Senakunja',
+    areaText: 'Dhaka Cantonment, Dhaka',
+    lang: 'en',
+  });
+  assert.ok(html.includes('Pronoy'));
   assert.ok(html.includes('DAWATLINK'));
   assert.ok(!/biyer.?pata/i.test(html));
 });

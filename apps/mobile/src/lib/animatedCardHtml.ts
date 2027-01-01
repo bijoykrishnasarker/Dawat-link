@@ -267,6 +267,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'pronoy-video') {
+    return buildPronoyVideoHtml(params);
+  }
   if (tplId === 'patromohol-video') {
     return buildPatromoholVideoHtml(params);
   }
@@ -1555,6 +1558,149 @@ function buildPatralekhaVideoHtml(params: AnimatedPreviewUrlParams): string {
   }
   function go(n) { cur = Math.max(0, Math.min(5, n)); render(); schedule(); }
   function nextScene() { go(cur < 5 ? cur + 1 : 0); }
+  function togglePlay() { playing = !playing; document.getElementById('pp').textContent = playing ? '⏸ Pause' : '▶ Play'; schedule(); }
+  render(); schedule();
+</script>
+</body>
+</html>`;
+}
+
+function buildPronoyVideoHtml(params: AnimatedPreviewUrlParams): string {
+  const groom = escapeHtml(params.groomName?.trim() || 'Ahmed Bin Wasif');
+  const bride = escapeHtml(params.brideName?.trim() || 'Kayanat Rashid');
+  const initials = escapeHtml(
+    `${(params.groomName?.trim() || 'A')[0]?.toUpperCase() || 'A'}&${(params.brideName?.trim() || 'K')[0]?.toUpperCase() || 'K'}`
+  );
+  const dateText = escapeHtml(params.dateText?.trim() || 'SEPTEMBER 15, 2030');
+  const timeText = escapeHtml(params.timeText?.trim() || '10:00 AM');
+  const venue = escapeHtml(params.venueText?.trim() || 'Senakunja');
+  const area = escapeHtml(params.areaText?.trim() || 'Dhaka Cantonment, Dhaka');
+  const headerText = escapeHtml(params.headerText?.trim() || 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() || `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Senakunja'} ${params.areaText || 'Dhaka'}`)}`
+  );
+  const groomPhoto = params.groomPhotoUrl?.trim() ? escapeHtml(params.groomPhotoUrl.trim()) : '';
+  const bridePhoto = params.bridePhotoUrl?.trim() ? escapeHtml(params.bridePhotoUrl.trim()) : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} &amp; ${bride} — Pronoy Video Invite (DawatLink)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; font-family: Georgia, "Noto Serif Bengali", serif; overflow: hidden; }
+  body { background: radial-gradient(circle at center, #7B0B0F 0%, #4E0508 62%, #220203 100%); color: #FAF0DE; transition: background 0.5s ease, color 0.5s ease; }
+  body.ivory { background: radial-gradient(circle at center, #FFFDF8 0%, #FAF1DF 70%, #EFE0C2 100%); color: #6A161C; }
+  .wrap { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px 16px; }
+  .bars { display: flex; gap: 4px; }
+  .bar { flex: 1; height: 3.5px; border-radius: 99px; background: rgba(250,240,222,0.28); overflow: hidden; }
+  body.ivory .bar { background: rgba(122,22,28,0.18); }
+  .bar > i { display: block; height: 100%; width: 0%; background: #F4D9A2; }
+  body.ivory .bar > i { background: #8C1D24; }
+  .bar.done > i { width: 100%; }
+  .bar.active > i { width: 100%; transition: width 4.5s linear; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; font-weight: 700; }
+  .pill { border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 999px; padding: 4px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; }
+  .scene { display: none; animation: fadeIn 0.6s ease; max-width: 290px; }
+  .scene.show { display: block; }
+  .crest { width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 10px; border: 1.5px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 21px; font-style: italic; font-weight: 700; }
+  .avatar { width: 84px; height: 84px; border-radius: 50%; margin: 12px auto 0; border: 2px solid #C9A15C; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 34px; background: #F5E7CC; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .script { font-size: 32px; font-style: italic; font-weight: 600; line-height: 1.15; }
+  .btn { display: inline-block; margin-top: 14px; padding: 9px 20px; border-radius: 999px; background: #8C1D24; color: #FFF9EE; font-size: 12px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
+  .foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="bars" id="bars">
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+    </div>
+    <div class="top">
+      <span id="lbl">Pronoy · 1/7</span>
+      <div>
+        <button class="pill" id="pp" onclick="togglePlay()">⏸ Pause</button>
+        <button class="pill" onclick="go(0)">↺</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" onclick="nextScene()">
+    <div class="scene show" id="s0">
+      <div class="script" style="font-size:44px;color:#FFF6E8;">Save</div>
+      <div style="font-size:20px;font-style:italic;color:#F4D9A2;">the</div>
+      <div class="script" style="font-size:44px;color:#FFF6E8;">Date</div>
+    </div>
+    <div class="scene" id="s1">
+      <div style="font-size:24px;color:#FFF6E8;margin-bottom:8px;">${headerText}</div>
+      <div style="font-size:12px;color:#F4DFB8;margin-bottom:14px;">In the Name of Allah, the Most Beneficent, the Most Merciful.</div>
+      <div class="crest">${initials}</div>
+    </div>
+    <div class="scene" id="s2">
+      <div class="crest">${initials}</div>
+      <div style="font-size:17px;line-height:1.7;margin:8px 0;">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا</div>
+      <div style="font-size:11.5px;line-height:1.6;">And of His signs is that He created for you from yourselves mates that you may find tranquility in them, and He placed between you affection and mercy.</div>
+      <div style="font-size:10.5px;font-weight:700;letter-spacing:2px;margin-top:8px;">Quran 30:21</div>
+    </div>
+    <div class="scene" id="s3">
+      <div class="script" style="font-size:28px;color:#8C1D24;">Groom Family</div>
+      <div style="font-size:17px;font-weight:700;margin-top:6px;">${groom}</div>
+      <div style="font-size:11.5px;margin-top:4px;line-height:1.6;">Father: Wasif Bin Omar<br/>Mother: Umera Ahmed<br/>Dhanmondi, Dhaka</div>
+      <div class="avatar">${groomPhoto ? `<img src="${groomPhoto}" alt="${groom}" />` : '🤵'}</div>
+    </div>
+    <div class="scene" id="s4">
+      <div class="script" style="font-size:28px;color:#8C1D24;">Bride Family</div>
+      <div style="font-size:17px;font-weight:700;margin-top:6px;">${bride}</div>
+      <div style="font-size:11.5px;margin-top:4px;line-height:1.6;">Father: Usman Rashid<br/>Mother: Afria Rashid<br/>Gulshan, Dhaka</div>
+      <div class="avatar">${bridePhoto ? `<img src="${bridePhoto}" alt="${bride}" />` : '👰'}</div>
+    </div>
+    <div class="scene" id="s5" onclick="event.stopPropagation()">
+      <div style="font-size:11.5px;">You are invited to the wedding of</div>
+      <div class="script" style="color:#8C1D24;margin-top:6px;">${groom}</div>
+      <div style="font-size:18px;color:#C49A45;font-style:italic;">&amp;</div>
+      <div class="script" style="color:#8C1D24;">${bride}</div>
+      <div style="margin-top:12px;font-size:13.5px;font-weight:700;">${dateText} · ${timeText}</div>
+      <div style="font-size:12px;margin-top:4px;">${venue}, ${area}</div>
+      <a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+    </div>
+    <div class="scene" id="s6">
+      <div class="crest">${initials}</div>
+      <div class="script" style="color:#8C1D24;">${groom} &amp; ${bride}</div>
+      <button class="btn" onclick="event.stopPropagation(); go(0)">Replay Video ↺</button>
+      <div style="font-size:10px;letter-spacing:3px;font-weight:700;margin-top:14px;">DAWATLINK</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button class="pill" onclick="go(cur - 1)">← Prev</button>
+    <span style="font-size:9.5px;letter-spacing:2.5px;">DAWATLINK</span>
+    <button class="pill" onclick="nextScene()">Next →</button>
+  </div>
+</div>
+<script>
+  var cur = 0, playing = true, timer = null;
+  function render() {
+    document.body.classList.toggle('ivory', cur >= 2);
+    for (var i = 0; i < 7; i++) {
+      document.getElementById('s' + i).classList.toggle('show', i === cur);
+      var b = document.getElementById('bars').children[i];
+      b.className = 'bar' + (i < cur ? ' done' : i === cur ? ' active' : '');
+    }
+    document.getElementById('lbl').textContent = 'Pronoy · ' + (cur + 1) + '/7';
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing) return;
+    timer = setTimeout(function() { if (cur < 6) { cur++; render(); schedule(); } else { playing = false; document.getElementById('pp').textContent = '▶ Play'; } }, 4500);
+  }
+  function go(n) { cur = Math.max(0, Math.min(6, n)); render(); schedule(); }
+  function nextScene() { go(cur < 6 ? cur + 1 : 0); }
   function togglePlay() { playing = !playing; document.getElementById('pp').textContent = playing ? '⏸ Pause' : '▶ Play'; schedule(); }
   render(); schedule();
 </script>
