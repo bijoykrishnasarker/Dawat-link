@@ -81,6 +81,23 @@ export interface StudioEventRecord {
 
 export const STUDIO_TEMPLATES: InvitationTemplate[] = [
   {
+    id: 'porinoy-video',
+    name: 'Porinoy Video (পরিণয়)',
+    subtitle: 'দরজার আড়াল থেকে কনের উঁকি · আলতা পায়ের ছাপ · ৮-সিন বাংলা ভিডিও',
+    tier: 'Free',
+    thumbnailUrl: '/themes/porinoy-video/porinoy-cover.jpg',
+    envelopeBgUrl: '/themes/porinoy-video/porinoy-cover.jpg',
+    heroSkyUrl: '/themes/porinoy-video/porinoy-cover.jpg',
+    venueBgUrl: '/themes/porinoy-video/porinoy-cover.jpg',
+    primaryColor: '#A61C24',
+    accentColor: '#D6A756',
+    surfaceBg: '#F7EBDA',
+    inkColor: '#5A1418',
+    sealBg: '#A61C24',
+    sealInk: '#FFF8EC',
+    styleTag: 'Porinoy Video',
+  },
+  {
     id: 'kollyani-video',
     name: 'Kollyani Bengali Video (কল্যাণী)',
     subtitle: 'শুভ পরিণয় · গাঁটছড়া · স্মারকলিপি · ৬-সিন বাংলা ভিডিও',

@@ -5,12 +5,12 @@ import { loadSource } from './loadSource.mjs';
 
 const mobile = (rel) => new URL(`../${rel}`, import.meta.url);
 
-test('all 23 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
+test('all 24 GUEST_TEMPLATES have valid animation style and cover art mappings (criterion 1)', () => {
   const catalog = loadSource('../src/lib/templateCatalog.ts');
   const eventCatalog = loadSource('../src/lib/eventCatalog.ts');
   const coversSrc = readFileSync(mobile('src/lib/animationCovers.ts'), 'utf8');
 
-  assert.equal(catalog.GUEST_TEMPLATES.length, 23);
+  assert.equal(catalog.GUEST_TEMPLATES.length, 24);
   assert.ok(!catalog.GUEST_TEMPLATES.some((t) => t.id === 'sacred-hands-temple'), 'sacred-hands-temple must be removed (Spec 028)');
   for (const tpl of catalog.GUEST_TEMPLATES) {
     const animKey = eventCatalog.TEMPLATE_ANIMATIONS[tpl.id];
@@ -378,7 +378,7 @@ test('TemplatesScreen filters cards by Event and Basic / Premium / Video Invitat
   assert.equal(catalog.GUEST_TEMPLATES.find((t) => t.id === 'royal-lotus-nikkah')?.category, 'video');
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'normal').length, 9);
   assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'premium').length, 7);
-  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'video').length, 7);
+  assert.equal(catalog.GUEST_TEMPLATES.filter((t) => t.category === 'video').length, 8);
 
   const screenSrc = readFileSync(mobile('src/screens/TemplatesScreen.tsx'), 'utf8');
   assert.match(screenSrc, /'Basic'/);
@@ -454,4 +454,26 @@ test('Custom Maps editor, tappable live Share link/QR, and persistent public RSV
   assert.match(pubSrc, /guestListWrap/);
   assert.match(pubSrc, /waConfirm/);
   assert.match(pubSrc, /pickStatus/);
+});
+
+test('Porinoy peeking-bride 8-scene Bengali video card is wired under video category (Spec 048)', () => {
+  const expSrc = readFileSync(new URL('../../guest-web/src/components/PorinoyVideoExperience.tsx', import.meta.url), 'utf8');
+  assert.match(expSrc, /PorinoyVideoExperience/);
+  assert.match(expSrc, /porinoy-cover\.jpg/);
+  assert.match(expSrc, /আমাদের মেয়ের বিয়ে/);
+  assert.match(expSrc, /DAWATLINK/);
+
+  const urlMod = loadSource('../src/lib/animatedPreviewUrl.ts');
+  const htmlMod = loadSource('../src/lib/animatedCardHtml.ts', { './animatedPreviewUrl': urlMod });
+  const html = htmlMod.buildAnimatedCardHtml({
+    animStyle: 'porinoy_video',
+    groomName: 'অমর',
+    brideName: 'শ্রেয়া',
+    dateText: '১৯শে ডিসেম্বর ২০২৬',
+    venueText: 'নিজ বাসভবন',
+    areaText: 'ধানমন্ডি, ঢাকা',
+    lang: 'bn',
+  });
+  assert.ok(html.includes('পরিণয়'));
+  assert.ok(html.includes('DAWATLINK'));
 });

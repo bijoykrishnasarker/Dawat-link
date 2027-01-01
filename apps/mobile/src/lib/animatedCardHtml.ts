@@ -267,6 +267,9 @@ export function escapeHtml(raw: string): string {
 
 export function buildAnimatedCardHtml(params: AnimatedPreviewUrlParams): string {
   const tplId = studioTemplateIdFor(params.animStyle);
+  if (tplId === 'porinoy-video') {
+    return buildPorinoyVideoHtml(params);
+  }
   if (tplId === 'kollyani-video') {
     return buildKollyaniVideoHtml(params);
   }
@@ -2076,6 +2079,96 @@ function buildKollyaniVideoHtml(params: AnimatedPreviewUrlParams): string {
     clearTimeout(timer);
     if (!playing) return;
     timer = setTimeout(function() { if (cur < 5) { cur++; render(); schedule(); } else { playing = false; document.getElementById('pp').textContent = '▶ Play'; } }, 4800);
+  }
+  function go(n) { cur = Math.max(0, Math.min(5, n)); render(); schedule(); }
+  function nextScene() { go(cur < 5 ? cur + 1 : 0); }
+  function togglePlay() { playing = !playing; document.getElementById('pp').textContent = playing ? '⏸ Pause' : '▶ Play'; schedule(); }
+  render(); schedule();
+</script>
+</body>
+</html>`;
+}
+
+function buildPorinoyVideoHtml(params: AnimatedPreviewUrlParams): string {
+  const groom = escapeHtml(params.groomName?.trim() || 'অমর');
+  const bride = escapeHtml(params.brideName?.trim() || 'শ্রেয়া');
+  const dateText = escapeHtml(params.dateText?.trim() || '১৯শে ডিসেম্বর ২০২৬');
+  const timeText = escapeHtml(params.timeText?.trim() || 'সন্ধ্যা ৭:৩০ ঘটিকা');
+  const venue = escapeHtml(params.venueText?.trim() || 'নিজ বাসভবন');
+  const area = escapeHtml(params.areaText?.trim() || 'ধানমন্ডি, ঢাকা');
+  const mapsHref = escapeHtml(
+    params.mapsUrl?.trim() || `https://maps.google.com/?q=${encodeURIComponent(`${params.venueText || 'Dhaka'} ${params.areaText || ''}`)}`
+  );
+
+  return `<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>${groom} ও ${bride} — পরিণয় ভিডিও (DawatLink)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; font-family: "Noto Serif Bengali", Georgia, serif; background: radial-gradient(circle at center,#FFFDF7,#EAD6B9); color: #5A1418; overflow: hidden; }
+  .wrap { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 16px 16px; border: 5px solid #A61C24; }
+  .bars { display: flex; gap: 4px; }
+  .bar { flex: 1; height: 3.5px; border-radius: 99px; background: rgba(166,28,36,0.2); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0%; background: #A61C24; }
+  .bar.done > i { width: 100%; }
+  .bar.active > i { width: 100%; transition: width 4.6s linear; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #A61C24; font-weight: 700; }
+  .pill { border: 1px solid #A61C24; background: #FFFDF7; color: #A61C24; border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px; }
+  .scene { display: none; animation: fadeIn 0.6s ease; max-width: 285px; width: 100%; }
+  .scene.show { display: block; }
+  .arch { border: 2px solid #A61C24; border-radius: 110px 110px 16px 16px; padding: 28px 20px; background: #FFFDF8; }
+  .btn { display: inline-block; margin-top: 12px; padding: 8px 18px; border-radius: 999px; background: #A61C24; color: #FFFDF8; font-size: 12px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
+  .foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #A61C24; font-weight: 700; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="bars" id="bars">
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+      <div class="bar"><i></i></div><div class="bar"><i></i></div><div class="bar"><i></i></div>
+    </div>
+    <div class="top">
+      <span id="lbl">পরিণয় · 1/6</span>
+      <div>
+        <button class="pill" id="pp" onclick="togglePlay()">⏸ Pause</button>
+        <button class="pill" onclick="go(0)">↺</button>
+      </div>
+    </div>
+  </div>
+  <div class="stage" onclick="nextScene()">
+    <div class="scene show" id="s0"><div class="arch"><div style="font-size:12px;color:#B07D2B;font-weight:700;">🌿 পরিণয় 🌿</div><div style="font-size:38px;font-weight:700;color:#A61C24;margin-top:8px;">শুভ<br/>বিবাহ</div><div style="font-size:24px;margin-top:12px;">🥁 🐚 🪔</div></div></div>
+    <div class="scene" id="s1"><div style="font-size:24px;font-weight:700;color:#A61C24;">আমাদের মেয়ের বিয়ে</div><div style="font-size:20px;font-weight:700;margin-top:10px;">${groom} ও ${bride}</div><div style="font-size:26px;margin-top:14px;">👣 🪷 👣</div></div>
+    <div class="scene" id="s2"><div style="font-size:22px;font-weight:700;color:#A61C24;margin-bottom:10px;">পরিচিতি</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div style="border:1px solid #A61C24;border-radius:14px;padding:10px;"><b>বধূমাতা</b><br/>${bride}</div><div style="border:1px solid #A61C24;border-radius:14px;padding:10px;"><b>বরপক্ষ</b><br/>${groom}</div></div></div>
+    <div class="scene" id="s3" onclick="event.stopPropagation()"><div style="font-size:22px;font-weight:700;color:#A61C24;margin-bottom:8px;">স্মারকলিপি</div><div style="font-size:13px;font-weight:700;">${dateText} · ${timeText}</div><div style="font-size:12px;margin-top:4px;">${venue}, ${area}</div><a class="btn" href="${mapsHref}" target="_blank" rel="noopener noreferrer">Google Maps দেখুন</a></div>
+    <div class="scene" id="s4"><div style="font-size:17px;font-weight:700;color:#A61C24;margin-bottom:8px;">শ্রী শ্রী প্রজাপতয়ে নমঃ</div><p style="font-size:12px;line-height:1.7;">আগামী ${dateText} ${groom} ও ${bride}-এর শুভ বিবাহে আপনার সপরিবার উপস্থিতি ও আশীর্বাদ একান্ত কাম্য।</p></div>
+    <div class="scene" id="s5"><div class="arch"><div style="font-size:26px;font-weight:700;color:#A61C24;">${groom} ও ${bride}</div><button class="btn" onclick="event.stopPropagation(); go(0)">আবার দেখুন ↺</button><div style="font-size:10px;letter-spacing:3px;margin-top:12px;font-weight:700;">DAWATLINK</div></div></div>
+  </div>
+  <div class="foot">
+    <button class="pill" onclick="go(cur - 1)">← আগে</button>
+    <span style="font-size:9.5px;letter-spacing:2.5px;">DAWATLINK</span>
+    <button class="pill" onclick="nextScene()">পরে →</button>
+  </div>
+</div>
+<script>
+  var cur = 0, playing = true, timer = null;
+  function render() {
+    for (var i = 0; i < 6; i++) {
+      document.getElementById('s' + i).classList.toggle('show', i === cur);
+      var b = document.getElementById('bars').children[i];
+      b.className = 'bar' + (i < cur ? ' done' : i === cur ? ' active' : '');
+    }
+    document.getElementById('lbl').textContent = 'পরিণয় · ' + (cur + 1) + '/6';
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing) return;
+    timer = setTimeout(function() { if (cur < 5) { cur++; render(); schedule(); } else { playing = false; document.getElementById('pp').textContent = '▶ Play'; } }, 4600);
   }
   function go(n) { cur = Math.max(0, Math.min(5, n)); render(); schedule(); }
   function nextScene() { go(cur < 5 ? cur + 1 : 0); }

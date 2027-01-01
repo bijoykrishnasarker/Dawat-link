@@ -42,3 +42,4 @@ Project status: in progress
 | 045 | Kollyani (কল্যাণী) Bengali traditional video invitation | bijoykrishnasarker | main | 07 | Released |
 | 046 | Full custom editor, working guest RSVP & APK share/QR links | bijoykrishnasarker | main | 07 | Released |
 | 047 | Exact Kollyani DawatLink cover & play-to-start video flow | bijoykrishnasarker | main | 07 | Released |
+| 048 | Porinoy (পরিণয়) peeking-bride 8-scene Bengali video card | bijoykrishnasarker | main | 07 | Released |

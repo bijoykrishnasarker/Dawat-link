@@ -43,8 +43,10 @@ const PATROMOHOL_COVER_IMG = require('../../assets/themes/patromohol-video/patro
 const PRONOY_COVER_IMG = require('../../assets/themes/pronoy-video/pronoy-cover.png');
 const MEHFIL_COVER_IMG = require('../../assets/themes/mehfil-royal-video/mehfil-envelope.jpg');
 const KOLLYANI_COVER_IMG = require('../../assets/themes/kollyani-video/kollyani-cover.jpg');
+const PORINOY_COVER_IMG = require('../../assets/themes/porinoy-video/porinoy-cover.jpg');
 
 export type AnimationStyleKey =
+  | 'porinoy_video'
   | 'kollyani_video'
   | 'mehfil_royal_video'
   | 'pronoy_video'
@@ -86,6 +88,20 @@ export const ANIMATION_STYLES: Array<{
   accent: string;
   particle: string;
 }> = [
+  {
+    id: 'porinoy_video',
+    label: 'Porinoy Video (পরিণয়) 🚪',
+    desc: 'দরজার আড়াল থেকে কনের উঁকি, আলতা পায়ের ছাপ ও ৮-সিন বাংলা ভিডিও',
+    envBg: '#F7EBDA',
+    flapBg: '#EAD6B9',
+    sealBg: '#A61C24',
+    sealInk: '#FFF8EC',
+    skyTop: '#FFFDF7',
+    skyBottom: '#EAD6B9',
+    ink: '#5A1418',
+    accent: '#A61C24',
+    particle: '🪷',
+  },
   {
     id: 'kollyani_video',
     label: 'Kollyani Video (কল্যাণী) 🪷',
@@ -610,7 +626,8 @@ export function AnimatedCardPreviewModal({
           {false && (!opened ? (
             /* Scene 1: Animated Wax-Seal Envelope / Scalloped Gate */
             <View style={[styles.envelopeStage, { backgroundColor: theme.envBg }]}>
-              {animStyle === 'kollyani_video' ||
+              {animStyle === 'porinoy_video' ||
+              animStyle === 'kollyani_video' ||
               animStyle === 'mehfil_royal_video' ||
               animStyle === 'pronoy_video' ||
               animStyle === 'patromohol_video' ||
@@ -635,7 +652,9 @@ export function AnimatedCardPreviewModal({
               animStyle === 'royal_crimson_palace' ? (
                 <Image
                   source={
-                    animStyle === 'kollyani_video'
+                    animStyle === 'porinoy_video'
+                      ? PORINOY_COVER_IMG
+                      : animStyle === 'kollyani_video'
                       ? KOLLYANI_COVER_IMG
                       : animStyle === 'mehfil_royal_video'
                       ? MEHFIL_COVER_IMG

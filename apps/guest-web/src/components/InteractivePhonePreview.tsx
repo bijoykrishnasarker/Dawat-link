@@ -42,6 +42,7 @@ import { PatromoholVideoExperience } from './PatromoholVideoExperience';
 import { PronoyVideoExperience } from './PronoyVideoExperience';
 import { MehfilRoyalVideoExperience } from './MehfilRoyalVideoExperience';
 import { KollyaniVideoExperience } from './KollyaniVideoExperience';
+import { PorinoyVideoExperience } from './PorinoyVideoExperience';
 import {
   addEventVideo,
   getTemplateById,
@@ -300,7 +301,14 @@ export function InteractivePhonePreview({
           className="relative flex-1 overflow-y-auto overflow-x-hidden rounded-[40px] scroll-smooth"
           style={{ backgroundColor: template.surfaceBg }}
         >
-          {template.id === 'kollyani-video' ? (
+          {template.id === 'porinoy-video' ? (
+            <PorinoyVideoExperience
+              event={event}
+              locale={locale}
+              onOpenedChange={(opened) => setEnvelopeOpen(opened)}
+              resetTrigger={lotusResetTick}
+            />
+          ) : template.id === 'kollyani-video' ? (
             <KollyaniVideoExperience
               event={event}
               locale={locale}
