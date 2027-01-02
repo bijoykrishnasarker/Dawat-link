@@ -25,7 +25,52 @@ export interface AuthHandlers {
 }
 
 const AUTH_TOKEN_KEY = 'dawatlink_auth_session_v2';
-const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
+const GOOGLE_WEB_CLIENT_ID =
+  process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ||
+  '523635841444-p4uur8veompungmrg2advemf51c05k79.apps.googleusercontent.com';
+
+interface GoogleGsiWindow {
+  google?: {
+    accounts?: {
+      oauth2?: {
+        initTokenClient: (config: {
+          client_id: string;
+          scope: string;
+          prompt?: string;
+          callback: (resp: { access_token?: string; error?: string }) => void;
+        }) => { requestAccessToken: () => void };
+      };
+    };
+  };
+}
+
+function loadGoogleGsiScript(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      reject(new Error('Browser environment unavailable'));
+      return;
+    }
+    const win = window as unknown as GoogleGsiWindow;
+    if (win.google?.accounts?.oauth2) {
+      resolve();
+      return;
+    }
+    const existing = document.getElementById('dawatlink-google-gsi');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(), { once: true });
+      existing.addEventListener('error', () => reject(new Error('Google script failed')), { once: true });
+      return;
+    }
+    const script = document.createElement('script');
+    script.id = 'dawatlink-google-gsi';
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Google script failed'));
+    document.head.appendChild(script);
+  });
+}
 
 interface StoredAuthSession {
   token: string;
@@ -306,20 +351,64 @@ export async function signInWithGoogle(
   { setErrorMsg, setLoading, onSignedIn }: AuthHandlers
 ) {
   setErrorMsg(null);
-  if (Platform.OS === 'web') {
-    setErrorMsg(
-      locale === 'bn'
-        ? '১-ক্লিক Google লগইন Android APK-তে কাজ করে। ওয়েবে Gmail ও পাসওয়ার্ড দিয়ে লগইন করুন।'
-        : '1-Click Native Google Sign-In works in the Android APK. On web, please sign in with Gmail & password.'
-    );
-    return;
-  }
   if (!GOOGLE_WEB_CLIENT_ID) {
     setErrorMsg(
       locale === 'bn'
         ? 'Google Client ID কনফিগার করা হয়নি। ইমেইল দিয়ে লগইন করুন।'
         : 'Google Sign-In is not configured yet. Please sign in with email.'
     );
+    return;
+  }
+
+  if (Platform.OS === 'web') {
+    setLoading(true);
+    try {
+      await loadGoogleGsiScript();
+      const win = window as unknown as GoogleGsiWindow;
+      const oauth2 = win.google?.accounts?.oauth2;
+      if (!oauth2) {
+        setErrorMsg(locale === 'bn' ? 'Google লগইন লোড করা যায়নি।' : 'Could not load Google Sign-In.');
+        setLoading(false);
+        return;
+      }
+      const tokenClient = oauth2.initTokenClient({
+        client_id: GOOGLE_WEB_CLIENT_ID,
+        scope: 'openid email profile',
+        prompt: 'select_account',
+        callback: async (resp) => {
+          try {
+            if (resp.error || !resp.access_token) {
+              setErrorMsg(locale === 'bn' ? 'Google লগইন বাতিল করা হয়েছে।' : 'Google sign-in was cancelled.');
+              return;
+            }
+            const res = await apiRequest<{ token?: string; user?: SignedInUser }>(
+              '/api/v1/auth/google',
+              { body: { accessToken: resp.access_token } }
+            );
+            if (!res.ok) {
+              setErrorMsg(mapApiError(res.data.error?.code, res.data.error?.messageKey, locale));
+              return;
+            }
+            if (res.data.token && res.data.user) {
+              await saveAuthSession(res.data.token, res.data.user);
+              onSignedIn(res.data.user);
+            }
+          } catch {
+            setErrorMsg(
+              locale === 'bn'
+                ? 'সার্ভারের সাথে সংযোগ করা যায়নি। আবার চেষ্টা করুন।'
+                : 'Could not reach auth server. Please try again.'
+            );
+          } finally {
+            setLoading(false);
+          }
+        },
+      });
+      tokenClient.requestAccessToken();
+    } catch {
+      setErrorMsg(locale === 'bn' ? 'Google লগইন চালু করা যায়নি।' : 'Could not start Google Sign-In.');
+      setLoading(false);
+    }
     return;
   }
 

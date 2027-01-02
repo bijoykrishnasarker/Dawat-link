@@ -14,7 +14,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://bijoykrishnasarker.github.io/Dawat-link",
-        "EXPO_PUBLIC_WEB_URL": "https://bijoykrishnasarker.github.io/Dawat-link"
+        "EXPO_PUBLIC_WEB_URL": "https://bijoykrishnasarker.github.io/Dawat-link",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "523635841444-p4uur8veompungmrg2advemf51c05k79.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -23,7 +24,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://bijoykrishnasarker.github.io/Dawat-link",
-        "EXPO_PUBLIC_WEB_URL": "https://bijoykrishnasarker.github.io/Dawat-link"
+        "EXPO_PUBLIC_WEB_URL": "https://bijoykrishnasarker.github.io/Dawat-link",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "523635841444-p4uur8veompungmrg2advemf51c05k79.apps.googleusercontent.com"
       }
     }
   }

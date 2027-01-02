@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { and, desc, eq, sql } from 'drizzle-orm';
+import { env } from '../config/env.js';
 import { db } from '../db/index.js';
 import { emailOtps, users } from '../db/schema.js';
 import type { OtpPurpose } from './mailService.js';
@@ -240,5 +241,37 @@ export function createPostgresAuthStore(): AuthStore {
         .delete(emailOtps)
         .where(and(eq(emailOtps.email, email.toLowerCase()), eq(emailOtps.purpose, purpose)));
     },
+  };
+}
+
+export function createResilientAuthStore(): AuthStore {
+  const pgStore = createPostgresAuthStore();
+  if (env.NODE_ENV === 'production') {
+    return pgStore;
+  }
+  const memStore = createInMemoryAuthStore();
+  let useMemoryFallback = false;
+
+  async function run<T>(pgCall: () => Promise<T>, memCall: () => Promise<T>): Promise<T> {
+    if (useMemoryFallback) return memCall();
+    try {
+      return await pgCall();
+    } catch {
+      useMemoryFallback = true;
+      console.warn('[authStore:dev] Local PostgreSQL unreachable — using in-memory dev store until DATABASE_URL is connected.');
+      return memCall();
+    }
+  }
+
+  return {
+    findUserByEmail: (email) => run(() => pgStore.findUserByEmail(email), () => memStore.findUserByEmail(email)),
+    findUserById: (id) => run(() => pgStore.findUserById(id), () => memStore.findUserById(id)),
+    findUserByGoogleSub: (sub) => run(() => pgStore.findUserByGoogleSub(sub), () => memStore.findUserByGoogleSub(sub)),
+    createUser: (input) => run(() => pgStore.createUser(input), () => memStore.createUser(input)),
+    updateUser: (id, patch) => run(() => pgStore.updateUser(id, patch), () => memStore.updateUser(id, patch)),
+    createOtp: (input) => run(() => pgStore.createOtp(input), () => memStore.createOtp(input)),
+    findLatestOtp: (email, purpose) => run(() => pgStore.findLatestOtp(email, purpose), () => memStore.findLatestOtp(email, purpose)),
+    incrementOtpAttempts: (id) => run(() => pgStore.incrementOtpAttempts(id), () => memStore.incrementOtpAttempts(id)),
+    deleteOtpsFor: (email, purpose) => run(() => pgStore.deleteOtpsFor(email, purpose), () => memStore.deleteOtpsFor(email, purpose)),
   };
 }

@@ -52,6 +52,34 @@ export function createGoogleTokenVerifier(audiences: string[]): VerifyGoogleToke
   };
 }
 
+export function createGoogleAccessTokenVerifier(): VerifyGoogleTokenFn {
+  return async (accessToken: string) => {
+    try {
+      const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!res.ok) return null;
+      const payload = (await res.json()) as {
+        sub?: string;
+        email?: string;
+        name?: string;
+        email_verified?: boolean;
+      };
+      if (!payload?.sub || !payload.email || !payload.email_verified) {
+        return null;
+      }
+      return {
+        sub: payload.sub,
+        email: payload.email.toLowerCase(),
+        name: payload.name || payload.email.split('@')[0] || 'Host',
+        emailVerified: true,
+      };
+    } catch {
+      return null;
+    }
+  };
+}
+
 export interface PublicAuthUser {
   id: string;
   email: string;
@@ -73,6 +101,7 @@ export interface AuthServiceDeps {
   jwtSecret: string;
   sendOtpEmail: SendOtpEmailFn;
   verifyGoogleToken: VerifyGoogleTokenFn;
+  verifyGoogleAccessToken?: VerifyGoogleTokenFn;
 }
 
 export function createAuthService({
@@ -80,6 +109,7 @@ export function createAuthService({
   jwtSecret,
   sendOtpEmail,
   verifyGoogleToken,
+  verifyGoogleAccessToken,
 }: AuthServiceDeps) {
   function issueSession(user: StoredHostUser) {
     const token = signJwt(
@@ -214,8 +244,12 @@ export function createAuthService({
       return issueSession(updated);
     },
 
-    async signInWithGoogle(input: { idToken: string }) {
-      const profile = await verifyGoogleToken(input.idToken);
+    async signInWithGoogle(input: { idToken?: string; accessToken?: string }) {
+      const profile = input.idToken
+        ? await verifyGoogleToken(input.idToken)
+        : input.accessToken && verifyGoogleAccessToken
+        ? await verifyGoogleAccessToken(input.accessToken)
+        : null;
       if (!profile) {
         throw new ApiError(401, 'INVALID_GOOGLE_TOKEN', 'Google sign-in could not be verified.');
       }

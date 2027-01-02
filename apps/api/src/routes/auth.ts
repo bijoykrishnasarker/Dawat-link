@@ -2,8 +2,12 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { requireAuth } from '../plugins/auth.js';
-import { createAuthService, createGoogleTokenVerifier } from '../services/authService.js';
-import { createPostgresAuthStore } from '../services/authStore.js';
+import {
+  createAuthService,
+  createGoogleAccessTokenVerifier,
+  createGoogleTokenVerifier,
+} from '../services/authService.js';
+import { createResilientAuthStore } from '../services/authStore.js';
 import { sendOtpEmail } from '../services/mailService.js';
 
 const SignupSchema = z.object({
@@ -37,19 +41,25 @@ const ResetPasswordSchema = z.object({
   newPassword: z.string().min(6).max(128),
 });
 
-const GoogleAuthSchema = z.object({
-  idToken: z.string().min(20),
-});
+const GoogleAuthSchema = z
+  .object({
+    idToken: z.string().min(20).optional(),
+    accessToken: z.string().min(20).optional(),
+  })
+  .refine((d) => Boolean(d.idToken || d.accessToken), {
+    message: 'Either idToken or accessToken is required',
+  });
 
 export async function authRoutes(app: FastifyInstance) {
   const authService = createAuthService({
-    store: createPostgresAuthStore(),
+    store: createResilientAuthStore(),
     jwtSecret: env.JWT_SECRET,
     sendOtpEmail,
     verifyGoogleToken: createGoogleTokenVerifier([
       env.GOOGLE_WEB_CLIENT_ID,
       env.GOOGLE_ANDROID_CLIENT_ID,
     ]),
+    verifyGoogleAccessToken: createGoogleAccessTokenVerifier(),
   });
 
   app.post('/auth/signup', async (request, reply) => {
