@@ -155,6 +155,11 @@
     'royal-lotus-nikkah': { name:'Royal Lotus Biye', mode:'doors', bg:'#E8DFD3', bg2:'#F5F1EB', card:'#FFFDF8', ink:'#8B3A3A', acc:'#B8925A', seal:'#B8925A', sInk:'#FFFDF7', sym:'🪷', subBn:'রয়্যাল লোটাস বিয়ে', subEn:'Royal Lotus Biye' },
     'lavender-cloud': { name:'Lavender Cloud', mode:'env', bg:'#9E8CC9', bg2:'#D8CEF2', card:'#FAF6FF', ink:'#2B1F47', acc:'#6B4EAE', seal:'#F6CFE0', sInk:'#6E3552', sym:'🕊️', subBn:'ল্যাভেন্ডার ক্লাউড', subEn:'Dreamy Lavender Cloud' }
   };
+  THEMES['rose-gold'] = THEMES['rose-gold-mughal'];
+  THEMES['ever-after'] = THEMES['ever-after-burgundy'];
+  THEMES['pearl-arch'] = THEMES['pearl-arch-linen'];
+  THEMES['botanical-curtain'] = THEMES['botanical-curtain-olive'];
+  THEMES['royal-lotus'] = THEMES['royal-lotus-nikkah'];
   var q = new URLSearchParams(window.location.search);
   var T = THEMES[q.get('tpl')] || THEMES['jamdani-royal-scroll'];
   var L = q.get('lang') === 'en' ? 'en' : 'bn';
@@ -202,6 +207,9 @@
   document.getElementById('c2D').textContent = dateStr + ' · ' + timeStr + ' · ' + venue + ', ' + area;
   document.getElementById('c3D').textContent = dateStr + ' · ' + venue + ', ' + area;
 
+  var rsvpStatus = 'joining';
+  var rsvpStoreKey = 'dawatlink_rsvp_' + (q.get('tpl') || 'card') + '_' + groom + '_' + bride;
+
   function applyLang() {
     document.getElementById('langBtn').textContent = L === 'bn' ? 'English' : 'বাংলা';
     document.getElementById('coverSub').textContent = L === 'bn' ? T.subBn : T.subEn;
@@ -225,10 +233,6 @@
     document.getElementById('rBtn').textContent = L === 'bn' ? 'উপস্থিতি পাঠান ✓' : 'Confirm RSVP ✓';
     renderGuestList();
   }
-  applyLang();
-
-  var rsvpStatus = 'joining';
-  var rsvpStoreKey = 'dawatlink_rsvp_' + (q.get('tpl') || 'card') + '_' + groom + '_' + bride;
   function pickStatus(btn) {
     rsvpStatus = btn.getAttribute('data-val') || 'joining';
     document.querySelectorAll('#statusRow .choice-btn').forEach(function(b){ b.classList.remove('on'); });
@@ -260,7 +264,7 @@
       items.appendChild(row);
     });
   }
-  renderGuestList();
+  applyLang();
 
   var opened = false;
   function openCard() {
