@@ -16,6 +16,9 @@
       "supportsTablet": false,
       "bundleIdentifier": "link.dawat.app"
     },
+    "plugins": [
+      "@react-native-google-signin/google-signin"
+    ],
     "android": {
       "package": "link.dawat.app",
       "versionCode": 2,

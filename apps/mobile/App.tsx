@@ -27,6 +27,7 @@ import { AddFamilyScreen } from './src/screens/AddFamilyScreen';
 import { PersonalizeScreen, type PersonalizationConfig } from './src/screens/PersonalizeScreen';
 import type { FrameVariant } from './src/components/DecorativeCardFrame';
 import { readStoredJson, writeStoredJson } from './src/lib/device-storage';
+import { clearAuthSession, restoreAuthSession } from './src/lib/hostAuth';
 import { copyTextSafe, openUrl } from './src/lib/shareInvite';
 import { API_BASE_URL, WEB_SITE_ORIGIN } from './src/lib/supabase';
 import { m, type AppLocale } from './src/lib/i18n';
@@ -164,6 +165,18 @@ function HostApp() {
       if (stored.selectedVariant) setSelectedVariant(stored.selectedVariant);
       if (stored.activeEvent) setActiveEvent(stored.activeEvent);
       if (stored.publishedEvents) setPublishedEvents(stored.publishedEvents);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void restoreAuthSession().then((restored) => {
+      if (active && restored) {
+        setAuthUser({ email: restored.email, fullName: restored.fullName });
+      }
     });
     return () => {
       active = false;
@@ -549,6 +562,7 @@ function HostApp() {
                       ),
                   }}
                   onSignOut={() => {
+                    void clearAuthSession();
                     setAuthUser(null);
                     setStackScreen('tabs');
                     setActiveTab('home');

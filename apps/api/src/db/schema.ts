@@ -18,6 +18,9 @@ export const users = pgTable('users', {
   fullName: text('full_name').notNull().default(''),
   phoneE164: varchar('phone_e164', { length: 20 }).unique(),
   email: text('email'),
+  passwordHash: text('password_hash'),
+  googleSub: text('google_sub').unique(),
+  emailVerified: boolean('email_verified').notNull().default(false),
   preferredLocale: varchar('preferred_locale', { length: 4 }).notNull().default('bn'),
   aiCreditsBalance: integer('ai_credits_balance').notNull().default(0),
   freeWatermarkPreviewUsed: boolean('free_watermark_preview_used').notNull().default(false),
@@ -25,6 +28,17 @@ export const users = pgTable('users', {
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// 1b. email_otps (6-digit hashed verification & password-reset codes)
+export const emailOtps = pgTable('email_otps', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  email: text('email').notNull(),
+  purpose: varchar('purpose', { length: 24 }).notNull(),
+  codeHash: text('code_hash').notNull(),
+  attempts: integer('attempts').notNull().default(0),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 // 2. templates

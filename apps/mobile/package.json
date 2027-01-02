@@ -22,6 +22,7 @@
     "@expo-google-fonts/tiro-bangla": "0.4.1",
     "@expo/metro-runtime": "~5.0.5",
     "@react-native-async-storage/async-storage": "2.1.2",
+    "@react-native-google-signin/google-signin": "^17.0.0",
     "@supabase/supabase-js": "^2.49.4",
     "expo": "~53.0.27",
     "expo-clipboard": "~7.1.5",

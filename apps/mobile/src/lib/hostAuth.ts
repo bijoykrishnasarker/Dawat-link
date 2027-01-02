@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import { readStoredJson, writeStoredJson } from './device-storage';
 import type { AppLocale } from './i18n';
-import { supabase } from './supabase';
+import { API_BASE_URL } from './supabase';
 
 export interface AuthForm {
   mode: 'login' | 'signup';
@@ -11,34 +11,106 @@ export interface AuthForm {
   locale: AppLocale;
 }
 
+export interface SignedInUser {
+  id?: string;
+  email: string;
+  fullName: string;
+}
+
 export interface AuthHandlers {
   setErrorMsg: (message: string | null) => void;
   setLoading: (isLoading: boolean) => void;
-  onSignedIn: (user: { email: string; fullName: string }) => void;
+  onSignedIn: (user: SignedInUser) => void;
+  onNeedsVerification?: (email: string, purpose: 'verify_email' | 'reset_password') => void;
 }
 
-// Local fallback registry for offline/initial testing, persisted across app restarts.
-const localCreatedAccounts = new Map<string, { password: string; fullName: string }>();
+const AUTH_TOKEN_KEY = 'dawatlink_auth_session_v2';
+const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
 
-async function getStoredLocalAccount(email: string): Promise<{ password: string; fullName: string } | null> {
-  const mem = localCreatedAccounts.get(email);
-  if (mem) return mem;
-  const stored = await readStoredJson<{ password: string; fullName: string }>(`dawatlink_acc_${email}`);
-  if (stored) {
-    localCreatedAccounts.set(email, stored);
+interface StoredAuthSession {
+  token: string;
+  user: SignedInUser;
+}
+
+async function saveAuthSession(token: string, user: SignedInUser): Promise<void> {
+  await writeStoredJson(AUTH_TOKEN_KEY, { token, user });
+}
+
+export async function getStoredAuthToken(): Promise<string | null> {
+  const stored = await readStoredJson<StoredAuthSession>(AUTH_TOKEN_KEY);
+  return stored?.token ?? null;
+}
+
+export async function clearAuthSession(): Promise<void> {
+  await writeStoredJson(AUTH_TOKEN_KEY, null);
+}
+
+async function apiRequest<T>(
+  path: string,
+  options: { method?: string; body?: unknown; token?: string } = {}
+): Promise<{ ok: boolean; status: number; data: T & { error?: { code?: string; messageKey?: string } } }> {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method: options.method ?? 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
+    },
+    ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
+  });
+  const data = (await res.json().catch(() => ({}))) as T & {
+    error?: { code?: string; messageKey?: string };
+  };
+  return { ok: res.ok, status: res.status, data };
+}
+
+function mapApiError(code: string | undefined, fallbackMsg: string | undefined, locale: AppLocale): string {
+  const isBn = locale === 'bn';
+  switch (code) {
+    case 'EMAIL_EXISTS':
+      return isBn ? 'এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে। সাইন ইন করুন।' : 'An account with this email already exists. Please sign in.';
+    case 'INVALID_CREDENTIALS':
+      return isBn ? 'ইমেইল বা পাসওয়ার্ড ভুল হয়েছে।' : 'Invalid email or password.';
+    case 'EMAIL_NOT_VERIFIED':
+      return isBn ? 'আগে আপনার Gmail-এ পাঠানো ৬ ডিজিট কোড দিয়ে ভেরিফাই করুন।' : 'Please verify your Gmail with the 6-digit code first.';
+    case 'OTP_INVALID':
+      return isBn ? 'ভেরিফিকেশন কোডটি সঠিক নয়।' : 'Incorrect 6-digit verification code.';
+    case 'OTP_EXPIRED':
+      return isBn ? 'কোডের মেয়াদ শেষ হয়ে গেছে। নতুন কোড পাঠান।' : 'Verification code expired. Please resend a new code.';
+    case 'OTP_COOLDOWN':
+      return isBn ? 'নতুন কোড পাঠানোর আগে ৬০ সেকেন্ড অপেক্ষা করুন।' : 'Please wait 60 seconds before resending a code.';
+    case 'OTP_MAX_ATTEMPTS':
+      return isBn ? 'অনেকবার ভুল চেষ্টা হয়েছে। নতুন কোড পাঠান।' : 'Too many attempts. Please request a new code.';
+    case 'GOOGLE_NOT_CONFIGURED':
+      return isBn ? 'সার্ভারে Google Client ID এখনো সেট করা হয়নি।' : 'Google Sign-In is not configured on the server yet.';
+    default:
+      return fallbackMsg || (isBn ? 'সার্ভারের সাথে সংযোগ করা যায়নি। আবার চেষ্টা করুন।' : 'Could not reach the server. Please try again.');
   }
-  return stored;
 }
 
-function saveStoredLocalAccount(email: string, password: string, fullName: string) {
-  const record = { password, fullName };
-  localCreatedAccounts.set(email, record);
-  void writeStoredJson(`dawatlink_acc_${email}`, record);
+export async function restoreAuthSession(): Promise<SignedInUser | null> {
+  const token = await getStoredAuthToken();
+  if (!token) return null;
+  try {
+    const res = await apiRequest<{ user?: SignedInUser }>('/api/v1/auth/me', {
+      method: 'GET',
+      token,
+    });
+    if (res.ok && res.data.user) {
+      await saveAuthSession(token, res.data.user);
+      return res.data.user;
+    }
+    if (res.status === 401) {
+      await clearAuthSession();
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export async function submitAuth(
   { mode, email, password, fullName, locale }: AuthForm,
-  { setErrorMsg, setLoading, onSignedIn }: AuthHandlers,
+  { setErrorMsg, setLoading, onSignedIn, onNeedsVerification }: AuthHandlers
 ) {
   setErrorMsg(null);
   const cleanEmail = email.trim().toLowerCase();
@@ -56,119 +128,115 @@ export async function submitAuth(
     );
     return;
   }
-
-  setLoading(true);
-  try {
-    const displayName =
-      cleanName ||
-      cleanEmail
-        .split('@')[0]
-        .replace(/[._-]+/g, ' ')
-        .replace(/\b\w/g, (c) => c.toUpperCase()) ||
-      'Host';
-
-    if (mode === 'signup') {
-      if (!cleanName) {
-        setErrorMsg(locale === 'bn' ? 'আপনার নাম লিখুন।' : 'Please enter your full name.');
-        return;
-      }
-      // Best-effort Supabase Auth registration + immediate local session fallback
-      await supabase.auth
-        .signUp({
-          email: cleanEmail,
-          password,
-          options: { data: { full_name: cleanName } },
-        })
-        .catch(() => null);
-      saveStoredLocalAccount(cleanEmail, password, cleanName);
-      onSignedIn({ email: cleanEmail, fullName: cleanName });
-      return;
-    }
-
-    // LOGIN mode: verify local password if stored, otherwise sign in or auto-provision smoothly
-    const localAcc = await getStoredLocalAccount(cleanEmail);
-    if (localAcc) {
-      if (localAcc.password !== password) {
-        setErrorMsg(locale === 'bn' ? 'পাসওয়ার্ড ভুল হয়েছে।' : 'Incorrect password.');
-        return;
-      }
-      await supabase.auth.signInWithPassword({ email: cleanEmail, password }).catch(() => null);
-      onSignedIn({ email: cleanEmail, fullName: localAcc.fullName });
-      return;
-    }
-
-    const { data, error } = await supabase.auth
-      .signInWithPassword({
-        email: cleanEmail,
-        password,
-      })
-      .catch(() => ({ data: { user: null }, error: { message: 'network' } }));
-
-    if (!error && data?.user) {
-      const metaName =
-        (data.user.user_metadata?.full_name as string | undefined) || displayName;
-      saveStoredLocalAccount(cleanEmail, password, metaName);
-      onSignedIn({ email: cleanEmail, fullName: metaName });
-      return;
-    }
-
-    // If Supabase has unconfirmed email / rate limit / new browser, auto-register & allow login
-    await supabase.auth
-      .signUp({
-        email: cleanEmail,
-        password,
-        options: { data: { full_name: displayName } },
-      })
-      .catch(() => null);
-    saveStoredLocalAccount(cleanEmail, password, displayName);
-    onSignedIn({ email: cleanEmail, fullName: displayName });
-  } catch {
-    const fallbackName = cleanName || cleanEmail.split('@')[0] || 'Host';
-    saveStoredLocalAccount(cleanEmail, password, fallbackName);
-    onSignedIn({ email: cleanEmail, fullName: fallbackName });
-  } finally {
-    setLoading(false);
+  if (mode === 'signup' && cleanName.length < 2) {
+    setErrorMsg(locale === 'bn' ? 'আপনার পুরো নাম লিখুন।' : 'Please enter your full name.');
+    return;
   }
-}
 
-export async function signInWithFacebook(
-  locale: AppLocale,
-  { setErrorMsg, setLoading }: AuthHandlers,
-) {
-  setErrorMsg(null);
   setLoading(true);
   try {
-    const redirectTo =
-      Platform.OS === 'web' && typeof window !== 'undefined'
-        ? window.location.origin
-        : undefined;
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'facebook',
-      options: redirectTo ? { redirectTo } : undefined,
-    });
-    if (error) {
-      setErrorMsg(
-        locale === 'bn'
-          ? 'Facebook লগইন চালু নেই। ইমেইল দিয়ে সাইন ইন করুন।'
-          : 'Facebook OAuth is not configured yet — please sign in with email.'
+    if (mode === 'signup') {
+      const res = await apiRequest<{ requiresVerification?: boolean; email?: string }>(
+        '/api/v1/auth/signup',
+        { body: { fullName: cleanName, email: cleanEmail, password } }
       );
+      if (!res.ok) {
+        setErrorMsg(mapApiError(res.data.error?.code, res.data.error?.messageKey, locale));
+        return;
+      }
+      onNeedsVerification?.(cleanEmail, 'verify_email');
+      return;
+    }
+
+    const res = await apiRequest<{ token?: string; user?: SignedInUser }>('/api/v1/auth/login', {
+      body: { email: cleanEmail, password },
+    });
+    if (!res.ok) {
+      if (res.status === 403 && res.data.error?.code === 'EMAIL_NOT_VERIFIED') {
+        onNeedsVerification?.(cleanEmail, 'verify_email');
+        return;
+      }
+      setErrorMsg(mapApiError(res.data.error?.code, res.data.error?.messageKey, locale));
+      return;
+    }
+    if (res.data.token && res.data.user) {
+      await saveAuthSession(res.data.token, res.data.user);
+      onSignedIn(res.data.user);
     }
   } catch {
     setErrorMsg(
       locale === 'bn'
-        ? 'ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।'
-        : 'Please sign in with email and password.'
+        ? 'সার্ভারের সাথে সংযোগ করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।'
+        : 'Could not connect to the auth server. Please check your connection.'
     );
   } finally {
     setLoading(false);
   }
 }
 
-export async function resetPassword(
+export async function verifyEmailOtp(
+  email: string,
+  code: string,
+  locale: AppLocale,
+  { setErrorMsg, setLoading, onSignedIn }: AuthHandlers
+) {
+  const cleanCode = code.trim();
+  if (!/^\d{6}$/.test(cleanCode)) {
+    setErrorMsg(locale === 'bn' ? '৬ সংখ্যার কোড দিন।' : 'Enter the 6-digit verification code.');
+    return;
+  }
+  setErrorMsg(null);
+  setLoading(true);
+  try {
+    const res = await apiRequest<{ token?: string; user?: SignedInUser }>(
+      '/api/v1/auth/verify-email',
+      { body: { email: email.trim().toLowerCase(), code: cleanCode } }
+    );
+    if (!res.ok) {
+      setErrorMsg(mapApiError(res.data.error?.code, res.data.error?.messageKey, locale));
+      return;
+    }
+    if (res.data.token && res.data.user) {
+      await saveAuthSession(res.data.token, res.data.user);
+      onSignedIn(res.data.user);
+    }
+  } catch {
+    setErrorMsg(locale === 'bn' ? 'ভেরিফিকেশন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।' : 'Verification failed. Please try again.');
+  } finally {
+    setLoading(false);
+  }
+}
+
+export async function resendOtpCode(
+  email: string,
+  purpose: 'verify_email' | 'reset_password',
+  locale: AppLocale,
+  { setErrorMsg, setLoading }: Pick<AuthHandlers, 'setErrorMsg' | 'setLoading'>
+): Promise<boolean> {
+  setErrorMsg(null);
+  setLoading(true);
+  try {
+    const res = await apiRequest<{ sent?: boolean }>('/api/v1/auth/resend-otp', {
+      body: { email: email.trim().toLowerCase(), purpose },
+    });
+    if (!res.ok) {
+      setErrorMsg(mapApiError(res.data.error?.code, res.data.error?.messageKey, locale));
+      return false;
+    }
+    return true;
+  } catch {
+    setErrorMsg(locale === 'bn' ? 'কোড পাঠানো যায়নি। আবার চেষ্টা করুন।' : 'Could not resend code. Please try again.');
+    return false;
+  } finally {
+    setLoading(false);
+  }
+}
+
+export async function requestPasswordReset(
   email: string,
   locale: AppLocale,
-  { setErrorMsg, setLoading }: Pick<AuthHandlers, 'setErrorMsg' | 'setLoading'>,
-): Promise<string | null> {
+  { setErrorMsg, setLoading, onNeedsVerification }: Pick<AuthHandlers, 'setErrorMsg' | 'setLoading' | 'onNeedsVerification'>
+): Promise<void> {
   const cleanEmail = email.trim().toLowerCase();
   if (!cleanEmail || !cleanEmail.includes('@')) {
     setErrorMsg(
@@ -176,15 +244,58 @@ export async function resetPassword(
         ? 'পাসওয়ার্ড রিসেট করতে আগে আপনার ইমেইল লিখুন।'
         : 'Enter your email address above first to reset your password.'
     );
-    return null;
+    return;
   }
   setErrorMsg(null);
   setLoading(true);
   try {
-    await supabase.auth.resetPasswordForEmail(cleanEmail).catch(() => null);
-    return locale === 'bn'
-      ? `${cleanEmail}-এ পাসওয়ার্ড রিসেট নির্দেশনা পাঠানো হয়েছে।`
-      : `Password reset instructions sent to ${cleanEmail}.`;
+    const res = await apiRequest<{ sent?: boolean }>('/api/v1/auth/forgot-password', {
+      body: { email: cleanEmail },
+    });
+    if (!res.ok) {
+      setErrorMsg(mapApiError(res.data.error?.code, res.data.error?.messageKey, locale));
+      return;
+    }
+    onNeedsVerification?.(cleanEmail, 'reset_password');
+  } catch {
+    setErrorMsg(locale === 'bn' ? 'রিসেট কোড পাঠানো যায়নি।' : 'Could not send reset code.');
+  } finally {
+    setLoading(false);
+  }
+}
+
+export async function confirmPasswordReset(
+  email: string,
+  code: string,
+  newPassword: string,
+  locale: AppLocale,
+  { setErrorMsg, setLoading, onSignedIn }: AuthHandlers
+) {
+  if (!/^\d{6}$/.test(code.trim())) {
+    setErrorMsg(locale === 'bn' ? '৬ সংখ্যার কোড দিন।' : 'Enter the 6-digit reset code.');
+    return;
+  }
+  if (newPassword.length < 6) {
+    setErrorMsg(locale === 'bn' ? 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।' : 'New password must be at least 6 characters.');
+    return;
+  }
+  setErrorMsg(null);
+  setLoading(true);
+  try {
+    const res = await apiRequest<{ token?: string; user?: SignedInUser }>(
+      '/api/v1/auth/reset-password',
+      { body: { email: email.trim().toLowerCase(), code: code.trim(), newPassword } }
+    );
+    if (!res.ok) {
+      setErrorMsg(mapApiError(res.data.error?.code, res.data.error?.messageKey, locale));
+      return;
+    }
+    if (res.data.token && res.data.user) {
+      await saveAuthSession(res.data.token, res.data.user);
+      onSignedIn(res.data.user);
+    }
+  } catch {
+    setErrorMsg(locale === 'bn' ? 'পাসওয়ার্ড পরিবর্তন ব্যর্থ হয়েছে।' : 'Password reset failed.');
   } finally {
     setLoading(false);
   }
@@ -192,31 +303,57 @@ export async function resetPassword(
 
 export async function signInWithGoogle(
   locale: AppLocale,
-  { setErrorMsg, setLoading }: AuthHandlers,
+  { setErrorMsg, setLoading, onSignedIn }: AuthHandlers
 ) {
   setErrorMsg(null);
+  if (Platform.OS === 'web') {
+    setErrorMsg(
+      locale === 'bn'
+        ? '১-ক্লিক Google লগইন Android APK-তে কাজ করে। ওয়েবে Gmail ও পাসওয়ার্ড দিয়ে লগইন করুন।'
+        : '1-Click Native Google Sign-In works in the Android APK. On web, please sign in with Gmail & password.'
+    );
+    return;
+  }
+  if (!GOOGLE_WEB_CLIENT_ID) {
+    setErrorMsg(
+      locale === 'bn'
+        ? 'Google Client ID কনফিগার করা হয়নি। ইমেইল দিয়ে লগইন করুন।'
+        : 'Google Sign-In is not configured yet. Please sign in with email.'
+    );
+    return;
+  }
+
   setLoading(true);
   try {
-    const redirectTo =
-      Platform.OS === 'web' && typeof window !== 'undefined'
-        ? window.location.origin
-        : undefined;
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: redirectTo ? { redirectTo } : undefined,
+    const { GoogleSignin } = await import('@react-native-google-signin/google-signin');
+    GoogleSignin.configure({
+      webClientId: GOOGLE_WEB_CLIENT_ID,
+      offlineAccess: false,
     });
-    if (error) {
-      setErrorMsg(
-        locale === 'bn'
-          ? 'Google লগইন চালু নেই। উপরে যেকোনো ইমেইল দিয়ে লগইন করুন।'
-          : 'Google OAuth not configured yet — enter any email above to login instantly.'
-      );
+    await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+    const response = await GoogleSignin.signIn();
+    const idToken = response?.data?.idToken ?? (response as { idToken?: string })?.idToken;
+    if (!idToken) {
+      setErrorMsg(locale === 'bn' ? 'Google লগইন বাতিল করা হয়েছে।' : 'Google sign-in was cancelled.');
+      return;
+    }
+
+    const res = await apiRequest<{ token?: string; user?: SignedInUser }>('/api/v1/auth/google', {
+      body: { idToken },
+    });
+    if (!res.ok) {
+      setErrorMsg(mapApiError(res.data.error?.code, res.data.error?.messageKey, locale));
+      return;
+    }
+    if (res.data.token && res.data.user) {
+      await saveAuthSession(res.data.token, res.data.user);
+      onSignedIn(res.data.user);
     }
   } catch {
     setErrorMsg(
       locale === 'bn'
-        ? 'উপরে যেকোনো ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।'
-        : 'Enter any email and password above to login.'
+        ? 'Google লগইন করা যায়নি। আবার চেষ্টা করুন অথবা ইমেইল দিয়ে লগইন করুন।'
+        : 'Google sign-in failed. Please try again or sign in with email.'
     );
   } finally {
     setLoading(false);

@@ -28,6 +28,16 @@ const EnvSchema = z.object({
   BKASH_APP_KEY: z.string().optional().default(''),
   BKASH_APP_SECRET: z.string().optional().default(''),
   REVENUECAT_WEBHOOK_SECRET: z.string().optional().default(''),
+  JWT_SECRET: z
+    .string()
+    .default('dawatlink-local-dev-jwt-secret-change-in-production-32chars'),
+  SMTP_HOST: z.string().optional().default('smtp.gmail.com'),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: z.string().optional().default(''),
+  SMTP_PASS: z.string().optional().default(''),
+  SMTP_FROM: z.string().optional().default('DawatLink <no-reply@dawat.link>'),
+  GOOGLE_WEB_CLIENT_ID: z.string().optional().default(''),
+  GOOGLE_ANDROID_CLIENT_ID: z.string().optional().default(''),
 });
 
 export const env = EnvSchema.parse(process.env);

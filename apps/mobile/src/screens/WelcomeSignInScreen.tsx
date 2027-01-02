@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
-import { resetPassword, signInWithFacebook, signInWithGoogle, submitAuth, type AuthForm } from '../lib/hostAuth';
+import {
+  confirmPasswordReset,
+  requestPasswordReset,
+  resendOtpCode,
+  signInWithGoogle,
+  submitAuth,
+  verifyEmailOtp,
+  type AuthForm,
+} from '../lib/hostAuth';
 import type { AppLocale } from '../lib/i18n';
+import { OtpVerifyForm } from './auth/OtpVerifyForm';
 import { SignInForm } from './auth/SignInForm';
 import { Welcome } from './auth/Welcome';
 
@@ -11,37 +20,90 @@ interface Props {
 }
 
 export function WelcomeSignInScreen({ locale, onChangeLocale, onSignedIn }: Props) {
-  const [isOnForm, setIsOnForm] = useState(false);
-  const [fields, setFields] = useState({ mode: 'login' as AuthForm['mode'], email: '', password: '', fullName: '' });
+  const [step, setStep] = useState<'welcome' | 'form' | 'otp'>('welcome');
+  const [otpTarget, setOtpTarget] = useState<{
+    email: string;
+    purpose: 'verify_email' | 'reset_password';
+  } | null>(null);
+  const [fields, setFields] = useState({
+    mode: 'login' as AuthForm['mode'],
+    email: '',
+    password: '',
+    fullName: '',
+  });
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [isLoading, setLoading] = useState(false);
-  const handlers = { setErrorMsg, setLoading, onSignedIn };
+
+  const handlers = {
+    setErrorMsg,
+    setLoading,
+    onSignedIn,
+    onNeedsVerification: (email: string, purpose: 'verify_email' | 'reset_password') => {
+      setOtpTarget({ email, purpose });
+      setErrorMsg(null);
+      setInfoMsg(null);
+      setStep('otp');
+    },
+  };
 
   const open = (mode: AuthForm['mode']) => {
     setFields((current) => ({ ...current, mode }));
     setErrorMsg(null);
-    setIsOnForm(true);
-  };
-  const google = () => signInWithGoogle(locale, handlers);
-  const facebook = () => signInWithFacebook(locale, handlers);
-  const forgot = async () => {
-    const info = await resetPassword(fields.email, locale, handlers);
-    if (info) setErrorMsg(info);
+    setInfoMsg(null);
+    setStep('form');
   };
 
-  if (!isOnForm) {
+  const google = () => signInWithGoogle(locale, handlers);
+
+  if (step === 'welcome') {
     return (
       <Welcome
         locale={locale}
         onChangeLocale={onChangeLocale}
         error={errorMsg}
         onGoogle={google}
-        onFacebook={facebook}
         onSignUp={() => open('signup')}
         onSignIn={() => open('login')}
       />
     );
   }
+
+  if (step === 'otp' && otpTarget) {
+    return (
+      <OtpVerifyForm
+        email={otpTarget.email}
+        purpose={otpTarget.purpose}
+        locale={locale}
+        error={errorMsg}
+        info={infoMsg}
+        isLoading={isLoading}
+        onVerify={(code, newPassword) => {
+          if (otpTarget.purpose === 'reset_password') {
+            void confirmPasswordReset(otpTarget.email, code, newPassword ?? '', locale, handlers);
+          } else {
+            void verifyEmailOtp(otpTarget.email, code, locale, handlers);
+          }
+        }}
+        onResend={async () => {
+          const sent = await resendOtpCode(otpTarget.email, otpTarget.purpose, locale, handlers);
+          if (sent) {
+            setInfoMsg(
+              locale === 'bn'
+                ? 'নতুন ৬ সংখ্যার কোড আপনার Gmail-এ পাঠানো হয়েছে।'
+                : 'A new 6-digit code has been sent to your Gmail.'
+            );
+          }
+        }}
+        onBack={() => {
+          setErrorMsg(null);
+          setInfoMsg(null);
+          setStep('form');
+        }}
+      />
+    );
+  }
+
   return (
     <SignInForm
       form={{ ...fields, locale }}
@@ -51,11 +113,10 @@ export function WelcomeSignInScreen({ locale, onChangeLocale, onSignedIn }: Prop
       }}
       error={errorMsg}
       isLoading={isLoading}
-      onSubmit={() => submitAuth({ ...fields, locale }, handlers)}
+      onSubmit={() => void submitAuth({ ...fields, locale }, handlers)}
       onGoogle={google}
-      onFacebook={facebook}
-      onForgot={forgot}
-      onBack={() => setIsOnForm(false)}
+      onForgot={() => void requestPasswordReset(fields.email, locale, handlers)}
+      onBack={() => setStep('welcome')}
     />
   );
 }

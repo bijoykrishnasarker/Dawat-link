@@ -1,6 +1,6 @@
 import type { FastifyRequest } from 'fastify';
-import { createClient } from '@supabase/supabase-js';
 import { env } from '../config/env.js';
+import { verifyJwt } from '../services/authCrypto.js';
 import { ApiError } from './errorHandler.js';
 
 export interface AuthUser {
@@ -15,13 +15,6 @@ declare module 'fastify' {
   }
 }
 
-const supabaseAdmin =
-  env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY
-    ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      })
-    : null;
-
 export async function requireAuth(request: FastifyRequest): Promise<AuthUser> {
   const authHeader = request.headers.authorization;
   if (!authHeader?.startsWith('Bearer ')) {
@@ -32,25 +25,22 @@ export async function requireAuth(request: FastifyRequest): Promise<AuthUser> {
     throw new ApiError(401, 'UNAUTHORIZED', 'errors.authRequired');
   }
 
-  if (!supabaseAdmin) {
-    if (env.NODE_ENV === 'development' && token.startsWith('dev-user:')) {
-      const userId = token.slice('dev-user:'.length);
-      request.authUser = { id: userId, email: 'dev@dawat.link', role: 'admin' };
-      return request.authUser;
-    }
-    throw new ApiError(500, 'INTERNAL_ERROR', 'errors.supabaseNotConfigured');
+  const payload = verifyJwt(token, env.JWT_SECRET);
+  if (payload) {
+    const user: AuthUser = {
+      id: payload.sub,
+      email: payload.email,
+      role: payload.role,
+    };
+    request.authUser = user;
+    return user;
   }
 
-  const { data, error } = await supabaseAdmin.auth.getUser(token);
-  if (error || !data.user) {
-    throw new ApiError(401, 'UNAUTHORIZED', 'errors.invalidToken');
+  if (env.NODE_ENV === 'development' && token.startsWith('dev-user:')) {
+    const userId = token.slice('dev-user:'.length);
+    request.authUser = { id: userId, email: 'dev@dawat.link', role: 'admin' };
+    return request.authUser;
   }
 
-  const user: AuthUser = {
-    id: data.user.id,
-    email: data.user.email ?? null,
-    role: 'user',
-  };
-  request.authUser = user;
-  return user;
+  throw new ApiError(401, 'UNAUTHORIZED', 'errors.invalidToken');
 }

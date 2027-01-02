@@ -8,6 +8,7 @@ import { publicRoutes } from './routes/public.js';
 import { eventRoutes } from './routes/events.js';
 import { aiRoutes } from './routes/ai.js';
 import { paymentRoutes } from './routes/payments.js';
+import { authRoutes } from './routes/auth.js';
 
 export async function buildServer() {
   const app = Fastify({
@@ -49,6 +50,7 @@ export async function buildServer() {
 
   await app.register(
     async (v1) => {
+      await v1.register(authRoutes);
       await v1.register(publicRoutes);
       await v1.register(eventRoutes);
       await v1.register(aiRoutes);
